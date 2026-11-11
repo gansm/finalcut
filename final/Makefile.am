@@ -35,6 +35,7 @@ libfinal_la_SOURCES = \
 	core/fwidget_functions.cpp \
 	core/fwidget_layout.cpp \
 	core/fwidgetcolors.cpp \
+	dialog/fdatedialog.cpp \
 	dialog/fdialog.cpp \
 	dialog/fdialog_draw.cpp \
 	dialog/fdialog_menu.cpp \
@@ -150,6 +151,7 @@ finalcutcoreinclude_HEADERS = \
 	core/fwidgetcolors.h
 
 finalcutdialoginclude_HEADERS = \
+	dialog/fdatedialog.h \
 	dialog/fdialog.h \
 	dialog/ffiledialog.h \
 	dialog/fmessagebox.h

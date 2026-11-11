@@ -36,6 +36,17 @@
 #include <final/core/fwidgetcolors.h>
 #include <final/core/fwidget_flags.h>
 #include <final/core/fwidget.h>
+#include <final/fapplication.h>
+#include <final/fc.h>
+#include <final/fevent.h>
+#include <final/fobject.h>
+#include <final/fstartoptions.h>
+#include <final/ftimer.h>
+#include <final/ftypes.h>
+#include <final/fwidgetcolors.h>
+#include <final/fwidget_flags.h>
+#include <final/fwidget.h>
+#include <final/dialog/fdatedialog.h>
 #include <final/dialog/fdialog.h>
 #include <final/dialog/ffiledialog.h>
 #include <final/dialog/fmessagebox.h>
