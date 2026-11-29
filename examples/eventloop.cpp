@@ -142,18 +142,28 @@ auto main() -> int
                      , POLLIN
                      , [] (const finalcut::Monitor* monitor, short)
                        {
+                         static constexpr char printable_ascii[] =
+                         " !\"#$%&'()*+,-./0123456789:;<=>?@"
+                         "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+                         "abcdefghijklmnopqrstuvwxyz{|}~";
+
                          char Char{'\0'};
                          const auto bytes = ::read(monitor->getFileDescriptor(), &Char, 1);
 
-                         if ( bytes > 0 && std::isprint(static_cast<unsigned char>(Char)) )
-                           std::cout << "typed in: '" << Char << "'"
-                                     << std::endl;
+                         if ( bytes > 0 && Char >= ' ' && Char <= '~' )
+                         {
+                           const auto index = static_cast<std::size_t>(Char - ' ');
+                           std::cout << "typed in: '"
+                                     << printable_ascii[index]
+                                     << "'" << std::endl;
+                         }
                        }
                      , nullptr );
 
   backend_monitor.init ( [] (const finalcut::Monitor*, short)
                          {
-                           std::cout << "A backend event has occurred." << std::endl;
+                           std::cout << "A backend event has occurred."
+                                     << std::endl;
                          }
                        , nullptr );
 
