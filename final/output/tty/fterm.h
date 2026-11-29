@@ -180,7 +180,7 @@ class FTerm final
     // Predicates
     static auto isRaw() -> bool;
     static auto hasUTF8() -> bool;
-    static auto isMonochron() -> bool;
+    static auto isMonochrome() -> bool;
     static auto isNewFont() -> bool;
     static auto isInitialized() -> bool;
     static auto isCursorHideable() -> bool;
@@ -329,10 +329,10 @@ inline auto FTerm::hasUTF8() -> bool
 }
 
 //----------------------------------------------------------------------
-inline auto FTerm::isMonochron() -> bool
+inline auto FTerm::isMonochrome() -> bool
 {
   static const auto& fterm_data = FTermData::getInstance();
-  return fterm_data.isMonochron();
+  return fterm_data.isMonochrome();
 }
 
 //----------------------------------------------------------------------

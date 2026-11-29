@@ -108,21 +108,28 @@ void FMenuItem::setEnable (bool state)
 }
 
 //----------------------------------------------------------------------
-void FMenuItem::setSelected()
+void FMenuItem::setSelected (bool state)
 {
-  if ( isEnabled() )
+  if ( selected == state || (state && ! isEnabled()) )
+    return;
+
+  selected = state;
+
+  if ( selected )
   {
-    selected = true;
     processActivate();
+  }
+  else
+  {
+    unsetCursorPos();
+    processDeactivate();
   }
 }
 
 //----------------------------------------------------------------------
 void FMenuItem::unsetSelected()
 {
-  selected = false;
-  unsetCursorPos();
-  processDeactivate();
+  setSelected(false);
 }
 
 //----------------------------------------------------------------------

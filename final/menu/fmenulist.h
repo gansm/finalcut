@@ -104,6 +104,7 @@ class FMenuList
     auto findFirstSelectedItem() const -> FMenuItemList::const_iterator;
     auto findLastSelectedItem () const -> FMenuItemList::const_reverse_iterator;
     void selectFirstItem();
+    void selectLastItem();
     void unselectItem();
 
   protected:

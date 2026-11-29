@@ -176,7 +176,7 @@ class FOptiAttr final
       Capability   orig_colors{};
       int          attr_without_color{0};
       int          max_color{1};
-      bool         monochron{true};
+      bool         monochrome{true};
       bool         ansi_default_color{false};
     };
 

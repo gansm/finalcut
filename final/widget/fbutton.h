@@ -99,7 +99,7 @@ class FButton : public FWidget
     void setUp();
     void setClickAnimation (bool = true);
     void unsetClickAnimation();
-    void setText (const FString&);
+    virtual void setText (const FString&);
 
     // Predicates
     auto isFlat() const -> bool;
@@ -120,6 +120,9 @@ class FButton : public FWidget
     void onAccel (FAccelEvent*) override;
     void onFocusIn (FFocusEvent*) override;
     void onFocusOut (FFocusEvent*) override;
+
+  protected:
+    void draw() override;
 
   private:
     // Constants
@@ -145,11 +148,10 @@ class FButton : public FWidget
     void resetStyle() const;
     void printTrailingSpaces();
     void drawButtonTextLine (const FString&);
-    void draw() override;
     void initializeDrawing();
     void finalizingDrawing() const;
     auto getSpaceChar() const -> wchar_t;
-    void handleMonochronBackground() const;
+    void handleMonochromeBackground() const;
     void drawFlatBorder();
     void drawShadow();
     void updateButtonColor();

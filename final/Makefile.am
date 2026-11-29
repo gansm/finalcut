@@ -86,6 +86,7 @@ libfinal_la_SOURCES = \
 	widget/flineedit.cpp \
 	widget/flistbox.cpp \
 	widget/flistview.cpp \
+	widget/fmenubutton.cpp \
 	widget/fprogressbar.cpp \
 	widget/fradiobutton.cpp \
 	widget/fscrollbar.cpp \
@@ -206,6 +207,7 @@ finalcutwidgetinclude_HEADERS = \
 	widget/flineedit.h \
 	widget/flistbox.h \
 	widget/flistview.h \
+	widget/fmenubutton.h \
 	widget/fprogressbar.h \
 	widget/fradiobutton.h \
 	widget/fscrollbar.h \

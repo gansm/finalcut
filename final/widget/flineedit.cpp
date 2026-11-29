@@ -646,7 +646,7 @@ inline void FLineEdit::initializeDrawing()
                           && getFlags().focus.focus;
   print() << FPoint{1, 1};
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
   {
     setReverse(true);
     print (' ');
@@ -675,7 +675,7 @@ inline void FLineEdit::finalizingDrawing() const
   if ( isActiveFocus && FVTerm::getFOutput()->getMaxColor() < 16 )
     unsetBold();
 
-  if ( ! FVTerm::getFOutput()->isMonochron() )
+  if ( ! FVTerm::getFOutput()->isMonochrome() )
     return;
 
   setReverse(false);

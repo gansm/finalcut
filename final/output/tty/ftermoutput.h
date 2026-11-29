@@ -205,7 +205,7 @@ class FTermOutput final : public FOutput
 
     // Predicates
     auto isCursorHideable() const noexcept -> bool override;
-    auto isMonochron() const -> bool override;
+    auto isMonochrome() const -> bool override;
     auto isNewFont() const -> bool override;
     auto isEncodable (const wchar_t&) const -> bool override;
     auto isFlushTimeout() const noexcept -> bool override;
@@ -410,8 +410,8 @@ inline auto FTermOutput::setNewFont() -> bool
 inline auto FTermOutput::isCursorHideable() const noexcept -> bool
 { return cursor_hideable; }
 //----------------------------------------------------------------------
-inline auto FTermOutput::isMonochron() const -> bool
-{ return FTerm::isMonochron(); }
+inline auto FTermOutput::isMonochrome() const -> bool
+{ return FTerm::isMonochrome(); }
 
 //----------------------------------------------------------------------
 inline auto FTermOutput::isNewFont() const -> bool

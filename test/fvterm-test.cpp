@@ -90,7 +90,7 @@ class FTermOutputTest : public finalcut::FOutput
 
     // Predicates
     auto isCursorHideable() const -> bool override;
-    auto isMonochron() const -> bool override;
+    auto isMonochrome() const -> bool override;
     auto isNewFont() const -> bool override;
     auto isEncodable (const wchar_t&) const -> bool override;
     auto isFlushTimeout() const -> bool override;
@@ -209,7 +209,7 @@ inline auto FTermOutputTest::isCursorHideable() const -> bool
 }
 
 //----------------------------------------------------------------------
-inline auto FTermOutputTest::isMonochron() const -> bool
+inline auto FTermOutputTest::isMonochrome() const -> bool
 {
   return false;
 }

@@ -208,7 +208,7 @@ void FWindow::setTransparentShadow (bool state)
 //----------------------------------------------------------------------
 void FWindow::setShadow (bool state)
 {
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
     return;
 
   if ( state )
@@ -1046,34 +1046,34 @@ void closeDropDown (const FWidget* widget, const FPoint& mouse_position)
 {
   // Close the pop down windows
 
-  bool is_dialog_menu{false};
-  auto openmenu = FWidget::getOpenMenu();
+  auto* openmenu = FWidget::getOpenMenu();
 
   if ( ! openmenu )
     return;
 
+  bool is_dialog_menu{false};
+
   if ( openmenu->isInstanceOf("FMenu")
     || openmenu->isInstanceOf("FDialogListMenu") )
   {
-    bool contains_menu_structure;
-    auto menu = static_cast<FMenu*>(openmenu);
-    std::tie(contains_menu_structure, is_dialog_menu) = \
-        closeOpenMenus (menu, mouse_position);
+    auto* menu = static_cast<FMenu*>(openmenu);
+    const auto result = closeOpenMenus(menu, mouse_position);
 
-    if ( contains_menu_structure )
+    if ( result.click_in_menu_structure )
       return;
-  }
 
-  if ( openmenu->isInstanceOf("FDropDownListBox") )
+    is_dialog_menu = result.is_dialog_menu;
+  }
+  else if ( openmenu->isInstanceOf("FDropDownListBox") )
   {
-    auto drop_down = static_cast<FDropDownListBox*>(openmenu);
+    auto* drop_down = static_cast<FDropDownListBox*>(openmenu);
 
     if ( ! closeComboBox(drop_down, mouse_position) )
       return;
   }
 
-  // No widget was been clicked and the menu is no dialog menu
-  if ( ! (FWidget::getClickedWidget() || is_dialog_menu) )
+  // No widget was clicked and the menu is not a dialog menu
+  if ( ! FWidget::getClickedWidget() && ! is_dialog_menu )
     FWindow::switchToPrevWindow(widget);
 
   drawStatusBarMessage();

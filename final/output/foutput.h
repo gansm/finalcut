@@ -96,7 +96,7 @@ class FOutput : public std::enable_shared_from_this<FOutput>
 
     // Predicates
     virtual auto isCursorHideable() const -> bool = 0;
-    virtual auto isMonochron() const -> bool = 0;
+    virtual auto isMonochrome() const -> bool = 0;
     virtual auto isNewFont() const -> bool = 0;
     virtual auto isEncodable (const wchar_t&) const -> bool = 0;
     virtual auto isFlushTimeout() const -> bool = 0;

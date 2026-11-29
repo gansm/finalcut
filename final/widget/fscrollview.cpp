@@ -392,8 +392,9 @@ void FScrollView::scrollBy (int dx, int dy)
 void FScrollView::draw()
 {
   unsetViewportPrint();
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   if ( const auto& p = getParentWidget() )
@@ -404,7 +405,7 @@ void FScrollView::draw()
   if ( hasBorder() )
     drawBorder();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 
   setViewportPrint();
@@ -836,7 +837,7 @@ inline auto FScrollView::getDisplayedTextLength ( const FString& label_text
 //----------------------------------------------------------------------
 void FScrollView::setLabelStyle() const
 {
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
     setReverse(true);
 
   const auto& wc_label = getColorTheme()->label;
@@ -887,7 +888,7 @@ void FScrollView::printEllipsis (const FString& label_text)
   if ( ellipsis )  // Print ellipsis
     print() << FColorPair {wc_label.ellipsis_fg, wc_label.bg} << "..";
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
     setReverse(true);
 }
 

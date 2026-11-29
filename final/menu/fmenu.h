@@ -68,6 +68,9 @@ namespace finalcut
 class FMenuBar;
 class FMenuItem;
 
+// struct forward declaration
+struct FMenuCloseResult;
+
 //----------------------------------------------------------------------
 // class FMenu
 //----------------------------------------------------------------------
@@ -176,8 +179,10 @@ class FMenu : public FWindow
     auto isDialog (const FWidget*) const -> bool;
     auto isMenuBar (const FWidget*) const -> bool;
     auto isMenu (const FWidget*) const -> bool;
+    auto isMenuButton (const FWidget*) const -> bool;
     auto isRadioMenuItem (const FWidget*) const -> bool;
     auto isSubMenu() const -> bool;
+    auto isButtonMenu() const -> bool;
     auto isDialogMenu() const -> bool;
     auto isMouseOverMenu (const FPoint&) -> bool;
     auto isMouseOverSubMenu (const FPoint&) -> bool;
@@ -265,20 +270,27 @@ class FMenu : public FWindow
     bool         has_checkable_items{false};
 
     // Friend functions
-    friend auto closeOpenMenus (FMenu*, const FPoint&) -> std::tuple<bool, bool>;
+    friend auto closeOpenMenus (FMenu*, const FPoint&) -> FMenuCloseResult;
 
     // Friend classes
     friend class FCheckMenuItem;
     friend class FDialog;
     friend class FDialogListMenu;
     friend class FMenuBar;
+    friend class FMenuButton;
     friend class FMenuItem;
     friend class FRadioMenuItem;
 };
 
 // non-member function forward declarations
 //----------------------------------------------------------------------
-auto closeOpenMenus (FMenu*, const FPoint&) -> std::tuple<bool, bool>;
+struct FMenuCloseResult
+{
+  bool click_in_menu_structure{false};
+  bool is_dialog_menu{false};
+};
+
+auto closeOpenMenus (FMenu*, const FPoint&) -> FMenuCloseResult;
 
 
 // FMenu inline functions

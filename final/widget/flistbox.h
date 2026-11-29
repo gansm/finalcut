@@ -53,6 +53,7 @@
 #include <utility>
 #include <vector>
 
+#include "final/ftypes.h"
 #include "final/fwidget.h"
 #include "final/util/fdata.h"
 #include "final/widget/fscrollbar.h"
@@ -61,8 +62,20 @@ namespace finalcut
 {
 
 // class forward declaration
+class FListBoxItem;
 class FScrollBar;
 class FString;
+
+namespace internal
+{
+
+// Using-declaration
+template <typename T>
+using enable_if_not_FListBoxItem_t =
+    enable_if_not_same_t<T, FListBoxItem>;
+
+}  // namespace internal
+
 
 //----------------------------------------------------------------------
 // class FListBoxItem
@@ -85,6 +98,7 @@ class FListBoxItem
     void setText (const FString&);
     template <typename DT>
     void setData (DT&&);
+    void setBrackets (BracketType);
 
     // Predicate
     auto isSelected() const -> bool;
@@ -145,6 +159,12 @@ inline void FListBoxItem::setData (DT&& data)
 {
   auto data_obj = makeFData(std::forward<DT>(data));
   data_pointer = std::move(data_obj);
+}
+
+//----------------------------------------------------------------------
+inline void FListBoxItem::setBrackets (BracketType b)
+{
+  brackets = b;
 }
 
 //----------------------------------------------------------------------
@@ -249,6 +269,7 @@ class FListBox : public FWidget
             , typename LazyConverter>
     void insert (Container*, LazyConverter&&);
     void insert (const FListBoxItem&);
+    void insert (FListBoxItem&&);
     template <typename T
             , typename DT = std::nullptr_t>
     void insert ( const std::initializer_list<T>& list
@@ -256,7 +277,8 @@ class FListBox : public FWidget
                 , bool = false
                 , DT&& = DT() );
     template <typename ItemT
-            , typename DT = std::nullptr_t>
+            , typename DT = std::nullptr_t
+            , internal::enable_if_not_FListBoxItem_t<ItemT> = nullptr >
     void insert ( const ItemT&
                 , BracketType = BracketType::None
                 , bool = false
@@ -669,7 +691,8 @@ void FListBox::insert ( const std::initializer_list<T>& list
 
 //----------------------------------------------------------------------
 template <typename ItemT
-        , typename DT>
+        , typename DT
+        , internal::enable_if_not_FListBoxItem_t<ItemT> >
 void FListBox::insert ( const ItemT& item
                       , BracketType b
                       , bool s
@@ -678,7 +701,7 @@ void FListBox::insert ( const ItemT& item
   FListBoxItem listItem (FString() << item, std::forward<DT>(d));
   listItem.brackets = b;
   listItem.selected = s;
-  insert (listItem);
+  insert (std::move(listItem));
 }
 
 //----------------------------------------------------------------------

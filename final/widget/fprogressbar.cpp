@@ -132,7 +132,9 @@ void FProgressBar::draw()
 //----------------------------------------------------------------------
 void FProgressBar::drawProgressLabel()
 {
-  if ( FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
     setReverse(true);
 
   useParentWidgetColor();
@@ -143,7 +145,7 @@ void FProgressBar::drawProgressLabel()
   else
     printf ("%3zu %%", percentage);
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -158,7 +160,7 @@ void FProgressBar::drawProgressBar()
 
   drawProgressBackground(len);
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
     setReverse(false);
 }
 
@@ -167,7 +169,9 @@ auto FProgressBar::drawProgressIndicator() -> std::size_t
 {
   // Draw the progress indicator
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
     setReverse(true);
 
   const auto& wc_progress_bar = getColorTheme()->progress_bar;
@@ -181,12 +185,12 @@ auto FProgressBar::drawProgressIndicator() -> std::size_t
 
   if ( std::size_t(round(length)) > len || FVTerm::getFOutput()->getMaxColor() < 16 )
   {
-    if ( FVTerm::getFOutput()->isMonochron() )
+    if ( is_monochrome )
       setReverse(false);
 
     print(' ');
 
-    if ( FVTerm::getFOutput()->isMonochron() )
+    if ( is_monochrome )
       setReverse(true);
   }
   else

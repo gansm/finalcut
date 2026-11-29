@@ -727,7 +727,7 @@ void ftermfreebsdTest::freebsdConsoleTest()
   data.setUTF8 (false);
   data.setNewFont (false);
   data.setVGAFont (false);
-  data.setMonochron (false);
+  data.setMonochrome (false);
   data.setTermResized (false);
 
   // setupterm is needed for tputs in ncurses >= 6.1

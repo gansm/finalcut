@@ -95,6 +95,20 @@ namespace finalcut
 namespace internal
 {
 
+// Using-declaration
+template <typename T, typename U>
+constexpr bool is_decayed_same_v =
+    std::is_same<std::decay_t<T>, std::decay_t<U>>::value;
+
+template <typename T, typename U>
+using enable_if_same_t =
+    std::enable_if_t< is_decayed_same_v<T, U>, std::nullptr_t >;
+
+template <typename T, typename U>
+using enable_if_not_same_t =
+    std::enable_if_t< ! is_decayed_same_v<T, U>, std::nullptr_t >;
+
+// Function call operators
 template <typename T
         , bool is_signed>
 struct is_negative

@@ -917,7 +917,7 @@ void MyDialog::cb_drives()
     finalcut::FLabel cd {" CD ", &info2};
     cd.setGeometry (FPoint{12, 6}, FSize{4, 1});
 
-    if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+    if ( finalcut::FVTerm::getFOutput()->isMonochrome() )
     {
       net.setReverseMode();
       drive.setReverseMode();
