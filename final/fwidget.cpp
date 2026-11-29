@@ -87,8 +87,7 @@ FWidget::FWidget (FWidget* parent)
   {
     if ( internal::var::root_widget )
     {
-      const auto class_name = getClassName();
-      setExitMessage( class_name + ": No parent defined! "
+      setExitMessage("FWidget: No parent defined! "
                      "There should be only one root object");
       FApplication::exit(EXIT_FAILURE);
       return;

@@ -711,19 +711,19 @@ void FFileDialog::initViewMenu()
   if ( ! addRadioItem ( view_menu.sort_by_name_item
                       , "&Name"
                       , "Sort items by name"
-                      , [=] () { updateSortBy(FileSortBy::Name); } ) )
+                      , [updateSortBy] () { updateSortBy(FileSortBy::Name); } ) )
     return;
 
   if ( ! addRadioItem ( view_menu.sort_by_date_item
                       , "&Date modified"
                       , "Sort items by modification time"
-                      , [=] () { updateSortBy(FileSortBy::Date); } ) )
+                      , [updateSortBy] () { updateSortBy(FileSortBy::Date); } ) )
     return;
 
   if ( ! addRadioItem ( view_menu.sort_by_size_item
                       , "&Size"
                       , "Sort items by size"
-                      , [=] () { updateSortBy(FileSortBy::Size); } ) )
+                      , [updateSortBy] () { updateSortBy(FileSortBy::Size); } ) )
     return;
 
   setCheckedFileSortBy();
@@ -735,13 +735,13 @@ void FFileDialog::initViewMenu()
   if ( ! addRadioItem ( view_menu.sort_order_asc_item
                       , "&Ascending"
                       , "Sort items in ascending order"
-                      , [=] () { updateSortOrder(SortOrder::Ascending); } ) )
+                      , [updateSortOrder] () { updateSortOrder(SortOrder::Ascending); } ) )
     return;
 
   if ( ! addRadioItem ( view_menu.sort_order_desc_item
                       , "&Descending"
                       , "Sort items in descending order"
-                      , [=] () { updateSortOrder(SortOrder::Descending); } ) )
+                      , [updateSortOrder] () { updateSortOrder(SortOrder::Descending); } ) )
     return;
 
   setCheckedSortOrder();
@@ -782,7 +782,7 @@ void FFileDialog::clear()
 template <typename SortFunctionT>
 void FFileDialog::applySort ( std::vector<FDirEntry>::iterator begin
                             , std::vector<FDirEntry>::iterator end
-                            , SortFunctionT sort_by_fn )
+                            , SortFunctionT sort_by_fn ) const
 {
   const auto asc = bool( sort_order == SortOrder::Ascending );
 
@@ -875,7 +875,7 @@ auto FFileDialog::readDir() -> int
 
 //----------------------------------------------------------------------
 void FFileDialog::getEntry ( const struct dirent* d_entry
-                           , ReadSettings& settings )
+                           , const ReadSettings& settings )
 {
   FDirEntry entry{};
   struct stat s{};
@@ -908,13 +908,11 @@ void FFileDialog::getEntry ( const struct dirent* d_entry
     }
   }
 
-  if ( entry.symbolic_link )
+  if ( entry.symbolic_link
+    && ::fstatat(settings.dir_fd, d_entry->d_name, &s, 0) == 0 )
   {
-    if ( ::fstatat(settings.dir_fd, d_entry->d_name, &s, 0) == 0 )
-    {
-      entry.directory = S_ISDIR (s.st_mode);
-      has_stat = true;
-    }
+    entry.directory = S_ISDIR (s.st_mode);
+    has_stat = true;
   }
 
   if ( entry.directory
@@ -988,26 +986,23 @@ void FFileDialog::readDirEntries (DIR* directory_stream)
                        , filter_pattern.toString()
                        , dlg_type == DialogType::Directory };
 
-  while ( true )
+  if ( settings.dir_fd < 0 )
   {
-    errno = 0;
-    const struct dirent* next = readdir(directory_stream);
+    FMessageBox::error (this, "Reading directory\n" + directory);
+    return;
+  }
 
-    if ( next )
-    {
-      if ( shouldSkipEntry(next, settings) )
-        continue;
+  errno = 0;
+  const struct dirent* next{nullptr};
 
+  while ( (next = readdir(directory_stream)) != nullptr )
+  {
+    if ( ! shouldSkipEntry(next, settings) )
       getEntry(next, settings);
-    }
-    else
-    {
-      if ( errno != 0 )
-        FMessageBox::error (this, "Reading directory\n" + directory);
+  }
 
-      break;
-    }
-  }  // end while
+  if ( errno != 0 )
+    FMessageBox::error (this, "Reading directory\n" + directory);
 }
 
 //----------------------------------------------------------------------

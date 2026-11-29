@@ -146,7 +146,7 @@ auto main() -> int
                          const auto bytes = ::read(monitor->getFileDescriptor(), &Char, 1);
 
                          if ( bytes > 0 && std::isprint(static_cast<unsigned char>(Char)) )
-                           std::cout << "typed in: '" << std::string(1, Char) << "'"
+                           std::cout << "typed in: '" << Char << "'"
                                      << std::endl;
                        }
                      , nullptr );

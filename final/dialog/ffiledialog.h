@@ -212,7 +212,7 @@ class FFileDialog : public FDialog
                    , bool dir_chooser )
         : filter{std::move(flt)}
         , hidden_filter{"." + filter}
-        , dir_fd{::dirfd(directory_stream)}
+        , dir_fd{dirfd(directory_stream)}
         , is_dir_chooser{dir_chooser}
         , is_root{isRootDirectory(dir)}
       { }
@@ -262,10 +262,10 @@ class FFileDialog : public FDialog
     template <typename SortFunctionT>
     void applySort ( std::vector<FDirEntry>::iterator
                    , std::vector<FDirEntry>::iterator
-                   , SortFunctionT );
+                   , SortFunctionT ) const;
     void sortDir();
     auto readDir() -> int;
-    void getEntry (const struct dirent*, ReadSettings&);
+    void getEntry (const struct dirent*, const ReadSettings&);
     auto openDirectory() -> DIR*;
     auto closeDirectory (DIR*) -> CloseDir;
     auto shouldSkipEntry (const struct dirent*, const ReadSettings&) const -> bool;
