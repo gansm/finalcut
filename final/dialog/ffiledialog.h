@@ -58,7 +58,7 @@
 #endif
 
 #if defined(__CYGWIN__)
-  #define _BSD_SOURCE  // for dirfd
+  #define _POSIX_C_SOURCE 200809L  // for dirfd
 #endif
 
 #include <sys/param.h>
