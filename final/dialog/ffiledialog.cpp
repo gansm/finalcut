@@ -1549,4 +1549,16 @@ void FFileDialog::cb_processShowHidden()
   leaveViewMenu();
 }
 
+//----------------------------------------------------------------------
+FFileDialog::ReadSettings::ReadSettings ( const std::string& dir
+                                        , DIR* directory_stream
+                                        , std::string flt
+                                        , bool dir_chooser )
+  : filter{std::move(flt)}
+  , hidden_filter{"." + filter}
+  , dir_fd{dirfd(directory_stream)}
+  , is_dir_chooser{dir_chooser}
+  , is_root{isRootDirectory(dir)}
+{ }
+
 }  // namespace finalcut

@@ -57,11 +57,6 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#if !defined(_POSIX_C_SOURCE) || _POSIX_C_SOURCE < 200809L
-  #undef _POSIX_C_SOURCE
-  #define _POSIX_C_SOURCE 200809L  // for dirfd
-#endif
-
 #include <sys/param.h>
 #include <sys/types.h>
 
@@ -211,16 +206,7 @@ class FFileDialog : public FDialog
     struct ReadSettings
     {
       // Constructor
-      ReadSettings ( const std::string& dir
-                   , DIR* directory_stream
-                   , std::string flt
-                   , bool dir_chooser )
-        : filter{std::move(flt)}
-        , hidden_filter{"." + filter}
-        , dir_fd{dirfd(directory_stream)}
-        , is_dir_chooser{dir_chooser}
-        , is_root{isRootDirectory(dir)}
-      { }
+      ReadSettings (const std::string&, DIR*, std::string, bool);
 
       // Predicate
       inline auto isRootDirectory (const std::string& dir) const noexcept -> bool
