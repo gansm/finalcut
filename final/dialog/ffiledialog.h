@@ -57,6 +57,10 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
+#if defined(__CYGWIN__)
+  #define _BSD_SOURCE  // for dirfd
+#endif
+
 #include <sys/param.h>
 #include <sys/types.h>
 

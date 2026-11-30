@@ -143,9 +143,9 @@ auto main() -> int
                      , [] (const finalcut::Monitor* monitor, short)
                        {
                          static constexpr char printable_ascii[] =
-                         " !\"#$%&'()*+,-./0123456789:;<=>?@"
-                         "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
-                         "abcdefghijklmnopqrstuvwxyz{|}~";
+                             R"( !"#$%&'()*+,-./0123456789:;<=>?@)"
+                             R"(ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`)"
+                             R"(abcdefghijklmnopqrstuvwxyz{|}~)";
 
                          char Char{'\0'};
                          const auto bytes = ::read(monitor->getFileDescriptor(), &Char, 1);
