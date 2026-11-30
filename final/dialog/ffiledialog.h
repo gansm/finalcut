@@ -66,19 +66,28 @@
 #include <unistd.h>
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "final/dialog/fdialog.h"
 #include "final/dialog/fmessagebox.h"
+#include "final/menu/fmenu.h"
 #include "final/output/tty/fterm.h"
 #include "final/widget/fbutton.h"
 #include "final/widget/fcheckbox.h"
 #include "final/widget/flineedit.h"
 #include "final/widget/flistbox.h"
+#include "final/widget/fmenubutton.h"
 #include "final/widget/fstatusbar.h"
 
 namespace finalcut
 {
+
+// class forward declaration
+class FCheckMenuItem;
+class FMenu;
+class FMenuItem;
+class FRadioMenuItem;
 
 //----------------------------------------------------------------------
 // class FFileDialog
@@ -91,7 +100,17 @@ class FFileDialog : public FDialog
     enum class DialogType : uInt8
     {
       Open = 0,
-      Save = 1
+      Save = 1,
+      Directory = 2
+    };
+
+    // The files in the list are ordered by type
+    // (directories always come first)
+    enum class FileSortBy : uInt8
+    {
+      Name = 0,  // Sort by name - case insensitive (A-Z)
+      Date = 1,  // Sort by modification time - oldest file first
+      Size = 2   // Sort by size - smallest file first
     };
 
     // Constructors
@@ -103,7 +122,7 @@ class FFileDialog : public FDialog
                 , FWidget* = nullptr );
 
     // Destructor
-    ~FFileDialog() noexcept override;
+    ~FFileDialog() override;
 
     // Accessors
     auto getClassName() const -> FString override;
@@ -111,12 +130,18 @@ class FFileDialog : public FDialog
     auto getFilter() const -> FString;
     auto getSelectedFile() const -> FString;
     auto getShowHiddenFiles() const noexcept -> bool;
+    auto getDialogType() const noexcept -> DialogType;
+    auto getFileSortBy() const noexcept -> FileSortBy;
+    auto getSortOrder() const noexcept -> SortOrder;
 
     // Mutators
     void setPath (const FString&);
     void setFilter (const FString&);
     void setShowHiddenFiles (bool = true);
+    void setFilename (const FString&);
     void unsetShowHiddenFiles();
+    void setFileSortBy (FileSortBy);
+    void setSortOrder (SortOrder);
 
     // Event handler
     void onKeyPress (FKeyEvent*) override;
@@ -128,6 +153,8 @@ class FFileDialog : public FDialog
     static auto fileSaveChooser ( FWidget*
                                 , const FString& = FString()
                                 , const FString& = FString() ) -> FString;
+    static auto directoryChooser ( FWidget*
+                                 , const FString& = FString() ) -> FString;
 
   protected:
     // Method
@@ -136,6 +163,14 @@ class FFileDialog : public FDialog
   private:
     // Enumeration
     enum class CloseDir : uInt8 { success, error };
+
+    enum class InputType : uInt8
+    {
+      Undefined,
+      Filter,
+      Directory,
+      File
+    };
 
     struct FDirEntry
     {
@@ -151,7 +186,10 @@ class FFileDialog : public FDialog
       { }
 
       // Data members
-      std::string  name{};
+      std::string  name{};    // File name
+      off_t        size{0};   // File size
+      std::time_t  mtime{0};  // Modification time
+
       // Type of file
       uChar fifo             : 1;
       uChar character_device : 1;
@@ -165,38 +203,90 @@ class FFileDialog : public FDialog
 
     using DirEntries = std::vector<FDirEntry>;
 
+    struct ReadSettings
+    {
+      // Constructor
+      ReadSettings (const std::string&, DIR*, std::string, bool);
+
+      // Predicate
+      inline auto isRootDirectory (const std::string& dir) const noexcept -> bool
+      {
+        return dir.size() == 1
+            && dir[0] == '/';
+      }
+
+      // Data members
+      std::string filter{};
+      std::string hidden_filter{};
+      int  dir_fd{0};
+      bool is_dir_chooser{false};
+      bool is_root{false};
+    };
+
+    struct ViewMenu
+    {
+      FMenu*           menu{nullptr};
+      FMenuItem*       menuitem{nullptr};
+      FRadioMenuItem*  sort_by_name_item{nullptr};
+      FRadioMenuItem*  sort_by_date_item{nullptr};
+      FRadioMenuItem*  sort_by_size_item{nullptr};
+      FMenuItem*       line1{nullptr};
+      FRadioMenuItem*  sort_order_asc_item{nullptr};
+      FRadioMenuItem*  sort_order_desc_item{nullptr};
+      FMenuItem*       line2{nullptr};
+      FCheckMenuItem*  show_hidden_item{nullptr};
+    };
+
     // Methods
     void init();
     void widgetSettings (const FPoint&);
     void initCallbacks();
-    auto patternMatch ( const std::string&
-                      , const std::string& ) const -> bool;
+    auto addRadioItem ( FRadioMenuItem*&, const char*, const char*
+                      , std::function<void()> ) -> bool;
+    auto addCheckItem ( FCheckMenuItem*&, const char*, const char*
+                      , std::function<void()> ) -> bool;
+    auto addSeparator (FMenuItem*&) -> bool;
+    void initViewMenu();
+    auto patternMatch (const char*, const ReadSettings&) const -> bool;
     void clear();
-    auto numOfDirs() -> sInt64;
+
+    template <typename SortFunctionT>
+    void applySort ( std::vector<FDirEntry>::iterator
+                   , std::vector<FDirEntry>::iterator
+                   , SortFunctionT ) const;
     void sortDir();
     auto readDir() -> int;
-    void getEntry (const std::string&, std::string&& name, const struct dirent*);
-    void followSymLink (const std::string&, FDirEntry&) const;
+    void getEntry (const struct dirent*, const ReadSettings&);
     auto openDirectory() -> DIR*;
     auto closeDirectory (DIR*) -> CloseDir;
+    auto shouldSkipEntry (const struct dirent*, const ReadSettings&) const -> bool;
     void readDirEntries (DIR*);
-    auto getSelectedFileName() const -> std::string;
-    auto isCurrentDirectory (const std::string&) const -> bool;
-    auto isParentDirectory (const std::string&) const -> bool;
-    auto isHiddenEntry (const std::string&) const -> bool;
-    auto isRootDirectory (const std::string&) const -> bool;
+    auto getSelectedFilename() const -> std::string;
+    auto interpretInputType() const -> InputType;
+    auto isCurrentDirectory (const struct dirent*) const -> bool;
+    auto isParentDirectory (const struct dirent*) const -> bool;
+    auto isHiddenEntry (const struct dirent*) const -> bool;
     void dirEntriesToList();
     void selectDirectoryEntry (const std::string&);
+    auto getAbsolutePath (const FString&) const -> FString;
+    void handleParentDirectoryChange (const FString&, bool);
+    void handleDefaultDirectorySelection();
     auto changeDir (const FString&) -> int;
+    void updateFileBrowser();
     void printPath (const FString&);
     void setTitelbarText();
-    static auto getHomeDir() -> FString;
+    void setCheckedFileSortBy();
+    void setCheckedSortOrder();
+    void setCheckedHidden();
     auto isFilterInput() const -> bool;
     auto isDirectoryInput() const -> bool;
     void activateNewFilter();
     void activateDefaultFilter();
     void findItem (const FString&);
     void changeIntoSubDir();
+    void leaveViewMenu();
+    auto confirmOverwrite (const std::string&) -> FMessageBox::ButtonType;
+    void processSaveSelection();
 
     // Callback methods
     void cb_processActivate();
@@ -207,27 +297,34 @@ class FFileDialog : public FDialog
     void cb_processShowHidden();
 
     // Data members
-    DirEntries  dir_entries{};
-    FString     directory{};
-    FString     filter_pattern{};
-    FLineEdit   file_name{this};
-    FListBox    file_browser{this};
-    FCheckBox   hidden_check{this};
-    FButton     cancel_btn{this};
-    FButton     open_btn{this};
-    DialogType  dlg_type{DialogType::Open};
-    bool        show_hidden{false};
+    DirEntries   dir_entries{};
+    FString      directory{};
+    FString      filter_pattern{};
+    FLineEdit    file_name{this};
+    FListBox     file_browser{this};
+    FMenuButton  view_btn{this};
+    FButton      cancel_btn{this};
+    FButton      open_btn{this};
+    ViewMenu     view_menu{};
+    DialogType   dlg_type{DialogType::Open};
+    SortOrder    sort_order{SortOrder::Ascending};
+    FileSortBy   file_sort_by{FileSortBy::Name};
+    bool         show_hidden{false};
 
     // Friend functions
     friend auto sortByName ( const FFileDialog::FDirEntry&
                            , const FFileDialog::FDirEntry& ) -> bool;
+    friend auto sortBySize ( const FFileDialog::FDirEntry&
+                           , const FFileDialog::FDirEntry& ) -> bool;
+    friend auto sortByModifiedTime ( const FFileDialog::FDirEntry&
+                                   , const FFileDialog::FDirEntry& ) -> bool;
     friend auto sortDirFirst (const FFileDialog::FDirEntry&) -> bool;
     friend auto isRegularFile (const std::string&) noexcept -> bool;
-
-    friend auto fileChooser ( FWidget*
-                            , const FString&
-                            , const FString&
-                            , FFileDialog::DialogType) -> FString;
+    friend void setAndSelectFilename (FFileDialog&, const FString&);
+    friend auto Chooser ( FWidget*
+                        , const FString&
+                        , const FString&
+                        , FFileDialog::DialogType ) -> FString;
 };
 
 // FMessageBox inline functions
@@ -244,12 +341,24 @@ inline auto FFileDialog::getFilter() const -> FString
 { return filter_pattern; }
 
 //----------------------------------------------------------------------
-inline void FFileDialog::unsetShowHiddenFiles()
-{ setShowHiddenFiles(false); }
-
-//----------------------------------------------------------------------
 inline auto FFileDialog::getShowHiddenFiles() const noexcept -> bool
 { return show_hidden; }
+
+//----------------------------------------------------------------------
+inline auto FFileDialog::getDialogType() const noexcept -> DialogType
+{ return dlg_type; }
+
+//----------------------------------------------------------------------
+inline auto FFileDialog::getFileSortBy() const noexcept -> FileSortBy
+{ return file_sort_by; }
+
+//----------------------------------------------------------------------
+inline auto FFileDialog::getSortOrder() const noexcept -> SortOrder
+{ return sort_order; }
+
+//----------------------------------------------------------------------
+inline void FFileDialog::unsetShowHiddenFiles()
+{ setShowHiddenFiles(false); }
 
 }  // namespace finalcut
 

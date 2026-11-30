@@ -155,6 +155,7 @@ class FMessageBox : public FDialog
     void allocation();
     void initCallbacks();
     void calculateDimensions();
+    auto getCenterOffset(std::size_t) const noexcept -> int;
     void draw() override;
     auto getButtonLengthArray() const -> std::array<std::size_t, MAX_BUTTONS>;
     auto calculateMaxButtonSize() const -> std::size_t;

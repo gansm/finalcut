@@ -60,7 +60,7 @@ struct CmpFuncPtr
   virtual ~CmpFuncPtr();
 
   // Method
-  virtual bool isEqual (const CmpFuncPtr& func) const noexcept = 0;
+  virtual auto isEqual (const CmpFuncPtr& func) const noexcept -> bool = 0;
 };
 
 //----------------------------------------------------------------------
@@ -80,7 +80,7 @@ struct CompareFunctionPointer : CmpFuncPtr
   { }
 
   // Method
-  inline bool isEqual (const CmpFuncPtr& func) const noexcept override
+  inline auto isEqual (const CmpFuncPtr& func) const noexcept -> bool override
   {
     const auto& other = static_cast<const CompareFunctionPointer&>(func);
     return function_ptr == other.function_ptr;

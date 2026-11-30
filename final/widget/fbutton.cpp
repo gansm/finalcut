@@ -214,14 +214,16 @@ void FButton::hide()
   const std::size_t s = hasShadow() ? 1 : 0;
   const std::size_t f = isFlat() ? 1 : 0;
   const std::size_t size = getWidth() + s + (f << 1u);
+  const std::size_t height = getHeight() + s + (f << 1u);
 
-  if ( size == 0 )
+  if ( size == 0 || height <= 0 )
     return;
 
-  for (std::size_t y{0}; y < getHeight() + s + (f << 1u); y++)
+  const FString spaces{size, L' '};
+
+  for (std::size_t y{0}; y < height; y++)
   {
-    print() << FPoint{1 - int(f), 1 + int(y) - int(f)}
-            << FString{size, L' '};
+    print() << FPoint{1 - int(f), 1 + int(y) - int(f)} << spaces;
   }
 }
 
@@ -354,6 +356,50 @@ void FButton::onFocusOut (FFocusEvent* out_ev)
   FWidget::onFocusOut(out_ev);
 }
 
+// protected methods of FButton
+//----------------------------------------------------------------------
+void FButton::draw()
+{
+  initializeDrawing();
+
+  // Click animation preprocessing
+  indent = clickAnimationIndent (getParentWidget());
+
+  // Clear right margin after animation
+  clearRightMargin (getParentWidget());
+
+  // Disable reverse text mode for an active or focused button
+  handleMonochromeBackground();
+
+  // Draw a flat border with the newfont
+  drawFlatBorder();
+
+  FString button_text{};
+  hotkeypos = finalcut::getHotkeyPos(text, button_text);
+
+  if ( hotkeypos != NOT_SET )
+    column_width--;
+
+  vcenter_offset = getHeight() >= 2 ? (getHeight() - 1) / 2 : 0;
+
+  // Print left margin
+  drawMarginLeft();
+
+  // Print button text line
+  drawButtonTextLine(button_text);
+
+  // Print right margin
+  drawMarginRight();
+
+  // Print top and bottom button background
+  drawTopBottomBackground();
+
+  // Draw button shadow
+  drawShadow();
+
+  finalizingDrawing();
+  updateStatusBar (this);
+}
 
 // private methods of FButton
 //----------------------------------------------------------------------
@@ -420,14 +466,16 @@ inline void FButton::clearRightMargin (const FWidget* parent_widget)
     setColor ( parent_widget->getForegroundColor()
              , parent_widget->getBackgroundColor() );
 
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
   for (auto y{1}; y <= int(getHeight()); y++)
   {
-    if ( FVTerm::getFOutput()->isMonochron() )
+    if ( is_monochrome )
       setReverse(true);  // Light background
 
     print() << FPoint{1 + int(getWidth()), y} << ' ';  // clear right
 
-    if ( getFlags().feature.active && FVTerm::getFOutput()->isMonochron() )
+    if ( getFlags().feature.active && is_monochrome )
       setReverse(false);  // Dark background
   }
 }
@@ -443,7 +491,8 @@ inline void FButton::drawMarginLeft()
   {
     print() << FPoint{1 + int(indent), 1 + int(y)};
 
-    if ( FVTerm::getFOutput()->isMonochron() && active_focus && y == vcenter_offset )
+    if ( FVTerm::getFOutput()->isMonochrome()
+      && active_focus && y == vcenter_offset )
       print (UniChar::BlackRightPointingPointer);  // ►
     else
       print (space_char);  // full block █
@@ -459,7 +508,8 @@ inline void FButton::drawMarginRight()
   {
     print() << FPoint{int(getWidth() + indent), 1 + int(y)};
 
-    if ( FVTerm::getFOutput()->isMonochron() && active_focus && y == vcenter_offset )
+    if ( FVTerm::getFOutput()->isMonochrome()
+      && active_focus && y == vcenter_offset )
       print (UniChar::BlackLeftPointingPointer);   // ◄
     else
       print (space_char);  // full block █
@@ -517,12 +567,16 @@ void FButton::setCursorPositionOnButton()
 //----------------------------------------------------------------------
 inline void FButton::modifyStyle() const
 {
-  if ( ! getFlags().feature.active && FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( ! getFlags().feature.active && is_monochrome )
     setReverse(true);  // Light background
 
-  if ( active_focus && (FVTerm::getFOutput()->isMonochron()
-                     || FVTerm::getFOutput()->getMaxColor() < 16) )
+  if ( active_focus
+    && (is_monochrome || FVTerm::getFOutput()->getMaxColor() < 16) )
+  {
     setBold();
+  }
 }
 
 //----------------------------------------------------------------------
@@ -595,7 +649,7 @@ inline void FButton::printEllipsis()
 //----------------------------------------------------------------------
 inline void FButton::resetStyle() const
 {
-  if ( active_focus && (FVTerm::getFOutput()->isMonochron()
+  if ( active_focus && (FVTerm::getFOutput()->isMonochrome()
                      || FVTerm::getFOutput()->getMaxColor() < 16) )
     unsetBold();
 }
@@ -628,81 +682,37 @@ inline void FButton::drawButtonTextLine (const FString& button_text)
 }
 
 //----------------------------------------------------------------------
-void FButton::draw()
-{
-  initializeDrawing();
-
-  // Click animation preprocessing
-  indent = clickAnimationIndent (getParentWidget());
-
-  // Clear right margin after animation
-  clearRightMargin (getParentWidget());
-
-  // Disable reverse text mode for an active or focused button
-  handleMonochronBackground();
-
-  // Draw a flat border with the newfont
-  drawFlatBorder();
-
-  FString button_text{};
-  hotkeypos = finalcut::getHotkeyPos(text, button_text);
-
-  if ( hotkeypos != NOT_SET )
-    column_width--;
-
-  vcenter_offset = getHeight() >= 2 ? (getHeight() - 1) / 2 : 0;
-
-  // Print left margin
-  drawMarginLeft();
-
-  // Print button text line
-  drawButtonTextLine(button_text);
-
-  // Print right margin
-  drawMarginRight();
-
-  // Print top and bottom button background
-  drawTopBottomBackground();
-
-  // Draw button shadow
-  drawShadow();
-
-  finalizingDrawing();
-  updateStatusBar (this);
-}
-
-//----------------------------------------------------------------------
 inline void FButton::initializeDrawing()
 {
   column_width = getColumnWidth(text);
   space_char = getSpaceChar();
   active_focus = getFlags().feature.active && getFlags().focus.focus;
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
     setReverse(true);  // Light background
 }
 
 //----------------------------------------------------------------------
 inline void FButton::finalizingDrawing() const
 {
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
     setReverse(false);  // Dark background
 }
 
 //----------------------------------------------------------------------
 inline auto FButton::getSpaceChar() const -> wchar_t
 {
-  if ( FVTerm::getFOutput()->isMonochron()
+  if ( FVTerm::getFOutput()->isMonochrome()
     && ! getFlags().feature.active )
-    return wchar_t(UniChar::MediumShade);  // ▒ simulates greyed out at Monochron
+    return wchar_t(UniChar::MediumShade);  // ▒ simulates greyed out at monochrome
 
   return L' ';
 }
 
 //----------------------------------------------------------------------
-inline void FButton::handleMonochronBackground() const
+inline void FButton::handleMonochromeBackground() const
 {
-  if ( FVTerm::getFOutput()->isMonochron()
+  if ( FVTerm::getFOutput()->isMonochrome()
     && (getFlags().feature.active || getFlags().focus.focus) )
     setReverse(false);  // Dark background
 }
@@ -728,23 +738,20 @@ inline void FButton::drawShadow()
 //----------------------------------------------------------------------
 void FButton::updateButtonColor()
 {
-  if ( isEnabled() )
-  {
-    if ( hasFocus() )
-    {
-      button_fg = button_focus_fg;
-      button_bg = button_focus_bg;
-    }
-    else
-    {
-      button_fg = getForegroundColor();
-      button_bg = getBackgroundColor();
-    }
-  }
-  else  // inactive
+  if ( ! isEnabled() )  // inactive
   {
     button_fg = button_inactive_fg;
     button_bg = button_inactive_bg;
+  }
+  else if ( hasFocus() )
+  {
+    button_fg = button_focus_fg;
+    button_bg = button_focus_bg;
+  }
+  else  // active
+  {
+    button_fg = getForegroundColor();
+    button_bg = getBackgroundColor();
   }
 }
 

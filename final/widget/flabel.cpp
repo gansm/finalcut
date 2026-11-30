@@ -222,7 +222,9 @@ void FLabel::draw()
   if ( text.isEmpty() )
     return;
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
   {
     setReverse(true);
 
@@ -241,7 +243,7 @@ void FLabel::draw()
   else
     drawSingleLine();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
   {
     setReverse(false);
 

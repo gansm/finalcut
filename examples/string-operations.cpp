@@ -379,8 +379,9 @@ void stringConcatenationExample()
   std::cout << "       add: " << add4 << std::endl;
 
   // Test: concatenate a FString and a c-string (operator +)
+  std::array<char, 6> cstr = {"char*"};
   const finalcut::FString& add5 = finalcut::FString("FString + ")
-                                + const_cast<char*>("char*");
+                                + cstr.data();
   std::cout << "       add: " << add5 << std::endl;
 
   // Test: concatenate a FString and a wide character (operator +)

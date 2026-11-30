@@ -82,7 +82,7 @@ void Transparent::draw()
 {
   finalcut::FDialog::draw();
 
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( finalcut::FVTerm::getFOutput()->isMonochrome() )
     setReverse(true);
 
   if ( type == Type::Shadow )
@@ -225,15 +225,16 @@ MainWindow::~MainWindow() noexcept = default;  // destructor
 void MainWindow::draw()
 {
   finalcut::FDialog::draw();
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   setColor();
   print() << FPoint{2, 4} << line1;
   print() << FPoint{2, 5} << line2;
 
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 

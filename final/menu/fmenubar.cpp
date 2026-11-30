@@ -310,9 +310,10 @@ void FMenuBar::drawItems()
   if ( list.empty() )
     return;
 
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
   print() << FPoint{1, 1};
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   std::size_t x{1};
@@ -324,7 +325,7 @@ void FMenuBar::drawItems()
   for (; x <= getDesktopWidth(); x++)
     print (' ');
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -369,32 +370,32 @@ inline void FMenuBar::drawItem (FMenuItem* menuitem, std::size_t& x)
   const auto& wc_menu = getColorTheme()->menu;
   setColor (wc_menu.fg, wc_menu.bg);
 
-  if ( FVTerm::getFOutput()->isMonochron() && is_enabled && is_selected )
+  if ( FVTerm::getFOutput()->isMonochrome() && is_enabled && is_selected )
     setReverse(true);
 }
 
 //----------------------------------------------------------------------
 inline void FMenuBar::setLineAttributes (const FMenuItem* menuitem)
 {
-  bool is_enabled  = menuitem->isEnabled();
-  bool is_selected = menuitem->isSelected();
+  if ( ! menuitem )
+    return;
+
+  const bool is_enabled = menuitem->isEnabled();
+  const bool is_enabled_and_selected = is_enabled && menuitem->isSelected();
   const auto& wc_menu = getColorTheme()->menu;
 
-  if ( is_enabled )
+  if ( is_enabled_and_selected )
   {
-    if ( is_selected )
-    {
-      if ( FVTerm::getFOutput()->isMonochron() )
-        setReverse(false);
+    if ( FVTerm::getFOutput()->isMonochrome() )
+      setReverse(false);
 
-      setForegroundColor (wc_menu.focus_fg);
-      setBackgroundColor (wc_menu.focus_bg);
-    }
-    else
-    {
-      setForegroundColor (wc_menu.fg);
-      setBackgroundColor (wc_menu.bg);
-    }
+    setForegroundColor (wc_menu.focus_fg);
+    setBackgroundColor (wc_menu.focus_bg);
+  }
+  else if ( is_enabled )
+  {
+    setForegroundColor (wc_menu.fg);
+    setBackgroundColor (wc_menu.bg);
   }
   else
   {

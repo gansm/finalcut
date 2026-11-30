@@ -1,5 +1,5 @@
 /***********************************************************************
-* ffiledialog.cpp - Widget FFileDialog (a file chooser dialog)         *
+* ffiledialog.cpp - Widget FFileDialog (a file and directory chooser)  *
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
@@ -20,17 +20,22 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include <array>
-#include <utility>
-#include <vector>
-
 #if defined(__CYGWIN__)
   #define _BSD_SOURCE  // for D_TYPE in readdir
 #endif
 
+#include <algorithm>
+#include <array>
+#include <utility>
+#include <vector>
+
 #include "final/dialog/ffiledialog.h"
 #include "final/fevent.h"
+#include "final/menu/fcheckmenuitem.h"
+#include "final/menu/fmenuitem.h"
+#include "final/menu/fradiomenuitem.h"
 #include "final/util/fsystem.h"
+#include "final/widget/fcombobox.h"
 
 #if defined(__GNU__)
   #define MAXPATHLEN 4096  // Necessity at GNU Hurd
@@ -45,7 +50,32 @@ auto sortByName ( const FFileDialog::FDirEntry& lhs
                 , const FFileDialog::FDirEntry& rhs ) -> bool
 {
   // lhs < rhs
-  return FStringCaseCompare(lhs.name, rhs.name) < 0;
+  const auto cmp = caseInsensitiveCompare(lhs.name, rhs.name);
+
+  if ( cmp != 0 )
+    return cmp < 0;
+
+  return lhs.name < rhs.name;
+}
+
+//----------------------------------------------------------------------
+auto sortBySize ( const FFileDialog::FDirEntry& lhs
+                , const FFileDialog::FDirEntry& rhs ) -> bool
+{
+  if ( lhs.size != rhs.size )
+    return lhs.size < rhs.size;
+
+  return sortByName(lhs, rhs);
+}
+
+//----------------------------------------------------------------------
+auto sortByModifiedTime ( const FFileDialog::FDirEntry& lhs
+                        , const FFileDialog::FDirEntry& rhs ) -> bool
+{
+  if ( lhs.mtime != rhs.mtime )
+    return lhs.mtime < rhs.mtime;
+
+  return sortByName(lhs, rhs);
 }
 
 //----------------------------------------------------------------------
@@ -56,45 +86,221 @@ auto sortDirFirst (const FFileDialog::FDirEntry& entry) -> bool
 }
 
 //----------------------------------------------------------------------
-auto isRegularFile (const std::string& path) noexcept -> bool
+auto isDirectory (const std::string& path) noexcept -> bool
 {
   struct stat sb{};
-  return stat(path.c_str(), &sb) == 0 && S_ISREG(sb.st_mode);
+
+  if ( ! path.empty() )
+    return ::stat(path.c_str(), &sb) == 0 && S_ISDIR(sb.st_mode);
+
+  return false;
 }
 
 //----------------------------------------------------------------------
-auto fileChooser ( FWidget* parent
-                 , const FString& dirname
-                 , const FString& filter
-                 , FFileDialog::DialogType type ) -> FString
+auto isRegularFile (const std::string& path) noexcept -> bool
 {
-  std::string chosen_file{};
-  FString path{dirname};
-  FString file_filter{filter};
+  struct stat sb{};
 
-  if ( path.isEmpty() )
+  if ( ! path.empty() )
+    return ::stat(path.c_str(), &sb) == 0 && S_ISREG(sb.st_mode);
+
+  return false;
+}
+
+//----------------------------------------------------------------------
+void checkPath (const std::string& path, bool& exists, bool& is_dir) noexcept
+{
+  struct stat sb{};
+
+  if ( ::stat(path.c_str(), &sb) == 0)
   {
-    path.setString(FFileDialog::getHomeDir());
+    exists = true;
+    is_dir = S_ISDIR(sb.st_mode);
+  }
+  else
+  {
+    exists = false;
+    is_dir = false;
+  }
+}
+
+//----------------------------------------------------------------------
+auto getHomeDir() -> FString
+{
+  struct passwd pwd{};
+  struct passwd* pwd_ptr{};
+  std::array<char, 1024> buf{};
+
+  const auto& fsystem = FSystem::getInstance();
+  const uid_t euid = fsystem->geteuid();
+
+  if ( fsystem->getpwuid_r(euid, &pwd, buf.data(), buf.size(), &pwd_ptr) )
+    return {""};
+
+  return {pwd.pw_dir};
+}
+
+//----------------------------------------------------------------------
+inline auto expandTilde (const FString& dir_name) -> FString
+{
+  FString newdir{dir_name};
+
+  return newdir.includes('~')
+       ? newdir.replace('~', getHomeDir())
+       : std::move(newdir);
+}
+
+//----------------------------------------------------------------------
+auto getParentPath (const std::string& path) -> std::string
+{
+  if ( path.empty() )
+    return {};
+
+  auto end_pos = path.size();
+
+  while ( end_pos > 1 && path[end_pos - 1] == '/' )
+    end_pos--;
+
+  const auto last_slash = path.find_last_of('/', end_pos - 1);
+
+  if ( last_slash == std::string::npos )
+    return {};
+
+  if ( last_slash == 0 )
+    return "/";
+
+  return path.substr(0, last_slash);
+}
+
+//----------------------------------------------------------------------
+auto getWorkingDirectory (const std::string& path) -> std::string
+{
+  bool exists = false;
+  bool is_dir = false;
+
+  checkPath(path, exists, is_dir);
+
+  if ( exists )
+  {
+    if ( is_dir )
+      return path;
+
+    return getParentPath(path);
+  }
+
+  auto parent_path = getParentPath(path);
+
+  if ( ! parent_path.empty() )
+  {
+    checkPath(parent_path, exists, is_dir);
+    return ( exists && is_dir ) ? std::move(parent_path) : "/";
+  }
+
+  return "/";
+}
+
+//----------------------------------------------------------------------
+auto getFilenameComponent (const std::string& path) -> std::string
+{
+  const auto last_sep = path.find_last_of('/');
+
+  if ( last_sep == std::string::npos )
+    return path;
+
+  return path.substr(last_sep + 1);
+}
+
+//----------------------------------------------------------------------
+auto getFilename ( const std::string& path
+                 , FFileDialog::DialogType type) -> std::string
+{
+  if ( type == FFileDialog::DialogType::Save )
+    return getFilenameComponent(path);
+
+  bool exists = false;
+  bool is_dir = false;
+
+  checkPath(path, exists, is_dir);
+
+  if ( exists && ! is_dir )
+    return getFilenameComponent(path);
+
+  return {};
+}
+
+//----------------------------------------------------------------------
+void setAndSelectFilename ( FFileDialog& file_dialog
+                          , const FString& default_name )
+{
+  if ( file_dialog.getDialogType() != FFileDialog::DialogType::Save
+    || default_name.isEmpty() )
+    return;
+
+  // Set and select the file name
+  file_dialog.setFilename(default_name);
+  file_dialog.selectDirectoryEntry(default_name.toString());
+}
+
+//----------------------------------------------------------------------
+auto Chooser ( FWidget* parent
+             , const FString& dir_name
+             , const FString& filter
+             , FFileDialog::DialogType type ) -> FString
+{
+  auto full_path = expandTilde(dir_name).toString();
+  FString path = getWorkingDirectory(full_path);
+  const FString& default_name = getFilename(full_path, type);
+
+  if ( dir_name.isEmpty() )
+  {
+    path.setString(getHomeDir());
 
     if ( path.isEmpty() )
       path.setString("/");
   }
 
-  if ( file_filter.isEmpty() )
-    file_filter.setString("*");
+  auto file_filter = filter.isEmpty() ? FString("*") : filter;
 
-  FFileDialog fileopen ( path
-                       , std::move(file_filter)
-                       , type
-                       , parent );
+  // Create a new FFileDialog object
+  FFileDialog file_dialog ( path
+                          , std::move(file_filter)
+                          , type
+                          , parent );
+  setAndSelectFilename (file_dialog, default_name);
 
-  if ( fileopen.exec() == FDialog::ResultCode::Accept )
-    chosen_file = fileopen.getPath().toString()
-                + fileopen.getSelectedFileName();
+  if ( file_dialog.exec() != FDialog::ResultCode::Accept )
+    return {};  // Cancelled: no error message
 
-  if ( ! chosen_file.empty() && ! isRegularFile(chosen_file) )
+  if ( type == FFileDialog::DialogType::Directory )
+    return file_dialog.directory;
+
+  auto name = file_dialog.file_name.getText().trim();
+
+  if ( name.isEmpty() )
   {
-    FMessageBox::error (&fileopen, chosen_file + "\nis not a file");
+    name = file_dialog.getSelectedFilename();
+
+    if ( name.isEmpty() )
+      return {};
+  }
+
+  auto chosen_file = file_dialog.getAbsolutePath(name);
+  const auto chosen_str = chosen_file.toString();
+
+  if ( type == FFileDialog::DialogType::Save )
+    return chosen_file;
+
+  if ( type == FFileDialog::DialogType::Open )
+  {
+    if ( isRegularFile(chosen_str) )
+      return chosen_file;
+
+    return {};
+  }
+
+  if ( ! isRegularFile(chosen_str) )
+  {
+    FMessageBox::error (&file_dialog, chosen_file + "\nis not a file");
     return {};
   }
 
@@ -115,7 +321,7 @@ FFileDialog::FFileDialog (FWidget* parent)
 }
 
 //----------------------------------------------------------------------
-FFileDialog::FFileDialog ( const FString& dirname
+FFileDialog::FFileDialog ( const FString& dir_name
                          , FString&& filter
                          , DialogType type
                          , FWidget* parent )
@@ -123,38 +329,41 @@ FFileDialog::FFileDialog ( const FString& dirname
   , filter_pattern{std::move(filter)}
   , dlg_type{type}
 {
-  if ( ! dirname.isEmpty() )
-    setPath(dirname);
+  if ( ! dir_name.isEmpty() )
+    setPath(dir_name);
 
   init();
 }
 
 //----------------------------------------------------------------------
-FFileDialog::~FFileDialog() noexcept = default;  // destructor
-
+FFileDialog::~FFileDialog()  // destructor
+{
+  delete view_menu.menu;
+  view_menu.menuitem = nullptr;
+}
 
 // public methods of FFileDialog
 //----------------------------------------------------------------------
 auto FFileDialog::getSelectedFile() const -> FString
 {
-  return {getSelectedFileName()};
+  return {getSelectedFilename()};
 }
 
 //----------------------------------------------------------------------
 void FFileDialog::setPath (const FString& dir)
 {
-  const auto& dirname = dir.c_str();
+  const auto* const dir_name = dir.c_str();
   std::array<char, MAXPATHLEN> resolved_path{};
   FString r_dir{};
   struct stat sb{};
 
-  if ( stat(dirname, &sb) != 0 )
+  if ( ::stat(dir_name, &sb) != 0 )
   {
     directory = '/';
     return;
   }
 
-  if ( S_ISLNK(sb.st_mode) && lstat(dirname, &sb) != 0 )
+  if ( S_ISLNK(sb.st_mode) && ::lstat(dir_name, &sb) != 0 )
   {
     directory = '/';
     return;
@@ -168,7 +377,8 @@ void FFileDialog::setPath (const FString& dir)
 
   const auto& fsystem = FSystem::getInstance();
 
-  if ( fsystem->realpath(dir.c_str(), resolved_path.data()) != nullptr )
+  if ( dir.getLength() < MAXPATHLEN
+    && fsystem->realpath(dir.c_str(), resolved_path.data()) != nullptr )
     r_dir.setString(resolved_path.data());
   else
     r_dir.setString(dir);
@@ -193,8 +403,43 @@ void FFileDialog::setShowHiddenFiles (bool state)
     return;
 
   show_hidden = state;
+  setCheckedHidden();
   readDir();
   file_browser.redraw();
+}
+
+//----------------------------------------------------------------------
+void FFileDialog::setFilename (const FString& name)
+{
+  file_name.setText(name);
+}
+
+//----------------------------------------------------------------------
+void FFileDialog::setFileSortBy (FileSortBy new_file_sort_by)
+{
+  if ( file_sort_by == new_file_sort_by )
+    return;
+
+  file_sort_by = new_file_sort_by;
+  setCheckedFileSortBy();
+  setCheckedSortOrder();
+  updateFileBrowser();
+}
+
+//----------------------------------------------------------------------
+void FFileDialog::setSortOrder (SortOrder new_sort_order)
+{
+  if ( sort_order == new_sort_order )
+    return;
+
+  sort_order = new_sort_order;
+  setCheckedFileSortBy();
+  setCheckedSortOrder();
+
+  if ( new_sort_order == SortOrder::Unsorted )
+    readDir();  // Restore the original order from the file system
+  else
+    updateFileBrowser();
 }
 
 //----------------------------------------------------------------------
@@ -219,18 +464,25 @@ void FFileDialog::onKeyPress (FKeyEvent* ev)
 
 //----------------------------------------------------------------------
 auto FFileDialog::fileOpenChooser ( FWidget* parent
-                                  , const FString& dirname
+                                  , const FString& dir_name
                                   , const FString& filter ) -> FString
 {
-  return fileChooser (parent, dirname, filter, DialogType::Open);
+  return Chooser (parent, dir_name, filter, DialogType::Open);
 }
 
 //----------------------------------------------------------------------
 auto FFileDialog::fileSaveChooser ( FWidget* parent
-                                  , const FString& dirname
+                                  , const FString& dir_name
                                   , const FString& filter ) -> FString
 {
-  return fileChooser (parent, dirname, filter, DialogType::Save);
+  return Chooser (parent, dir_name, filter, DialogType::Save);
+}
+
+//----------------------------------------------------------------------
+auto FFileDialog::directoryChooser ( FWidget* parent
+                                   , const FString& dir_name ) -> FString
+{
+  return Chooser (parent, dir_name, FString(), DialogType::Directory);
 }
 
 
@@ -250,7 +502,7 @@ void FFileDialog::adjustSize()
   const int Y = 1 + int((max_height - getHeight()) / 3);
   setPos(FPoint{X, Y}, false);
   file_browser.setHeight (h - 8, false);
-  hidden_check.setY (int(h) - 4, false);
+  view_btn.setY (int(h) - 4, false);
   cancel_btn.setY (int(h) - 4, false);
   open_btn.setY (int(h) - 4, false);
   FDialog::adjustSize();
@@ -271,6 +523,7 @@ void FFileDialog::init()
   setTitelbarText();
   widgetSettings (FPoint{x, y});  // Create widgets
   initCallbacks();
+  initViewMenu();
   setModal();
   readDir();
 }
@@ -278,16 +531,22 @@ void FFileDialog::init()
 //----------------------------------------------------------------------
 inline void FFileDialog::widgetSettings (const FPoint& pos)
 {
-  file_name.setLabelText ("File&name");
-  file_name.setText (filter_pattern);
+  if ( dlg_type == DialogType::Open )
+    file_name.setText (filter_pattern);
+
+  if ( dlg_type == DialogType::Directory )
+    file_name.setLabelText ("&Directory");
+  else
+    file_name.setLabelText ("File&name");
+
   file_name.setGeometry (FPoint{11, 1}, FSize{28, 1});
   file_name.setFocus();
 
   file_browser.setGeometry (FPoint{2, 3}, FSize{38, 6});
   printPath (directory);
 
-  hidden_check.setText ("&hidden files");
-  hidden_check.setGeometry (FPoint{2, 10}, FSize{16, 1});
+  view_btn.setText ("&View");
+  view_btn.setGeometry (FPoint{2, 10}, FSize{9, 1});
 
   cancel_btn.setText ("&Cancel");
   cancel_btn.setGeometry(FPoint{19, 10}, FSize{9, 1});
@@ -322,12 +581,6 @@ void FFileDialog::initCallbacks()
     this, &FFileDialog::cb_processClicked
   );
 
-  hidden_check.addCallback
-  (
-    "toggled",
-    this, &FFileDialog::cb_processShowHidden
-  );
-
   cancel_btn.addCallback
   (
     "clicked",
@@ -342,67 +595,261 @@ void FFileDialog::initCallbacks()
 }
 
 //----------------------------------------------------------------------
-inline auto FFileDialog::patternMatch ( const std::string& pattern
-                                      , const std::string& fname ) const -> bool
+namespace
 {
-  std::string search{};
-  search.reserve(128);
 
-  if ( show_hidden && fname[0] == '.' && fname[1] != '\0' )  // hidden files
+struct CheckableMenuItemData
+{
+  const char* type_name;
+  const char* text;
+  const char* status_msg;
+  FMenu* parent;
+  std::function<void()> callback;
+};
+
+//----------------------------------------------------------------------
+template <typename T>
+auto createMenuItem (T*& item, const char* type_name, FMenu* parent) -> bool
+{
+  try
   {
-    search = ".";
-    search.append(pattern);
+    item = new T (parent);
+    return true;
   }
-  else
-    search = pattern;
+  catch (const std::bad_alloc&)
+  {
+    badAllocOutput (type_name);
+    return false;
+  }
+}
 
-  return ( fnmatch(search.data(), fname.data(), FNM_PERIOD) == 0 );
+//----------------------------------------------------------------------
+template <typename T>
+auto addCheckableMenuItem (T*& item, CheckableMenuItemData&& data) -> bool
+{
+  if ( ! createMenuItem(item, data.type_name, data.parent) )
+    return false;
+
+  item->setText (data.text);
+  item->setStatusBarMessage (data.status_msg);
+  item->addCallback ("clicked", std::move(data.callback));
+  return true;
+}
+
+}  // namespace
+
+//----------------------------------------------------------------------
+auto FFileDialog::addRadioItem ( FRadioMenuItem*& item
+                               , const char* text
+                               , const char* status_msg
+                               , std::function<void()> callback ) -> bool
+{
+  return addCheckableMenuItem ( item, { "FRadioMenuItem"
+                                      , text
+                                      , status_msg
+                                      , view_menu.menu
+                                      , std::move(callback) } );
+}
+
+//----------------------------------------------------------------------
+auto FFileDialog::addCheckItem ( FCheckMenuItem*& item
+                               , const char* text
+                               , const char* status_msg
+                               , std::function<void()> callback ) -> bool
+{
+  return addCheckableMenuItem ( item, { "FCheckMenuItem"
+                                      , text
+                                      , status_msg
+                                      , view_menu.menu
+                                      , std::move(callback) } );
+
+}
+
+//----------------------------------------------------------------------
+auto FFileDialog::addSeparator (FMenuItem*& sep) -> bool
+{
+  if ( ! createMenuItem(sep, "FMenuItem", view_menu.menu) )
+    return false;
+
+  sep->setSeparator();
+  return true;
+}
+
+//----------------------------------------------------------------------
+void FFileDialog::initViewMenu()
+{
+  try
+  {
+    view_menu.menu = new FMenu ("view menu", this);
+  }
+  catch (const std::bad_alloc&)
+  {
+    badAllocOutput ("FMenu");
+    return;
+  }
+
+  view_btn.setMenu(view_menu.menu);
+  view_menu.menuitem = view_menu.menu->getItem();
+  view_menu.menuitem->ignorePadding();
+  view_menu.menuitem->unsetFocusable();
+
+  auto updateSortBy = [this] (FileSortBy sort_by)
+  {
+    setFileSortBy(sort_by);
+    readDir();
+    leaveViewMenu();
+  };
+
+  auto updateSortOrder = [this] (SortOrder order)
+  {
+    setSortOrder(order);
+    readDir();
+    leaveViewMenu();
+  };
+
+  // Sort by
+  if ( ! addRadioItem ( view_menu.sort_by_name_item
+                      , "&Name"
+                      , "Sort items by name"
+                      , [updateSortBy] () { updateSortBy(FileSortBy::Name); } ) )
+    return;
+
+  if ( ! addRadioItem ( view_menu.sort_by_date_item
+                      , "&Date modified"
+                      , "Sort items by modification time"
+                      , [updateSortBy] () { updateSortBy(FileSortBy::Date); } ) )
+    return;
+
+  if ( ! addRadioItem ( view_menu.sort_by_size_item
+                      , "&Size"
+                      , "Sort items by size"
+                      , [updateSortBy] () { updateSortBy(FileSortBy::Size); } ) )
+    return;
+
+  setCheckedFileSortBy();
+
+  if ( ! addSeparator(view_menu.line1) )
+    return;
+
+  // Sort order
+  if ( ! addRadioItem ( view_menu.sort_order_asc_item
+                      , "&Ascending"
+                      , "Sort items in ascending order"
+                      , [updateSortOrder] () { updateSortOrder(SortOrder::Ascending); } ) )
+    return;
+
+  if ( ! addRadioItem ( view_menu.sort_order_desc_item
+                      , "&Descending"
+                      , "Sort items in descending order"
+                      , [updateSortOrder] () { updateSortOrder(SortOrder::Descending); } ) )
+    return;
+
+  setCheckedSortOrder();
+
+  if ( ! addSeparator(view_menu.line2) )
+    return;
+
+  // Show hidden items
+  if ( ! addCheckItem ( view_menu.show_hidden_item
+                      , "&Hidden items"
+                      , "Show hidden items"
+                      , [this] () { cb_processShowHidden(); } ) )
+    return;
+
+  setCheckedHidden();
+}
+
+//----------------------------------------------------------------------
+inline auto FFileDialog::patternMatch ( const char* fname
+                                      , const ReadSettings& settings ) const -> bool
+{
+  const auto is_hidden = show_hidden
+                      && fname[0] == '.'
+                      && fname[1] != '\0';
+  const char* active_pattern = is_hidden
+                             ? settings.hidden_filter.c_str()
+                             : settings.filter.c_str();
+  return ( ::fnmatch(active_pattern, fname, FNM_PERIOD) == 0 );
 }
 
 //----------------------------------------------------------------------
 void FFileDialog::clear()
 {
-  if ( dir_entries.empty() )
-    return;
-
   dir_entries.clear();
-  dir_entries.shrink_to_fit();
 }
 
 //----------------------------------------------------------------------
-auto FFileDialog::numOfDirs() -> sInt64
+template <typename SortFunctionT>
+void FFileDialog::applySort ( std::vector<FDirEntry>::iterator begin
+                            , std::vector<FDirEntry>::iterator end
+                            , SortFunctionT sort_by_fn ) const
 {
-  if ( dir_entries.empty() )
-    return 0;
+  const auto asc = bool( sort_order == SortOrder::Ascending );
 
-  const sInt64 n = std::count_if ( std::begin(dir_entries)
-                                 , std::end(dir_entries)
-                                 , [] (const auto& entry)
-                                   {
-                                     return entry.directory
-                                         && entry.name != ".";
-                                   }
-                                 );
-  return n;
+  if ( asc )
+  {
+    std::sort (begin, end, sort_by_fn);
+  }
+  else
+  {
+    auto sort_by_fn_desc = [&sort_by_fn] (const FDirEntry& a, const FDirEntry& b)
+    {
+      return sort_by_fn(b, a);
+    };
+
+    std::sort (begin, end, sort_by_fn_desc);
+  }
 }
 
 //----------------------------------------------------------------------
 void FFileDialog::sortDir()
 {
-  const sInt64 start = dir_entries.cbegin()->name == ".." ? 1 : 0;
-  const sInt64 dir_num = numOfDirs();
-  // directories first
-  std::partition ( dir_entries.begin() + start
-                 , dir_entries.end()
-                 , sortDirFirst );
-  // sort directories by name
-  std::sort ( dir_entries.begin() + start
-            , dir_entries.begin() + dir_num
-            , sortByName );
-  // sort files by name
-  std::sort ( dir_entries.begin() + dir_num
+  if ( sort_order == SortOrder::Unsorted )
+    return;
+
+  // Directories first
+  const auto files_begin = std::partition ( dir_entries.begin()
+                                          , dir_entries.end()
+                                          , sortDirFirst );
+
+  auto dirs_begin = dir_entries.begin();
+
+  // Parent Directory ("..") always comes first
+  const auto parent_iter = std::find_if ( dirs_begin
+                                        , files_begin
+                                        , [] (const FDirEntry& entry)
+                                          {
+                                            return entry.name == "..";
+                                          } );
+  if ( parent_iter != files_begin )
+  {
+    std::iter_swap(dirs_begin, parent_iter);
+    ++dirs_begin;  // Sorting starts after ".."
+  }
+
+  auto sort_by_fn = [this] () noexcept
+  {
+    if ( file_sort_by == FileSortBy::Name )
+      return sortByName;
+
+    if ( file_sort_by == FileSortBy::Date )
+      return sortByModifiedTime;
+
+    if ( file_sort_by == FileSortBy::Size )
+      return sortBySize;
+
+    return sortByName;
+  }();
+
+  // Sort directories by name
+  applySort ( dirs_begin
+            , files_begin
+            , sort_by_fn );
+
+  // Sort files by name
+  applySort ( files_begin
             , dir_entries.end()
-            , sortByName );
+            , sort_by_fn );
 }
 
 //----------------------------------------------------------------------
@@ -427,59 +874,64 @@ auto FFileDialog::readDir() -> int
 }
 
 //----------------------------------------------------------------------
-void FFileDialog::getEntry (const std::string& dir, std::string&& name, const struct dirent* d_entry)
+void FFileDialog::getEntry ( const struct dirent* d_entry
+                           , const ReadSettings& settings )
 {
-  const auto& filter = filter_pattern.toString();
   FDirEntry entry{};
-
-  entry.name = std::move(name);
+  struct stat s{};
+  bool has_stat{false};
 
 #if defined _DIRENT_HAVE_D_TYPE || defined HAVE_STRUCT_DIRENT_D_TYPE
-  entry.fifo             = (d_entry->d_type & DT_FIFO) == DT_FIFO;
-  entry.character_device = (d_entry->d_type & DT_CHR ) == DT_CHR;
-  entry.directory        = (d_entry->d_type & DT_DIR ) == DT_DIR;
-  entry.block_device     = (d_entry->d_type & DT_BLK ) == DT_BLK;
-  entry.regular_file     = (d_entry->d_type & DT_REG ) == DT_REG;
-  entry.symbolic_link    = (d_entry->d_type & DT_LNK ) == DT_LNK;
-  entry.socket           = (d_entry->d_type & DT_SOCK) == DT_SOCK;
-#else
-  struct stat s{};
-  stat (entry.name.c_str(), &s);
-  entry.fifo             = S_ISFIFO (s.st_mode);
-  entry.character_device = S_ISCHR (s.st_mode);
-  entry.directory        = S_ISDIR (s.st_mode);
-  entry.block_device     = S_ISBLK (s.st_mode);
-  entry.regular_file     = S_ISREG (s.st_mode);
-  entry.symbolic_link    = S_ISLNK (s.st_mode);
-  entry.socket           = S_ISSOCK (s.st_mode);
+  if ( d_entry->d_type != DT_UNKNOWN )
+  {
+    entry.fifo             = ( d_entry->d_type == DT_FIFO );
+    entry.character_device = ( d_entry->d_type == DT_CHR );
+    entry.directory        = ( d_entry->d_type == DT_DIR );
+    entry.block_device     = ( d_entry->d_type == DT_BLK );
+    entry.regular_file     = ( d_entry->d_type == DT_REG );
+    entry.symbolic_link    = ( d_entry->d_type == DT_LNK );
+    entry.socket           = ( d_entry->d_type == DT_SOCK );
+  }
+  else
 #endif
+  {
+    if ( ::fstatat(settings.dir_fd, d_entry->d_name, &s, AT_SYMLINK_NOFOLLOW) == 0 )
+    {
+      entry.fifo             = S_ISFIFO (s.st_mode);
+      entry.character_device = S_ISCHR (s.st_mode);
+      entry.directory        = S_ISDIR (s.st_mode);
+      entry.block_device     = S_ISBLK (s.st_mode);
+      entry.regular_file     = S_ISREG (s.st_mode);
+      entry.symbolic_link    = S_ISLNK (s.st_mode);
+      entry.socket           = S_ISSOCK (s.st_mode);
+      has_stat = true;
+    }
+  }
 
-  followSymLink (dir, entry);
+  if ( entry.symbolic_link
+    && ::fstatat(settings.dir_fd, d_entry->d_name, &s, 0) == 0 )
+  {
+    entry.directory = S_ISDIR (s.st_mode);
+    has_stat = true;
+  }
 
-  if ( entry.directory || patternMatch(filter, entry.name) )
+  if ( entry.directory
+    || ( ! settings.is_dir_chooser
+      && patternMatch(d_entry->d_name, settings) ) )
+  {
+    entry.name = d_entry->d_name;
+
+    if ( ! has_stat )
+      has_stat = ( ::fstatat(settings.dir_fd, d_entry->d_name, &s, AT_SYMLINK_NOFOLLOW) == 0 );
+
+    if ( has_stat )
+    {
+      entry.mtime = s.st_mtime;
+      entry.size  = s.st_size;
+    }
+
     dir_entries.push_back (std::move(entry));
-}
-
-//----------------------------------------------------------------------
-void FFileDialog::followSymLink (const std::string& dir, FDirEntry& entry) const
-{
-  if ( ! entry.symbolic_link )
-    return;  // No symbolic link
-
-  std::array<char, MAXPATHLEN> resolved_path{};
-  std::string symLink{};
-  symLink.reserve(MAXPATHLEN);
-  struct stat sb{};
-  const auto& fsystem = FSystem::getInstance();
-  symLink = dir + entry.name;
-
-  if ( fsystem->realpath(symLink.data(), resolved_path.data()) == nullptr )
-    return;  // Cannot follow the symlink
-
-  if ( lstat(resolved_path.data(), &sb) == -1 )
-    return;  // Cannot get file status
-
-  entry.directory = S_ISDIR(sb.st_mode);
+  }
 }
 
 //----------------------------------------------------------------------
@@ -511,44 +963,59 @@ auto FFileDialog::closeDirectory (DIR* directory_stream) -> CloseDir
 }
 
 //----------------------------------------------------------------------
-void FFileDialog::readDirEntries (DIR* directory_stream)
+auto FFileDialog::shouldSkipEntry ( const struct dirent* entry
+                                  , const ReadSettings& settings ) const -> bool
 {
-  const auto& dir = directory.toString();
+  if ( isCurrentDirectory(entry) )
+    return true;  // Skip name = "."
 
-  while ( true )
-  {
-    errno = 0;
-    const struct dirent* next = readdir(directory_stream);
+  if ( ! show_hidden && isHiddenEntry(entry) )
+    return true;  // Skip hidden entries
 
-    if ( next )
-    {
-      auto name{std::string(next->d_name)};
+  if ( settings.is_root && isParentDirectory(entry))
+    return true;  // Skip ".." for the root directory
 
-      if ( isCurrentDirectory(name) )
-        continue;  // Skip name = "."
-
-      if ( ! show_hidden && isHiddenEntry(name) )
-        continue;  // Skip hidden entries
-
-      if ( isRootDirectory(dir) && isParentDirectory(name) )
-        continue;  // Skip ".." for the root directory
-
-      getEntry(dir, std::move(name), next);
-    }
-    else
-    {
-      if ( errno != 0 )
-        FMessageBox::error (this, "Reading directory\n" + directory);
-
-      break;
-    }
-  }  // end while
+  return false;
 }
 
 //----------------------------------------------------------------------
-auto FFileDialog::getSelectedFileName() const -> std::string
+void FFileDialog::readDirEntries (DIR* directory_stream)
 {
-  const auto n = uLong(file_browser.currentItem() - 1);
+  ReadSettings settings{ directory.toString()
+                       , directory_stream
+                       , filter_pattern.toString()
+                       , dlg_type == DialogType::Directory };
+
+  if ( settings.dir_fd < 0 )
+  {
+    FMessageBox::error (this, "Reading directory\n" + directory);
+    return;
+  }
+
+  errno = 0;
+  const struct dirent* next{nullptr};
+
+  while ( (next = readdir(directory_stream)) != nullptr )
+  {
+    if ( ! shouldSkipEntry(next, settings) )
+      getEntry(next, settings);
+  }
+
+  if ( errno != 0 )
+    FMessageBox::error (this, "Reading directory\n" + directory);
+}
+
+//----------------------------------------------------------------------
+auto FFileDialog::getSelectedFilename() const -> std::string
+{
+  // In save mode the typed name counts, not the highlighted list item
+
+  const auto item = file_browser.currentItem();
+
+  if ( item == 0 || item > dir_entries.size() )
+    return {};
+
+  const auto n = uLong(item - 1);
 
   if ( dir_entries[n].directory )
     return {""};
@@ -557,36 +1024,72 @@ auto FFileDialog::getSelectedFileName() const -> std::string
 }
 
 //----------------------------------------------------------------------
-auto FFileDialog::isCurrentDirectory (const std::string& name) const -> bool
+auto FFileDialog::interpretInputType() const -> InputType
+{
+  const auto input = file_name.getText().trim();
+
+  if ( input.isEmpty() )
+    return InputType::Undefined;
+
+  if ( isFilterInput() )
+    return InputType::Filter;
+
+  if ( isDirectoryInput() )
+  {
+    FString dir_name{getAbsolutePath(input)};
+
+    if ( isDirectory(dir_name.toString()) )
+      return InputType::Directory;
+
+    if ( isRegularFile(dir_name.toString()) )
+      return InputType::File;
+  }
+
+  const auto name = input.toString();
+  const auto iter = \
+      std::find_if ( std::begin(dir_entries)
+                   , std::end(dir_entries)
+                   , [&name] (const auto& entry)
+                     {
+                       return ! entry.name.empty()
+                           && ! name.empty()
+                           && entry.name == name;
+                     }
+                   );
+
+  if ( iter == std::end(dir_entries) )
+    return InputType::Undefined;
+
+  if ( iter->directory )
+    return InputType::Directory;
+
+  return InputType::File;
+}
+
+//----------------------------------------------------------------------
+inline auto FFileDialog::isCurrentDirectory (const struct dirent* entry) const -> bool
 {
   // name = "." (current directory)
-  return name[0] == '.'
-      && name[1] == '\0';
+  return entry->d_name[0] == '.'
+      && entry->d_name[1] == '\0';
 }
 
 //----------------------------------------------------------------------
-auto FFileDialog::isParentDirectory (const std::string& name) const -> bool
+inline auto FFileDialog::isParentDirectory (const struct dirent* entry) const -> bool
 {
   // name = ".." (parent directory)
-  return name[0] == '.'
-      && name[1] == '.'
-      && name[2] == '\0';
+  return entry->d_name[0] == '.'
+      && entry->d_name[1] == '.'
+      && entry->d_name[3] == '\0';
 }
 
 //----------------------------------------------------------------------
-auto FFileDialog::isHiddenEntry (const std::string& name) const -> bool
+inline auto FFileDialog::isHiddenEntry (const struct dirent* entry) const -> bool
 {
   // name = "." + one or more character
-  return name[0] == '.'
-      && name[1] != '\0'
-      && (name[1] != '.' || name[2] != '\0');
-}
-
-//----------------------------------------------------------------------
-auto FFileDialog::isRootDirectory (const std::string& dir) const -> bool
-{
-  return dir[0] == '/'
-      && dir[1] == '\0';
+  return entry->d_name[0] == '.'
+      && entry->d_name[1] != '\0'
+      && entry->d_name[1] != '.';
 }
 
 //----------------------------------------------------------------------
@@ -599,16 +1102,16 @@ void FFileDialog::dirEntriesToList()
   if ( dir_entries.empty() )
     return;
 
-  std::for_each ( dir_entries.cbegin()
-                , dir_entries.cend()
-                , [this] (const auto& entry)
-                  {
-                    if ( entry.directory )
-                      file_browser.insert(FString{entry.name}, BracketType::Brackets);
-                    else
-                      file_browser.insert(FString{entry.name});
-                  }
-                );
+  file_browser.reserve(dir_entries.size());
+
+  for (const auto& entry : dir_entries)
+  {
+    const auto bracket = entry.directory
+                       ? BracketType::Brackets
+                       : BracketType::None;
+
+    file_browser.insert(FString{entry.name}, bracket);
+  }
 }
 
 //----------------------------------------------------------------------
@@ -624,8 +1127,12 @@ void FFileDialog::selectDirectoryEntry (const std::string& name)
     if ( entry.name == name )
     {
       file_browser.setCurrentItem(i);
-      file_name.setText(name + '/');
-      break;
+
+      if ( dlg_type == DialogType::Save )
+        return;
+
+      file_name.setText(entry.directory ? name + '/' : name);
+      return;
     }
 
     i++;
@@ -633,20 +1140,56 @@ void FFileDialog::selectDirectoryEntry (const std::string& name)
 }
 
 //----------------------------------------------------------------------
-auto FFileDialog::changeDir (const FString& dirname) -> int
+auto FFileDialog::getAbsolutePath (const FString& dir_name) const -> FString
 {
-  FString lastdir{directory};
-  FString newdir{dirname};
+  // Path Resolution
+  auto newdir = expandTilde(dir_name);
 
-  if ( newdir.includes('~') )
-    newdir = newdir.replace('~', getHomeDir());
+  if ( ! newdir.isEmpty() && newdir[0] == '/' )
+    return newdir;
 
-  if ( newdir[0] == '/' )
-    setPath(newdir);
+  return directory + newdir;
+}
+
+//----------------------------------------------------------------------
+void FFileDialog::handleParentDirectoryChange ( const FString& lastdir
+                                              , bool is_non_save_dlg )
+{
+  if ( lastdir == FString{'/'} )
+  {
+    if ( is_non_save_dlg )
+      file_name.setText('/');
+
+    return;
+  }
+
+  auto base_name = getFilenameComponent(lastdir.toString());
+  selectDirectoryEntry(base_name);
+}
+
+//----------------------------------------------------------------------
+void FFileDialog::handleDefaultDirectorySelection()
+{
+  if ( dir_entries.empty() )
+    return;
+
+  FString firstname{dir_entries[0].name};
+
+  if ( dir_entries[0].directory )
+    file_name.setText(firstname + '/');
   else
-    setPath(directory + newdir);
+    file_name.setText(firstname);
+}
 
-  switch ( readDir() )
+//----------------------------------------------------------------------
+auto FFileDialog::changeDir (const FString& dir_name) -> int
+{
+  const auto is_non_save_dlg = dlg_type != DialogType::Save;
+  const FString lastdir{directory};  // Save old value
+  const auto newdir = getAbsolutePath(dir_name);
+  setPath(newdir);
+
+  switch ( readDir() )  // Read the directory and handle errors
   {
     case -1:
       setPath(lastdir);
@@ -660,22 +1203,11 @@ auto FFileDialog::changeDir (const FString& dirname) -> int
     case 0:
       if ( newdir == FString{".."} )
       {
-        if ( lastdir == FString{'/'} )
-          file_name.setText('/');
-        else
-        {
-          auto baseName = std::string(basename(lastdir.c_str()));
-          selectDirectoryEntry (baseName);
-        }
+        handleParentDirectoryChange (lastdir, is_non_save_dlg);
       }
-      else
+      else if ( is_non_save_dlg )
       {
-        FString firstname{dir_entries[0].name};
-
-        if ( dir_entries[0].directory )
-          file_name.setText(firstname + '/');
-        else
-          file_name.setText(firstname);
+        handleDefaultDirectorySelection();
       }
 
       printPath(directory);
@@ -685,6 +1217,14 @@ auto FFileDialog::changeDir (const FString& dirname) -> int
     default:
       return 0;
   }
+}
+
+//----------------------------------------------------------------------
+void FFileDialog::updateFileBrowser()
+{
+  sortDir();
+  file_browser.clear();
+  file_browser.redraw();
 }
 
 //----------------------------------------------------------------------
@@ -717,32 +1257,50 @@ void FFileDialog::setTitelbarText()
   };
 
   if ( dlg_type == DialogType::Save )
-    FDialog::setText("Save file" + suffix());
-  else
-    FDialog::setText("Open file" + suffix());
+  {
+    FDialog::setText("Save File" + suffix());
+    return;
+  }
+
+  if ( dlg_type == DialogType::Directory )
+  {
+    FDialog::setText("Choose Directory");
+    return;
+  }
+
+  if ( dlg_type != DialogType::Open )  // Fallback
+    dlg_type = DialogType::Open;
+
+  FDialog::setText("Open File" + suffix());
 }
 
 //----------------------------------------------------------------------
-auto FFileDialog::getHomeDir() -> FString
+void FFileDialog::setCheckedFileSortBy()
 {
-  struct passwd pwd{};
-  struct passwd* pwd_ptr{};
-  std::array<char, 1024> buf{};
+  view_menu.sort_by_name_item->setChecked (file_sort_by == FileSortBy::Name);
+  view_menu.sort_by_date_item->setChecked (file_sort_by == FileSortBy::Date);
+  view_menu.sort_by_size_item->setChecked (file_sort_by == FileSortBy::Size);
+}
 
-  const auto& fsystem = FSystem::getInstance();
-  const uid_t euid = fsystem->geteuid();
+//----------------------------------------------------------------------
+void FFileDialog::setCheckedSortOrder()
+{
+  view_menu.sort_order_asc_item->setChecked (sort_order == SortOrder::Ascending);
+  view_menu.sort_order_desc_item->setChecked (sort_order == SortOrder::Descending);
+}
 
-  if ( fsystem->getpwuid_r(euid, &pwd, buf.data(), buf.size(), &pwd_ptr) )
-    return {""};
-
-  return {pwd.pw_dir};
+//----------------------------------------------------------------------
+void FFileDialog::setCheckedHidden()
+{
+  view_menu.show_hidden_item->setChecked (show_hidden);
 }
 
 //----------------------------------------------------------------------
 inline auto FFileDialog::isFilterInput() const -> bool
 {
-  return file_name.getText().includes('*')
-      || file_name.getText().includes('?');
+  return dlg_type != DialogType::Directory
+       && ( file_name.getText().includes('*')
+         || file_name.getText().includes('?') );
 }
 
 //----------------------------------------------------------------------
@@ -788,44 +1346,141 @@ inline void FFileDialog::findItem (const FString& search_text)
 //----------------------------------------------------------------------
 inline void FFileDialog::changeIntoSubDir()
 {
-  bool found{false};
   const auto& input = file_name.getText().trim();
 
   if ( dir_entries.empty() )
     done (ResultCode::Reject);
 
-  found = std::any_of ( std::begin(dir_entries)
-                      , std::end(dir_entries)
-                      , [&input] (auto& entry)
-                        {
-                          return ! entry.name.empty()
-                              && input
-                              && ! input.isEmpty()
-                              && entry.name == input.toString()
-                              && entry.directory;
-                        }
-                      );
+  const auto name = input.toString();
+  const auto found = \
+      std::any_of ( std::begin(dir_entries)
+                  , std::end(dir_entries)
+                  , [&name] (auto& entry)
+                    {
+                      return ! entry.name.empty()
+                          && ! name.empty()
+                          && entry.name == name
+                          && entry.directory;
+                    }
+                  );
 
   if ( found )
   {
     changeDir(input);
     return;
   }
+}
 
-  findItem(input);
+//----------------------------------------------------------------------
+void FFileDialog::leaveViewMenu()
+{
+  view_menu.menu->unselectItem();
+  view_menu.menu->hide();
+
+  FWidget* widget = FWindow::getWindowWidget(this);
+
+  if ( ! widget )
+    return;
+
+  auto window = static_cast<FWindow*>(widget);
+  window->activateWindow();
+  window->raiseWindow();
+  view_btn.setFocus();
+  redraw();
+}
+
+//----------------------------------------------------------------------
+auto FFileDialog::confirmOverwrite (const std::string& name) -> FMessageBox::ButtonType
+{
+  FMessageBox mbox ( "Replace File"
+                   , "Do you want to replace it?"
+                   , FMessageBox::ButtonType::Yes
+                   , FMessageBox::ButtonType::No
+                   , FMessageBox::ButtonType::Cancel
+                   , this );
+  mbox.setHeadline("\"" + FString{name} + "\" " + "already exists.");
+  mbox.setCenterText();
+  return mbox.exec();
+}
+
+//----------------------------------------------------------------------
+void FFileDialog::processSaveSelection()
+{
+  auto name = file_name.getText().trim().toString();
+
+  if ( name.empty() )
+  {
+    name = getSelectedFilename();
+
+    if ( name.empty() )
+      return;
+  }
+
+  const auto path = getAbsolutePath(name);
+
+  if ( ! isRegularFile(path.toString()) )
+  {
+    // New non-existent file
+    done (ResultCode::Accept);
+    return;
+  }
+
+  // The file already exists
+  const auto reply = confirmOverwrite(name);
+
+  if ( reply == FMessageBox::ButtonType::Yes )
+    done (ResultCode::Accept);
+  else if ( reply == FMessageBox::ButtonType::Cancel )
+    done (ResultCode::Reject);
 }
 
 //----------------------------------------------------------------------
 void FFileDialog::cb_processActivate()
 {
-  if ( isFilterInput() )
+  const auto input_type = interpretInputType();
+
+  if ( input_type == InputType::Filter )
+  {
     activateNewFilter();
-  else if ( file_name.getText().isEmpty() )
+    return;
+  }
+
+  if ( file_name.getText().isEmpty() )
+  {
     activateDefaultFilter();
-  else if ( isDirectoryInput() )
-    changeDir(file_name.getText().trim());
-  else
+    return;
+  }
+
+  if ( input_type == InputType::Directory )
+  {
+    if ( isDirectoryInput() )
+    {
+      changeDir(file_name.getText().trim());
+      return;
+    }
+
     changeIntoSubDir();
+    return;
+  }
+
+  if ( dlg_type == DialogType::Save )
+  {
+    processSaveSelection();
+    return;
+  }
+
+  if ( input_type == InputType::File )
+  {
+    const auto input = file_name.getText().trim();
+
+    if ( isDirectoryInput() && isRegularFile(input.toString()) )
+    {
+      done (ResultCode::Accept);
+      return;
+    }
+
+    findItem(input);
+  }
 }
 
 //----------------------------------------------------------------------
@@ -839,7 +1494,10 @@ void FFileDialog::cb_processRowChanged()
   const auto& name = FString{dir_entries[n - 1].name};
 
   if ( dir_entries[n - 1].directory )
-    file_name.setText(name + '/');
+  {
+    if ( dlg_type != DialogType::Save )
+      file_name.setText(name + '/');
+  }
   else
     file_name.setText(name);
 
@@ -852,9 +1510,18 @@ void FFileDialog::cb_processClicked()
   const auto n = uLong(file_browser.currentItem() - 1);
 
   if ( dir_entries[n].directory )
+  {
     changeDir(dir_entries[n].name);
-  else
+    return;
+  }
+
+  if ( dlg_type != DialogType::Save )
+  {
     done (ResultCode::Accept);
+    return;
+  }
+
+  processSaveSelection();
 }
 
 //----------------------------------------------------------------------
@@ -866,13 +1533,32 @@ void FFileDialog::cb_processCancel()
 //----------------------------------------------------------------------
 void FFileDialog::cb_processOpen()
 {
-  done (ResultCode::Accept);
+  if ( dlg_type != DialogType::Save )
+  {
+    done (ResultCode::Accept);
+    return;
+  }
+
+  processSaveSelection();
 }
 
 //----------------------------------------------------------------------
 void FFileDialog::cb_processShowHidden()
 {
   setShowHiddenFiles(! show_hidden);
+  leaveViewMenu();
 }
+
+//----------------------------------------------------------------------
+FFileDialog::ReadSettings::ReadSettings ( const std::string& dir
+                                        , DIR* directory_stream
+                                        , std::string flt
+                                        , bool dir_chooser )
+  : filter{std::move(flt)}
+  , hidden_filter{"." + filter}
+  , dir_fd{dirfd(directory_stream)}
+  , is_dir_chooser{dir_chooser}
+  , is_root{isRootDirectory(dir)}
+{ }
 
 }  // namespace finalcut

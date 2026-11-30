@@ -73,6 +73,7 @@ INCLUDE_HEADERS = \
 	widget/flineedit.h \
 	widget/flistbox.h \
 	widget/flistview.h \
+	widget/fmenubutton.h \
 	widget/fprogressbar.h \
 	widget/fradiobutton.h \
 	widget/fscrollbar.h \
@@ -172,6 +173,7 @@ OBJS = \
 	widget/flineedit.o \
 	widget/flistbox.o \
 	widget/flistview.o \
+	widget/fmenubutton.o \
 	widget/fprogressbar.o \
 	widget/fradiobutton.o \
 	widget/fscrollbar.o \

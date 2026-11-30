@@ -144,11 +144,17 @@ void FListBox::hide()
 //----------------------------------------------------------------------
 void FListBox::insert (const FListBoxItem& listItem)
 {
+  insert (FListBoxItem{listItem});
+}
+
+//----------------------------------------------------------------------
+void FListBox::insert (FListBoxItem&& listItem)
+{
   const auto column_width = getColumnWidth(listItem.text);
   const bool has_brackets(listItem.brackets != BracketType::None);
   recalculateHorizontalBar (column_width, has_brackets);
 
-  data.itemlist.push_back (listItem);
+  data.itemlist.push_back (std::move(listItem));
 
   if ( selection.current == 0 )
     selection.current = 1;
@@ -214,12 +220,14 @@ void FListBox::clear()
   drawBorder();
   drawHeadline();
 
-  if ( size == 0 )
+  if ( size == 0 || height <= 0 )
     return;
+
+  const FString spaces{size, L' '};
 
   for (auto y{2}; y < height; y++)
   {
-    print() << FPoint{2, y} << FString{size, L' '};
+    print() << FPoint{2, y} << spaces;
   }
 
   processChanged();
@@ -540,8 +548,9 @@ void FListBox::draw()
     selection.current = 1;
 
   useParentWidgetColor();
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   drawBorder();
@@ -555,13 +564,13 @@ void FListBox::draw()
     for (auto y{2}; y < height; y++)
     {
       print() << FPoint{x, y}
-              << ' ';  // clear right side of the scroll bar
+              << ' ';  // Clear right side of the scroll bar
     }
   }
 
   drawHeadline();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 
   drawScrollBars();
@@ -676,11 +685,11 @@ void FListBox::drawList()
 
   for (std::size_t y = start; y < num && iter != data.itemlist.end() ; y++)
   {
-    bool serach_mark{false};
-    const bool line_has_brackets = hasBrackets(iter);
-
     // Import data via lazy conversion
     lazyConvert (iter, y);
+
+    bool serach_mark{false};
+    const bool line_has_brackets = hasBrackets(iter);
 
     // Set screen position and attributes
     setLineAttributes ( int(y), isSelected(iter), line_has_brackets
@@ -814,7 +823,7 @@ auto FListBox::shouldPrintRightBracket (const ElementData& elem, std::size_t fir
 //----------------------------------------------------------------------
 inline void FListBox::printLeftCurrentLineArrow (int y)
 {
-  if ( FVTerm::getFOutput()->isMonochron()
+  if ( FVTerm::getFOutput()->isMonochrome()
     && isCurrentLine(y)
     && getFlags().focus.focus )
     print (UniChar::BlackRightPointingPointer);  // ►
@@ -825,7 +834,7 @@ inline void FListBox::printLeftCurrentLineArrow (int y)
 //----------------------------------------------------------------------
 inline void FListBox::printRightCurrentLineArrow (int y)
 {
-  if ( FVTerm::getFOutput()->isMonochron()
+  if ( FVTerm::getFOutput()->isMonochrome()
     && isCurrentLine(y)
     && getFlags().focus.focus )
     print (UniChar::BlackLeftPointingPointer);  // ◄
@@ -844,17 +853,18 @@ void FListBox::printRemainingSpacesFromPos (std::size_t  x)
 inline void FListBox::setInitialLineAttributes (bool is_line_selected) const
 {
   const auto& wc_list = getColorTheme()->list;
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
   if ( is_line_selected )
   {
-    if ( FVTerm::getFOutput()->isMonochron() )
+    if ( is_monochrome )
       setBold();
     else
       setColor (wc_list.selected_fg, wc_list.selected_bg);
   }
   else
   {
-    if ( FVTerm::getFOutput()->isMonochron() )
+    if ( is_monochrome )
       unsetBold();
     else
       setColor (wc_list.fg, wc_list.bg);
@@ -878,7 +888,7 @@ inline void FListBox::setCurrentLineAttributes ( int y
   else
     setUnselectedCurrentLineAttributes (y, line_has_brackets, search_mark);
 
-  if ( output->isMonochron() )
+  if ( output->isMonochrome() )
     setReverse(false);
 }
 
@@ -889,7 +899,7 @@ inline void FListBox::setSelectedCurrentLineAttributes (int y)
   const auto& output = FVTerm::getFOutput();
   const auto& wc_current_element = getColorTheme()->current_element;
 
-  if ( output->isMonochron() )
+  if ( output->isMonochrome() )
     setBold();
   else if ( widget_flags.focus.focus )
     setColor ( wc_current_element.selected_focus_fg
@@ -912,7 +922,7 @@ inline void FListBox::setUnselectedCurrentLineAttributes ( int y
   const std::size_t inc_width = getColumnWidth(data.inc_search);
   const auto& wc_current_element = getColorTheme()->current_element;
 
-  if ( output->isMonochron() )
+  if ( output->isMonochrome() )
     unsetBold();
 
   if ( ! widget_flags.focus.focus )
@@ -949,7 +959,7 @@ inline void FListBox::setLineAttributes ( int y
   }
   else
   {
-    if ( FVTerm::getFOutput()->isMonochron() )
+    if ( FVTerm::getFOutput()->isMonochrome() )
       setReverse(true);
     else if ( getFlags().focus.focus && FVTerm::getFOutput()->getMaxColor() < 16 )
       unsetBold();
@@ -959,7 +969,7 @@ inline void FListBox::setLineAttributes ( int y
 //----------------------------------------------------------------------
 inline void FListBox::unsetAttributes() const
 {
-  if ( FVTerm::getFOutput()->isMonochron() )  // unset for the last element
+  if ( FVTerm::getFOutput()->isMonochrome() )  // unset for the last element
     setReverse(false);
 
   unsetBold();

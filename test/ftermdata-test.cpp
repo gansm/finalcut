@@ -118,7 +118,7 @@ void FTermDataTest::defaultDataTest()
   CPPUNIT_ASSERT ( data.isUTF8() == false );
   CPPUNIT_ASSERT ( data.isNewFont() == false );
   CPPUNIT_ASSERT ( data.isVGAFont() == false );
-  CPPUNIT_ASSERT ( data.isMonochron() == false );
+  CPPUNIT_ASSERT ( data.isMonochrome() == false );
   CPPUNIT_ASSERT ( data.hasTermResized() == false );
 }
 
@@ -259,9 +259,9 @@ void FTermDataTest::dataTest()
   data.setVGAFont (true);
   CPPUNIT_ASSERT ( data.isVGAFont() == true );
 
-  CPPUNIT_ASSERT ( data.isMonochron() == false );
-  data.setMonochron (true);
-  CPPUNIT_ASSERT ( data.isMonochron() == true );
+  CPPUNIT_ASSERT ( data.isMonochrome() == false );
+  data.setMonochrome (true);
+  CPPUNIT_ASSERT ( data.isMonochrome() == true );
 
   uInt8 value = 0xff;
   data.setResizeHandler( [&value] () { --value; } );

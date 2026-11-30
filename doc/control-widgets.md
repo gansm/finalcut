@@ -6,13 +6,14 @@ Table of Contents
 
 <!-- toc -->
 - [FButton](#fbutton)
+- [FMenuButton](#fmenubutton)
 - [FLineEdit](#flineedit)
 - [FScrollBar](#fscrollbar)
 - [FSpinBox](#fspinbox)
 - [FToggleButton](#ftogglebutton-based-widgets)
   - [FCheckBox](#fcheckbox)
-  - [FRadioButton](#FRadioButton)
-  - [FSwitch](#FSwitch)
+  - [FRadioButton](#fradiobutton)
+  - [FSwitch](#fswitch)
 <!-- endtoc -->
 
 
@@ -23,6 +24,12 @@ or keyboard.
 
 
 FButton
+-------
+
+...
+
+
+FMenuButton
 -------
 
 ...
