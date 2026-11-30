@@ -310,7 +310,7 @@ auto FMessageBox::getCenterOffset (std::size_t line_width) const noexcept -> int
     return 0;
 
   return static_cast<int>((max_line_width - line_width) / 2);
-};
+}
 
 //----------------------------------------------------------------------
 void FMessageBox::draw()

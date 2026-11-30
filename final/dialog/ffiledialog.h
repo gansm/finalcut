@@ -57,7 +57,8 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#if defined(__CYGWIN__)
+#if !defined(_POSIX_C_SOURCE) || _POSIX_C_SOURCE < 200809L
+  #undef _POSIX_C_SOURCE
   #define _POSIX_C_SOURCE 200809L  // for dirfd
 #endif
 
