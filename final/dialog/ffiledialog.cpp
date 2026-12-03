@@ -992,11 +992,14 @@ void FFileDialog::readDirEntries (DIR* directory_stream)
     return;
   }
 
-  errno = 0;
-  const struct dirent* next{nullptr};
-
-  while ( (next = readdir(directory_stream)) != nullptr )
+  while ( true )
   {
+    errno = 0;
+    const auto* next = readdir(directory_stream);
+
+    if ( next == nullptr )
+      break;
+
     if ( ! shouldSkipEntry(next, settings) )
       getEntry(next, settings);
   }
