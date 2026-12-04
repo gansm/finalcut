@@ -317,9 +317,15 @@ void FMenuBar::drawItems()
     setReverse(true);
 
   std::size_t x{1};
+  screenWidth = getDesktopWidth();
 
   for (auto&& item : list)
+  {
+    if ( x >= screenWidth )
+      break;
+
     drawItem (item, x);
+  }
 
   // Print spaces to end of line
   for (; x <= getDesktopWidth(); x++)
@@ -348,9 +354,6 @@ inline void FMenuBar::drawItem (FMenuItem* menuitem, std::size_t& x)
   // Set screen attributes
   setLineAttributes (menuitem);
   drawLeadingSpace (x);
-
-  if ( x - 1 > screenWidth )
-    txt = txt.left(getColumnWidth(txt) - screenWidth - x - 1);
 
   std::size_t hotkeypos = finalcut::getHotkeyPos(txt, txtdata.text);
 
@@ -466,18 +469,18 @@ inline void FMenuBar::drawMenuText (menuText& data)
 //----------------------------------------------------------------------
 inline void FMenuBar::drawEllipsis (const menuText& txtdata, std::size_t x)
 {
-  if ( x > screenWidth + 1 )
+  if ( x <= screenWidth + 1 )
+    return;
+
+  if ( txtdata.startpos < screenWidth )
   {
-    if ( txtdata.startpos < screenWidth )
-    {
-      // Print ellipsis
-      print() << FPoint{int(screenWidth) - 1, 1} << "..";
-    }
-    else if ( txtdata.startpos - 1 <= screenWidth )
-    {
-      // Hide first character from text
-      print() << FPoint{int(screenWidth), 1} << ' ';
-    }
+    // Print ellipsis
+    print() << FPoint{int(screenWidth) - 1, 1} << "..";
+  }
+  else if ( txtdata.startpos - 1 <= screenWidth )
+  {
+    // Hide first character from text
+    print() << FPoint{int(screenWidth), 1} << ' ';
   }
 }
 

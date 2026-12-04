@@ -1,3 +1,6 @@
+2026-12-04  Markus Gans  <guru.mail@muenster.de>
+	* Fixed truncation and ellipsis drawing of FMenuBar item on terminal resize
+
 2026-11-29  Markus Gans  <guru.mail@muenster.de>
 	* The FFileDialog widget now has the option to change the sort order
 	* New FRadioButton widget that opens an FMenu via a key press
