@@ -49,7 +49,7 @@
 
 #include <utility>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 #include "final/util/fdata.h"
 #include "final/widget/flineedit.h"
 #include "final/widget/flistbox.h"

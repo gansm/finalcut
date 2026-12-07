@@ -52,8 +52,8 @@
 #include <memory>
 #include <vector>
 
-#include "final/ftimer.h"
-#include "final/ftypes.h"
+#include "final/core/ftimer.h"
+#include "final/core/ftypes.h"
 #include "final/util/fstring.h"
 
 namespace finalcut

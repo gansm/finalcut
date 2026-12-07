@@ -73,6 +73,9 @@ class FMenuButton : public FButton
     // Constructor
     explicit FMenuButton (FWidget* = nullptr);
 
+    // Destructor
+    ~FMenuButton() override;
+
     // Accessor
     auto getClassName() const -> FString override;
 

@@ -49,7 +49,7 @@
 
 #include <limits>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 #include "final/widget/flineedit.h"
 
 namespace finalcut

@@ -20,7 +20,7 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fapplication.h"
+#include "final/core/fapplication.h"
 #include "final/widget/fradiobutton.h"
 
 namespace finalcut

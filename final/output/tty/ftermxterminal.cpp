@@ -24,8 +24,8 @@
 #include <memory>
 #include <string>
 
-#include "final/fapplication.h"
-#include "final/fc.h"
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
 #include "final/input/fkeyboard.h"
 #include "final/output/tty/ftermcap.h"
 #include "final/output/tty/ftermdata.h"

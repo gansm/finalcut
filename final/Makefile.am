@@ -21,6 +21,14 @@ DISTCLEANFILES = fconfig.h
 lib_LTLIBRARIES = libfinal.la
 
 libfinal_la_SOURCES = \
+	core/fapplication.cpp \
+	core/fevent.cpp \
+	core/fobject.cpp \
+	core/fstartoptions.cpp \
+	core/ftimer.cpp \
+	core/fwidget.cpp \
+	core/fwidget_functions.cpp \
+	core/fwidgetcolors.cpp \
 	dialog/fdialog.cpp \
 	dialog/ffiledialog.cpp \
 	dialog/fmessagebox.cpp \
@@ -34,13 +42,13 @@ libfinal_la_SOURCES = \
 	eventloop/posix_timer.cpp \
 	eventloop/signal_monitor.cpp \
 	eventloop/timer_monitor.cpp \
-	input/fkeyboard.cpp \
 	input/fkey_map.cpp \
+	input/fkeyboard.cpp \
 	input/fmouse.cpp \
 	menu/fcheckmenuitem.cpp \
 	menu/fdialoglistmenu.cpp \
-	menu/fmenubar.cpp \
 	menu/fmenu.cpp \
+	menu/fmenubar.cpp \
 	menu/fmenuitem.cpp \
 	menu/fmenulist.cpp \
 	menu/fradiomenuitem.cpp \
@@ -49,13 +57,13 @@ libfinal_la_SOURCES = \
 	output/tty/fcharmap.cpp \
 	output/tty/foptiattr.cpp \
 	output/tty/foptimove.cpp \
+	output/tty/fterm.cpp \
+	output/tty/fterm_functions.cpp \
 	output/tty/ftermcap.cpp \
 	output/tty/ftermcapquirks.cpp \
-	output/tty/fterm.cpp \
 	output/tty/ftermdebugdata.cpp \
 	output/tty/ftermdetection.cpp \
 	output/tty/ftermfreebsd.cpp \
-	output/tty/fterm_functions.cpp \
 	output/tty/ftermios.cpp \
 	output/tty/ftermlinux.cpp \
 	output/tty/ftermopenbsd.cpp \
@@ -74,9 +82,9 @@ libfinal_la_SOURCES = \
 	util/fstringstream.cpp \
 	util/fsystem.cpp \
 	util/fsystemimpl.cpp \
+	vterm/fvterm.cpp \
 	vterm/fvtermattribute.cpp \
 	vterm/fvtermbuffer.cpp \
-	vterm/fvterm.cpp \
 	widget/fbusyindicator.cpp \
 	widget/fbutton.cpp \
 	widget/fbuttongroup.cpp \
@@ -97,19 +105,12 @@ libfinal_la_SOURCES = \
 	widget/ftextview.cpp \
 	widget/ftogglebutton.cpp \
 	widget/ftooltip.cpp \
-	widget/fwindow.cpp \
-	fapplication.cpp \
-	fevent.cpp \
-	fobject.cpp \
-	fstartoptions.cpp \
-	ftimer.cpp \
-	fwidgetcolors.cpp \
-	fwidget.cpp \
-	fwidget_functions.cpp
+	widget/fwindow.cpp
 
 libfinal_la_LDFLAGS = -no-undefined -version-info @SO_VERSION@
 
 finalcutincludedir = $(includedir)/final
+finalcutcoreincludedir = $(includedir)/final/core
 finalcutdialogincludedir = $(includedir)/final/dialog
 finalcuteventloopincludedir = $(includedir)/final/eventloop
 finalcutinputincludedir = $(includedir)/final/input
@@ -119,6 +120,19 @@ finalcutoutputttyincludedir = $(includedir)/final/output/tty
 finalcututilincludedir = $(includedir)/final/util
 finalcutvtermincludedir = $(includedir)/final/vterm
 finalcutwidgetincludedir = $(includedir)/final/widget
+
+finalcutcoreinclude_HEADERS = \
+	core/fapplication.h \
+	core/fc.h \
+	core/fevent.h \
+	core/fobject.h \
+	core/fstartoptions.h \
+	core/ftimer.h \
+	core/ftypes.h \
+	core/fwidgetcolors.h \
+	core/fwidget_functions.h \
+	core/fwidget_flags.h \
+	core/fwidget.h
 
 finalcutdialoginclude_HEADERS = \
 	dialog/fdialog.h \
@@ -221,25 +235,15 @@ finalcutwidgetinclude_HEADERS = \
 	widget/fwindow.h
 
 finalcutinclude_HEADERS = \
-	fapplication.h \
-	fc.h \
 	fconfig.h \
-	fevent.h \
-	final.h \
-	fobject.h \
-	fstartoptions.h \
-	ftimer.h \
-	ftypes.h \
-	fwidgetcolors.h \
-	fwidget_functions.h \
-	fwidget_flags.h \
-	fwidget.h
+	final.h
 
 clean-local:
 	-find . \( -name "*.gcda" -o -name "*.gcno" -o -name "*.gcov" \) -delete
-	-rm -rf .deps dialog/.deps input/.deps menu/.deps output/.deps output/tty/.deps util/.deps vterm/.deps widget/.deps
+	-rm -rf .deps core/.deps dialog/.deps input/.deps menu/.deps output/.deps output/tty/.deps util/.deps vterm/.deps widget/.deps
 
 uninstall-hook:
+	if test -d ${finalcutcoreincludedir}; then rmdir ${finalcutcoreincludedir}; fi
 	if test -d ${finalcutdialogincludedir}; then rmdir ${finalcutdialogincludedir}; fi
 	if test -d ${finalcuteventloopincludedir}; then rmdir ${finalcuteventloopincludedir}; fi
 	if test -d ${finalcutinputincludedir}; then rmdir ${finalcutinputincludedir}; fi

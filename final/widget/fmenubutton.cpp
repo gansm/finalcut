@@ -20,7 +20,7 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fevent.h"
+#include "final/core/fevent.h"
 #include "final/menu/fmenu.h"
 #include "final/widget/fcombobox.h"  // for closeOpenComboBox
 #include "final/widget/fmenubutton.h"
@@ -38,6 +38,8 @@ FMenuButton::FMenuButton (FWidget* parent)
   : FButton{parent}
 { }
 
+//----------------------------------------------------------------------
+FMenuButton::~FMenuButton() = default;  // destructor
 
 // public methods of FMenuButton
 //----------------------------------------------------------------------

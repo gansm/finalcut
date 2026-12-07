@@ -51,7 +51,7 @@
 #include <memory>
 #include <unordered_map>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 #include "final/widget/fscrollbar.h"
 
 namespace finalcut

@@ -23,8 +23,8 @@
 #include <algorithm>
 #include <array>
 
+#include "final/core/fapplication.h"
 #include "final/dialog/fmessagebox.h"
-#include "final/fapplication.h"
 #include "final/util/flog.h"
 #include "final/widget/fbutton.h"
 

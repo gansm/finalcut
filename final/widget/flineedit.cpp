@@ -23,10 +23,10 @@
 #include <array>
 #include <regex>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
-#include "final/fwidget_functions.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
+#include "final/core/fwidget_functions.h"
 #include "final/util/flog.h"
 #include "final/util/fpoint.h"
 #include "final/util/fsize.h"

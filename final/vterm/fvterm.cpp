@@ -26,9 +26,9 @@
 #include <unordered_set>
 #include <vector>
 
-#include "final/fapplication.h"
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/output/tty/ftermoutput.h"
 #include "final/util/flog.h"
 #include "final/util/fpoint.h"

@@ -35,7 +35,7 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#include "final/ftypes.h"
+#include "final/core/ftypes.h"
 #include "final/util/fstring.h"
 #include "final/vterm/fcolorpair.h"
 

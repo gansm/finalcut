@@ -30,9 +30,9 @@
 #include <unordered_map>
 #include <vector>
 
-#include "final/fapplication.h"
-#include "final/fc.h"
-#include "final/fstartoptions.h"
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
+#include "final/core/fstartoptions.h"
 #include "final/input/fkeyboard.h"
 #include "final/input/fkey_map.h"
 #include "final/input/fmouse.h"

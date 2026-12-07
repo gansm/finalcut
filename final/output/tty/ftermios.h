@@ -38,7 +38,7 @@
 #include <termios.h>
 #include <unistd.h>
 
-#include "final/ftypes.h"
+#include "final/core/ftypes.h"
 #include "final/util/fstring.h"
 
 namespace finalcut

@@ -36,7 +36,7 @@
 #include <string>
 #include <utility>
 
-#include "final/ftypes.h"
+#include "final/core/ftypes.h"
 
 namespace finalcut
 {

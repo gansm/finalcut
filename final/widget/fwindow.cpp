@@ -22,8 +22,8 @@
 
 #include <utility>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
 #include "final/input/fmouse.h"
 #include "final/menu/fmenubar.h"
 #include "final/menu/fmenu.h"

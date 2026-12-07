@@ -22,8 +22,8 @@
 
 #include <memory>
 
-#include "final/fapplication.h"
-#include "final/fstartoptions.h"
+#include "final/core/fapplication.h"
+#include "final/core/fstartoptions.h"
 #include "final/util/flog.h"
 
 namespace finalcut

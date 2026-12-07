@@ -28,8 +28,8 @@
 #include <memory>
 #include <utility>
 
-#include "final/fc.h"
-#include "final/fstartoptions.h"
+#include "final/core/fc.h"
+#include "final/core/fstartoptions.h"
 #include "final/output/tty/foptiattr.h"
 #include "final/output/tty/ftermcap.h"
 

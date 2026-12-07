@@ -62,8 +62,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 
 namespace finalcut
 {

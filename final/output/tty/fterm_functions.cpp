@@ -32,7 +32,7 @@
 #include <numeric>
 #include <utility>
 
-#include "final/fapplication.h"
+#include "final/core/fapplication.h"
 #include "final/output/tty/fcharmap.h"
 #include "final/output/tty/ftermdata.h"
 #include "final/output/tty/fterm_functions.h"

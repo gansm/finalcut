@@ -25,9 +25,9 @@
 #include <utility>
 #include <vector>
 
+#include "final/core/fapplication.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/dialog/fdialog.h"
-#include "final/fapplication.h"
-#include "final/fwidgetcolors.h"
 #include "final/menu/fmenubar.h"
 #include "final/menu/fmenu.h"
 #include "final/menu/fmenuitem.h"

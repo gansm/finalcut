@@ -22,8 +22,8 @@
 
 #include <memory>
 
-#include "final/fapplication.h"
-#include "final/ftypes.h"
+#include "final/core/fapplication.h"
+#include "final/core/ftypes.h"
 #include "final/output/tty/fcharmap.h"
 #include "final/output/tty/ftermdata.h"
 #include "final/output/tty/ftermfreebsd.h"

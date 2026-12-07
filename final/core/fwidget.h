@@ -100,10 +100,10 @@
 #include <utility>
 #include <vector>
 
-#include "final/fobject.h"
-#include "final/ftypes.h"
-#include "final/fwidget_flags.h"
-#include "final/fwidget_functions.h"
+#include "final/core/fobject.h"
+#include "final/core/ftypes.h"
+#include "final/core/fwidget_flags.h"
+#include "final/core/fwidget_functions.h"
 #include "final/output/foutput.h"
 #include "final/util/fcallback.h"
 #include "final/util/fpoint.h"

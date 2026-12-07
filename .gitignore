@@ -89,6 +89,10 @@ final/.depend
 final/.deps/
 final/.libs/
 final/Makefile.in
+final/core/.depend
+final/core/.deps/
+final/core/.dirstamp
+final/core/.libs/
 final/dialog/.depend
 final/dialog/.deps/
 final/dialog/.dirstamp

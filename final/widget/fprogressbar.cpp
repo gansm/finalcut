@@ -20,8 +20,8 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/util/fstring.h"
 #include "final/vterm/fcolorpair.h"
 #include "final/widget/fprogressbar.h"

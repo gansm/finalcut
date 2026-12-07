@@ -21,8 +21,8 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
 #include "final/util/fsize.h"
 #include "final/widget/fbuttongroup.h"
 #include "final/widget/fstatusbar.h"

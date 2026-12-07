@@ -47,8 +47,8 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#include "final/fwidget.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fwidget.h"
+#include "final/core/fwidgetcolors.h"
 
 namespace finalcut
 {

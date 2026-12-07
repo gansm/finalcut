@@ -9,6 +9,16 @@ LIBDIR = /usr/local/lib
 INCLUDEDIR1 = .
 INCLUDEDIR2 = /usr/local/include/final
 INCLUDE_HEADERS = \
+	core/fapplication.h \
+	core/fevent.h \
+	core/fobject.h \
+	core/fstartoptions.h \
+	core/ftimer.h \
+	core/ftypes.h \
+	core/fwidget.h \
+	core/fwidget_flags.h \
+	core/fwidget_functions.h \
+	core/fwidgetcolors.h \
 	dialog/fdialog.h \
 	dialog/ffiledialog.h \
 	dialog/fmessagebox.h \
@@ -19,26 +29,26 @@ INCLUDE_HEADERS = \
 	eventloop/monitor.h \
 	eventloop/pipedata.h \
 	eventloop/signal_monitor.h \
-	eventloop/timer_monitor.h \
+	eventloop/timer_monitor.h  \
 	input/fkeyboard.h \
 	input/fmouse.h \
 	menu/fcheckmenuitem.h \
 	menu/fdialoglistmenu.h \
-	menu/fmenubar.h \
 	menu/fmenu.h \
+	menu/fmenubar.h \
 	menu/fradiomenuitem.h \
 	output/fcolorpalette.h \
 	output/foutput.h \
 	output/tty/foptiattr.h \
 	output/tty/foptimove.h \
+	output/tty/fterm.h \
+	output/tty/fterm_functions.h \
 	output/tty/ftermcap.h \
 	output/tty/ftermcapquirks.h \
 	output/tty/ftermdata.h \
 	output/tty/ftermdebugdata.h \
 	output/tty/ftermdetection.h \
 	output/tty/ftermfreebsd.h \
-	output/tty/fterm_functions.h \
-	output/tty/fterm.h \
 	output/tty/ftermios.h \
 	output/tty/ftermlinux.h \
 	output/tty/ftermopenbsd.h \
@@ -48,8 +58,8 @@ INCLUDE_HEADERS = \
 	util/char_ringbuffer.h \
 	util/fcallback.h \
 	util/fdata.h \
-	util/flogger.h \
 	util/flog.h \
+	util/flogger.h \
 	util/fpoint.h \
 	util/frect.h \
 	util/fsize.h \
@@ -65,8 +75,8 @@ INCLUDE_HEADERS = \
 	vterm/fvtermcompositor.h \
 	vterm/fvtermpainter.h \
 	widget/fbusyindicator.h \
-	widget/fbuttongroup.h \
 	widget/fbutton.h \
+	widget/fbuttongroup.h \
 	widget/fcheckbox.h \
 	widget/fcombobox.h \
 	widget/flabel.h \
@@ -85,17 +95,7 @@ INCLUDE_HEADERS = \
 	widget/ftogglebutton.h \
 	widget/ftooltip.h \
 	widget/fwindow.h \
-	fapplication.h \
-	fevent.h \
-	final.h \
-	fobject.h \
-	fstartoptions.h \
-	ftimer.h \
-	ftypes.h \
-	fwidgetcolors.h \
-	fwidget_functions.h \
-	fwidget_flags.h \
-	fwidget.h
+	final.h
 
 # compiler parameter
 CXX = g++
@@ -108,6 +108,14 @@ VER = -D F_VERSION=\"$(VERSION)\"
 RM = rm -f
 LIB = libfinal.so
 OBJS = \
+	core/fapplication.o \
+	core/fevent.o \
+	core/fobject.o \
+	core/fstartoptions.o \
+	core/ftimer.o \
+	core/fwidget.o \
+	core/fwidget_functions.o \
+	core/fwidgetcolors.o \
 	dialog/fdialog.o \
 	dialog/ffiledialog.o \
 	dialog/fmessagebox.o \
@@ -121,30 +129,30 @@ OBJS = \
 	eventloop/posix_timer.o \
 	eventloop/signal_monitor.o \
 	eventloop/timer_monitor.o \
-	input/fkeyboard.o \
 	input/fkey_map.o \
+	input/fkeyboard.o \
 	input/fmouse.o \
 	menu/fcheckmenuitem.o \
 	menu/fdialoglistmenu.o \
+	menu/fmenu.o \
 	menu/fmenubar.o \
 	menu/fmenuitem.o \
 	menu/fmenulist.o \
-	menu/fmenu.o \
 	menu/fradiomenuitem.o \
 	output/fcolorpalette.o \
 	output/foutput.o \
 	output/tty/fcharmap.o \
 	output/tty/foptiattr.o \
 	output/tty/foptimove.o \
+	output/tty/fterm.o \
+	output/tty/fterm_functions.o \
 	output/tty/ftermcap.o \
 	output/tty/ftermcapquirks.o \
 	output/tty/ftermdebugdata.o \
 	output/tty/ftermdetection.o \
 	output/tty/ftermfreebsd.o \
-	output/tty/fterm_functions.o \
 	output/tty/ftermios.o \
 	output/tty/ftermlinux.o \
-	output/tty/fterm.o \
 	output/tty/ftermopenbsd.o \
 	output/tty/ftermoutput.o \
 	output/tty/ftermxterminal.o \
@@ -152,21 +160,21 @@ OBJS = \
 	util/char_ringbuffer.o \
 	util/fcallback.o \
 	util/fdata.o \
-	util/flogger.o \
 	util/flog.o \
+	util/flogger.o \
 	util/fpoint.o \
 	util/frect.o \
 	util/fsize.o \
 	util/fstring.o \
 	util/fstringstream.o \
-	util/fsystemimpl.o \
 	util/fsystem.o \
+	util/fsystemimpl.o \
+	vterm/fvterm.o \
 	vterm/fvtermattribute.o \
 	vterm/fvtermbuffer.o \
-	vterm/fvterm.o \
 	widget/fbusyindicator.o \
-	widget/fbuttongroup.o \
 	widget/fbutton.o \
+	widget/fbuttongroup.o \
 	widget/fcheckbox.o \
 	widget/fcombobox.o \
 	widget/flabel.o \
@@ -184,15 +192,7 @@ OBJS = \
 	widget/ftextview.o \
 	widget/ftogglebutton.o \
 	widget/ftooltip.o \
-	widget/fwindow.o \
-	fapplication.o \
-	fevent.o \
-	fobject.o \
-	fstartoptions.o \
-	ftimer.o \
-	fwidgetcolors.o \
-	fwidget_functions.o \
-	fwidget.o \
+	widget/fwindow.o
 
 TERMCAP := $(shell test -n "$$(ldd {/usr,}/lib64/libncursesw.so.5 2>/dev/null | grep libtinfo)" && echo "-ltinfo" || echo "-lncurses")
 
@@ -232,7 +232,7 @@ install: $(LIB)
 	ln -s -f $(LIB).$(MAJOR) $(LIBDIR)/libfinal.so
 	ldconfig
 	mkdir -p $(INCLUDEDIR2)
-	for d in dialog input menu output output/tty util vterm widget; \
+	for d in core dialog eventloop input menu output output/tty util vterm widget; \
 	do \
 	  mkdir -p $(INCLUDEDIR2)/$$d; \
 	done
@@ -247,7 +247,7 @@ uninstall: $(OBJS)
 	do \
 	  $(RM) $(INCLUDEDIR2)/$$h; \
 	done
-	for d in widget vterm util output/tty output menu input dialog; \
+	for d in widget vterm util output/tty output menu input eventloop dialog core; \
 	do \
 	  rmdir $(INCLUDEDIR2)/$$d; \
 	done
@@ -257,8 +257,14 @@ uninstall: $(OBJS)
 clean:
 	$(RM) $(LIB)* $(OBJS) .depend *.gcno *.gcda *.prof *~
 
+SRCS = $(OBJS:.o=.cpp)
+
 dep:
-	$(CXX) $(INCLUDES) -std=c++14 -MM -DCOMPILE_FINAL_CUT *.cpp >.depend
+	@$(RM) .depend
+	@for src in $(SRCS); \
+	do \
+	  $(CXX) $(INCLUDES) -std=c++14 -MM -MT $${src%.cpp}.o -DCOMPILE_FINAL_CUT $$src >> .depend; \
+	done
 
 #
 # include .depend if it exists

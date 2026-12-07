@@ -117,7 +117,7 @@
 #include <utility>
 #include <vector>
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/output/fcolorpalette.h"
 #include "final/output/tty/ftermcap.h"
 #include "final/output/tty/ftermdata.h"

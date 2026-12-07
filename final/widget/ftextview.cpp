@@ -22,11 +22,11 @@
 
 #include <memory>
 
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/dialog/fdialog.h"
-#include "final/fapplication.h"
-#include "final/fc.h"
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
 #include "final/util/fstring.h"
 #include "final/vterm/fvtermbuffer.h"
 #include "final/widget/fscrollbar.h"

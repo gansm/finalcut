@@ -54,8 +54,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/ftypes.h"
-#include "final/fwidget.h"
+#include "final/core/ftypes.h"
+#include "final/core/fwidget.h"
 #include "final/util/fdata.h"
 #include "final/vterm/fvtermbuffer.h"
 #include "final/widget/fscrollbar.h"

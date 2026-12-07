@@ -38,8 +38,8 @@
 #include <fstream>
 #include <iostream>
 
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/util/fstring.h"
 
 namespace finalcut

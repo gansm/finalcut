@@ -52,7 +52,7 @@
 #include <unordered_map>
 #include <utility>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 
 namespace finalcut
 {

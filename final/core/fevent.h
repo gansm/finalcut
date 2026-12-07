@@ -83,8 +83,8 @@
 #include <memory>
 #include <utility>
 
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/util/fdata.h"
 #include "final/util/fpoint.h"
 

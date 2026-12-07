@@ -23,8 +23,8 @@
 #include <array>
 #include <memory>
 
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/output/tty/fcharmap.h"
 
 namespace finalcut

@@ -62,8 +62,8 @@
 #include <memory>
 #include <utility>
 
+#include "final/core/fwidgetcolors.h"
 #include "final/dialog/fdialog.h"
-#include "final/fwidgetcolors.h"
 #include "final/widget/fbutton.h"
 
 namespace finalcut

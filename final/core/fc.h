@@ -28,7 +28,7 @@
 #endif
 
 #include "final/fconfig.h"
-#include "final/ftypes.h"
+#include "final/core/ftypes.h"
 
 
 // ASCII sequences

@@ -24,8 +24,8 @@
 #include <unistd.h>
 #include <unordered_map>
 
-#include "final/fobject.h"
-#include "final/fstartoptions.h"
+#include "final/core/fobject.h"
+#include "final/core/fstartoptions.h"
 #include "final/input/fkeyboard.h"
 #include "final/input/fmouse.h"
 #include "final/output/tty/foptiattr.h"

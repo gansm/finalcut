@@ -1,3 +1,6 @@
+2026-12-07  Markus Gans  <guru.mail@muenster.de>
+	* Move the base classes to a separate "core" subfolder
+
 2026-12-04  Markus Gans  <guru.mail@muenster.de>
 	* Fixed truncation and ellipsis drawing of FMenuBar item on terminal resize
 

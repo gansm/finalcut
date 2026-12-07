@@ -29,7 +29,7 @@ fi
 
 AC_CONFIG_HEADERS([config.h])
 AX_PREFIX_CONFIG_H([final/fconfig.h], [F])
-AC_CONFIG_SRCDIR([final/fobject.cpp])
+AC_CONFIG_SRCDIR([final/core/fobject.cpp])
 AC_USE_SYSTEM_EXTENSIONS
 AM_INIT_AUTOMAKE([-Wall -Werror foreign dist-zip])
 m4_ifdef([AM_PROG_AR], [AM_PROG_AR])

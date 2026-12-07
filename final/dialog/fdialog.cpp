@@ -23,11 +23,11 @@
 #include <memory>
 #include <utility>
 
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/ftypes.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/dialog/fdialog.h"
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/ftypes.h"
-#include "final/fwidgetcolors.h"
 #include "final/input/fkeyboard.h"
 #include "final/menu/fmenubar.h"
 #include "final/menu/fmenuitem.h"

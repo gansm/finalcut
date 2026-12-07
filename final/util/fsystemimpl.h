@@ -65,7 +65,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/util/fsystem.h"
 
 namespace finalcut

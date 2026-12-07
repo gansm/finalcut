@@ -20,7 +20,7 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/widget/fcheckbox.h"
 
 namespace finalcut

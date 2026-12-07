@@ -40,7 +40,7 @@
 #include <array>
 #include <string>
 
-#include "final/ftypes.h"
+#include "final/core/ftypes.h"
 #include "final/output/tty/ftermcap.h"
 #include "final/output/tty/sgr_optimizer.h"
 #include "final/util/fstring.h"

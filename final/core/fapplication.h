@@ -67,8 +67,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/ftypes.h"
-#include "final/fwidget.h"
+#include "final/core/ftypes.h"
+#include "final/core/fwidget.h"
 
 namespace finalcut
 {

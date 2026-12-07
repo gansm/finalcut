@@ -27,9 +27,9 @@
 #include <utility>
 #include <vector>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/util/emptyfstring.h"
 #include "final/util/fstring.h"
 #include "final/vterm/fcolorpair.h"

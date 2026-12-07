@@ -32,10 +32,10 @@
 #include <iostream>
 #include <new>
 
-#include "final/fapplication.h"
+#include "final/core/fapplication.h"
 #include "final/fconfig.h"
-#include "final/fobject.h"
-#include "final/ftypes.h"
+#include "final/core/fobject.h"
+#include "final/core/ftypes.h"
 #include "final/input/fkeyboard.h"
 #include "final/input/fmouse.h"
 #include "final/output/tty/fterm.h"

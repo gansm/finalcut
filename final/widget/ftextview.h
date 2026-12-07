@@ -57,8 +57,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/fwidgetcolors.h"
-#include "final/fwidget.h"
+#include "final/core/fwidgetcolors.h"
+#include "final/core/fwidget.h"
 #include "final/util/fstring.h"
 #include "final/util/fstringstream.h"
 #include "final/vterm/fcolorpair.h"

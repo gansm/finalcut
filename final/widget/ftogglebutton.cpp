@@ -22,9 +22,9 @@
 
 #include <utility>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/fwidget.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidget.h"
 #include "final/util/fpoint.h"
 #include "final/widget/fbuttongroup.h"
 #include "final/widget/fstatusbar.h"

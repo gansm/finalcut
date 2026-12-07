@@ -31,8 +31,8 @@
 #include <array>
 #include <string>
 
-#include "final/fapplication.h"
-#include "final/fobject.h"
+#include "final/core/fapplication.h"
+#include "final/core/fobject.h"
 #include "final/input/fkeyboard.h"
 #include "final/input/fkey_map.h"
 #include "final/output/tty/fterm.h"

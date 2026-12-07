@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2022-2025 Markus Gans                                      *
+* Copyright 2022-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -22,8 +22,8 @@
 
 #include <limits>
 
-#include "final/fobject.h"
-#include "final/ftimer.h"
+#include "final/core/fobject.h"
+#include "final/core/ftimer.h"
 
 namespace finalcut
 {

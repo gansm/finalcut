@@ -22,8 +22,8 @@
 
 #include <utility>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
 #include "final/vterm/fcolorpair.h"
 #include "final/widget/fbutton.h"
 #include "final/widget/fstatusbar.h"

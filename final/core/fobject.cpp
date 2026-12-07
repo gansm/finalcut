@@ -23,9 +23,9 @@
 #include <algorithm>
 #include <memory>
 
-#include "final/fc.h"
-#include "final/fevent.h"
-#include "final/fobject.h"
+#include "final/core/fc.h"
+#include "final/core/fevent.h"
+#include "final/core/fobject.h"
 
 namespace finalcut
 {

@@ -23,9 +23,9 @@
 #include <memory>
 #include <utility>
 
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
 #include "final/dialog/fdialog.h"
-#include "final/fapplication.h"
-#include "final/fevent.h"
 #include "final/menu/fmenubar.h"
 #include "final/menu/fmenu.h"
 #include "final/menu/fmenuitem.h"

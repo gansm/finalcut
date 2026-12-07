@@ -28,11 +28,11 @@
 #include <string>
 #include <thread>
 
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fstartoptions.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/dialog/fmessagebox.h"
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/fstartoptions.h"
-#include "final/fwidgetcolors.h"
 #include "final/input/fmouse.h"
 #include "final/menu/fmenubar.h"
 #include "final/menu/fmenu.h"

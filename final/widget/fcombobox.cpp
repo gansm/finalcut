@@ -22,9 +22,9 @@
 
 #include <memory>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/input/fmouse.h"
 #include "final/util/fpoint.h"
 #include "final/util/fsize.h"

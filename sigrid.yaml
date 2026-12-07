@@ -1,6 +1,8 @@
 exclude:
 - ".*/doc/.*"
 - ".*/examples/.*"
+- ".*/test/.*"
+- ".*/final/final.h"   # Exclude the aggregate header
 - ".*/final/font/.*"
 - ".*/misc/.*"
 - ".*/m4/.*"

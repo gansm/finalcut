@@ -50,8 +50,8 @@
 #include <functional>
 #include <memory>
 
-#include "final/fapplication.h"
-#include "final/fwidget.h"
+#include "final/core/fapplication.h"
+#include "final/core/fwidget.h"
 #include "final/util/flog.h"
 
 namespace finalcut

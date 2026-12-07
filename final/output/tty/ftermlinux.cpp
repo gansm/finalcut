@@ -24,9 +24,9 @@
 #include <memory>
 #include <vector>
 
-#include "final/fapplication.h"
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/output/tty/fcharmap.h"
 #include "final/output/tty/ftermcap.h"
 #include "final/output/tty/fterm.h"

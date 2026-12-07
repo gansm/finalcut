@@ -24,8 +24,8 @@
 #include <string>
 #include <vector>
 
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/output/foutput.h"
 #include "final/output/tty/ftermdata.h"
 #include "final/util/fstring.h"

@@ -25,7 +25,7 @@
 #include <utility>
 #include <vector>
 
-#include "final/fapplication.h"
+#include "final/core/fapplication.h"
 #include "final/util/flog.h"
 #include "final/util/fstring.h"
 

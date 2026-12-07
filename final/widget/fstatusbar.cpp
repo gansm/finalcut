@@ -23,8 +23,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/widget/fstatusbar.h"
 
 namespace finalcut

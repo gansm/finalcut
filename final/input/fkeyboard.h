@@ -44,7 +44,7 @@
 #include <string>
 #include <utility>
 
-#include "final/ftypes.h"
+#include "final/core/ftypes.h"
 #include "final/input/fkey_hashmap.h"
 #include "final/input/fkey_map.h"
 #include "final/util/char_ringbuffer.h"

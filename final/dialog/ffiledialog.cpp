@@ -29,8 +29,8 @@
 #include <utility>
 #include <vector>
 
+#include "final/core/fevent.h"
 #include "final/dialog/ffiledialog.h"
-#include "final/fevent.h"
 #include "final/menu/fcheckmenuitem.h"
 #include "final/menu/fmenuitem.h"
 #include "final/menu/fradiomenuitem.h"
@@ -84,6 +84,9 @@ auto sortDirFirst (const FFileDialog::FDirEntry& entry) -> bool
   // sort directories first
   return entry.directory;
 }
+
+namespace
+{
 
 //----------------------------------------------------------------------
 auto isDirectory (const std::string& path) noexcept -> bool
@@ -227,6 +230,8 @@ auto getFilename ( const std::string& path
 
   return {};
 }
+
+}  // namespace
 
 //----------------------------------------------------------------------
 void setAndSelectFilename ( FFileDialog& file_dialog

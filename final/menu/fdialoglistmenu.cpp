@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2016-2023 Markus Gans                                      *
+* Copyright 2016-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -22,8 +22,8 @@
 
 #include <utility>
 
-#include "final/fapplication.h"
-#include "final/fc.h"
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
 #include "final/menu/fdialoglistmenu.h"
 
 namespace finalcut
