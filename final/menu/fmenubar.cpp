@@ -90,6 +90,12 @@ void FMenuBar::adjustSize()
 }
 
 //----------------------------------------------------------------------
+auto FMenuBar::hasSelectedItem() const -> bool
+{
+  return FMenuList::hasSelectedItem();
+}
+
+//----------------------------------------------------------------------
 void FMenuBar::onKeyPress (FKeyEvent* ev)
 {
   const auto& key = ev->key();

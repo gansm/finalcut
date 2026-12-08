@@ -608,7 +608,7 @@ void FDialog::onAccel (FAccelEvent*)
   if ( menu_bar )
   {
     menu_bar->resetMenu();
-    menu_bar->redraw();
+    menu_bar->asWidget()->redraw();
   }
 
   const bool has_raised = raiseWindow();

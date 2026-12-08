@@ -201,7 +201,7 @@ void FMenuItem::openMenu() const
   if ( dialog_index )
     createDialogList (dd_menu);
 
-  setOpenMenu(dd_menu);
+  setOpenMenuInterface(dd_menu);
   dd_menu->show();
   dd_menu->raiseWindow();
   dd_menu->redraw();

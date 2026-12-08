@@ -24,9 +24,8 @@
 
 #include "final/core/fapplication.h"
 #include "final/core/fevent.h"
+#include "final/core/fmenu_interface.h"
 #include "final/input/fmouse.h"
-#include "final/menu/fmenubar.h"
-#include "final/menu/fmenu.h"
 #include "final/widget/fcombobox.h"
 #include "final/widget/fstatusbar.h"
 #include "final/widget/fwindow.h"
@@ -998,7 +997,7 @@ auto FWindow::isWindowActivatable ( const FWindow* window
       && window != current_active_window
       && ! (window->isWindowHidden() || window->isWindowActive())
       && window != static_cast<FWindow*>(getStatusBar())
-      && window != static_cast<FWindow*>(getMenuBar());
+      && window != (getMenuBar() ? getMenuBar()->asWidget() : nullptr);
 }
 
 //----------------------------------------------------------------------
@@ -1053,11 +1052,9 @@ void closeDropDown (const FWidget* widget, const FPoint& mouse_position)
 
   bool is_dialog_menu{false};
 
-  if ( openmenu->isInstanceOf("FMenu")
-    || openmenu->isInstanceOf("FDialogListMenu") )
+  if ( auto* menu = FWidget::getOpenMenuInterface() )
   {
-    auto* menu = static_cast<FMenu*>(openmenu);
-    const auto result = closeOpenMenus(menu, mouse_position);
+    const auto result = menu->closePopupMenu(mouse_position);
 
     if ( result.click_in_menu_structure )
       return;
@@ -1099,14 +1096,14 @@ void unselectMenubarItems (const FWidget* widget, const FPoint& mouse_position)
 
   if ( FWidget::getOpenMenu()
     || ! (menu_bar && menu_bar->hasSelectedItem())
-    || menu_bar->getTermGeometry().contains(mouse_position) )
+    || menu_bar->asWidget()->getTermGeometry().contains(mouse_position) )
     return;
 
   if ( FWidget::getStatusBar() )
     FWidget::getStatusBar()->clearMessage();
 
   menu_bar->resetMenu();
-  menu_bar->redraw();
+  menu_bar->asWidget()->redraw();
 
   // No widget was been clicked
   if ( ! FWidget::getClickedWidget() )

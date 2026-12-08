@@ -21,7 +21,6 @@
 ***********************************************************************/
 
 #include "final/core/fevent.h"
-#include "final/menu/fmenu.h"
 #include "final/widget/fcombobox.h"  // for closeOpenComboBox
 #include "final/widget/fmenubutton.h"
 
@@ -43,15 +42,12 @@ FMenuButton::~FMenuButton() = default;  // destructor
 
 // public methods of FMenuButton
 //----------------------------------------------------------------------
-void FMenuButton::setMenu (FMenu* m) noexcept
+void FMenuButton::setMenu (FMenuInterface* m) noexcept
 {
   menu = m;
 
-  if ( ! menu )
-    return;
-
-  menu->setSuperMenu(this);
-  menu->setParent(this);
+  if ( menu )
+    menu->attachToSuperMenu(this);
 }
 
 //----------------------------------------------------------------------
@@ -82,6 +78,8 @@ void FMenuButton::onMouseUp (FMouseEvent* ev)
 {
   if ( ev->getButton() != MouseButton::Left || ! menu )
     return;
+
+  leaveMenu();
 }
 
 //----------------------------------------------------------------------
@@ -165,19 +163,14 @@ auto FMenuButton::needFlipping() const -> bool
     return false;
 
   const auto max_height = int(getDesktopHeight());
-  const auto menu_height = int(menu->getHeight());
+  const auto menu_height = int(menu->asWidget()->getHeight());
   return (max_height - menu_height) < (getTermY() - 1);
 }
 
 //----------------------------------------------------------------------
 void FMenuButton::selectMenuItem() const
 {
-  if ( needFlipping() )
-    menu->selectLastItem();
-  else
-    menu->selectFirstItem();
-
-  menu->getSelectedItem()->setFocus();
+  menu->selectItemAndFocus(needFlipping());
 }
 
 //----------------------------------------------------------------------
@@ -186,27 +179,19 @@ void FMenuButton::setMenuPos() const
   if ( ! menu )
     return;
 
-  const auto menu_height = int(menu->getHeight());
+  const auto menu_height = int(menu->asWidget()->getHeight());
   const auto y_offset = ( needFlipping() ) ? 1 - menu_height : -2;
   const auto x_offset = int(getWidth());
   const auto& term_pos = getTermPos();
   FPoint pos { term_pos.getX() + x_offset
              , term_pos.getY() + y_offset };
-  menu->setPos(pos);  // Position the menu right next to the button
+  menu->asWidget()->setPos(pos);  // Position the menu right next to the button
 }
 
 //----------------------------------------------------------------------
 void FMenuButton::passEventToMenu (const FMouseEvent& ev) const
 {
-  const auto& type = ev.getType();
-  const auto& tpos = ev.getTermPos();
-  const auto& par = menu->termToWidgetPos(tpos);
-  const MouseButton btn = ev.getButton();
-  const auto& new_ev = \
-      std::make_shared<FMouseEvent>(type, par, tpos, btn);
-  setClickedWidget(menu);
-  menu->mouse_down = true;
-  menu->onMouseMove(new_ev.get());
+  menu->passMouseMoveEvent(ev);
 }
 
 //----------------------------------------------------------------------
@@ -214,7 +199,7 @@ void FMenuButton::draw()
 {
   const auto& wc_button = getColorTheme()->button;
 
-  if ( menu && menu->isShown() )
+  if ( menu && menu->asWidget()->isShown() )
   {
     setForegroundColor(wc_button.focus_fg);
     setBackgroundColor(wc_button.focus_bg);
@@ -231,8 +216,8 @@ void FMenuButton::draw()
 //----------------------------------------------------------------------
 void FMenuButton::leaveMenu()
 {
-  menu->unselectItem();
-  menu->hide();
+  menu->unselectMenuItem();
+  menu->asWidget()->hide();
 
   FWidget* widget = FWindow::getWindowWidget(this);
 
@@ -251,20 +236,22 @@ void FMenuButton::openMenu()
   if ( ! menu )
     return;
 
-  if ( menu->isShown() )
+  auto* menu_window = static_cast<FWindow*>(menu->asWidget());
+
+  if ( menu_window->isShown() )
   {
     leaveMenu();
     return;
   }
 
   finalcut::closeOpenComboBox();
-  setOpenMenu(menu);
+  setOpenMenuInterface(menu);
   setMenuPos();
-  menu->setVisible();
-  menu->show();
-  menu->raiseWindow();
-  FWindow::setActiveWindow(menu);
-  menu->setFocus();
+  menu_window->setVisible();
+  menu_window->show();
+  menu_window->raiseWindow();
+  FWindow::setActiveWindow(menu_window);
+  menu_window->setFocus();
 }
 
 }  // namespace finalcut

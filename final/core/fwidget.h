@@ -100,6 +100,7 @@
 #include <utility>
 #include <vector>
 
+#include "final/core/fmenu_interface.h"
 #include "final/core/fobject.h"
 #include "final/core/ftypes.h"
 #include "final/core/fwidget_flags.h"
@@ -115,7 +116,6 @@ namespace finalcut
 {
 
 // class forward declaration
-class FMenuBar;
 class FRect;
 class FResizeEvent;
 class FSize;
@@ -164,8 +164,9 @@ class FWidget : public FVTerm
     static auto  getFocusWidget() -> FWidget*&;
     static auto  getClickedWidget() -> FWidget*&;
     static auto  getOpenMenu() -> FWidget*&;
+    static auto  getOpenMenuInterface() -> FMenuInterface*;
     static auto  getMoveResizeWidget() -> FWidget*&;
-    static auto  getMenuBar() -> FMenuBar*;
+    static auto  getMenuBar() -> FMenuBarInterface*;
     static auto  getStatusBar() -> FStatusBar*;
     static auto  getColorTheme() -> std::shared_ptr<FWidgetColors>&;
     auto  getAcceleratorList() const & -> const FAcceleratorList&;
@@ -210,6 +211,7 @@ class FWidget : public FVTerm
     static void  setMoveSizeWidget (FWidget*);
     static void  setActiveWindow (FWidget*);
     static void  setOpenMenu (FWidget*);
+    static void  setOpenMenuInterface (FMenuInterface*);
     template <typename ClassT>
     static void  setColorTheme();
     auto  setAcceleratorList() & -> FAcceleratorList&;
@@ -323,7 +325,7 @@ class FWidget : public FVTerm
 
     // Mutators
     virtual void setStatusBar (FStatusBar*);
-    virtual void setMenuBar (FMenuBar*);
+    virtual void setMenuBar (FMenuBarInterface*);
     static auto  setModalDialogCounter() -> uInt&;
     void  setParentOffset();
     void  setTermOffset();
@@ -513,21 +515,22 @@ class FWidget : public FVTerm
     EventMap             event_map{};
     FCallback            callback_impl{};
 
-    static FStatusBar*   status_bar;
-    static FMenuBar*     menu_bar;
-    static FWidget*      main_widget;
-    static FWidget*      active_window;
-    static FWidget*      focus_widget;
-    static FWidget*      clicked_widget;
-    static FWidget*      open_menu;
-    static FWidget*      move_resize_widget;
-    static FWidget*      first_shown_widget;
-    static FWidgetList*  dialog_list;
-    static FWidgetList*  always_on_top_list;
-    static uInt          modal_dialog_counter;
-    static bool          dont_raise_window;
-    static bool          init_terminal;
-    static bool          init_desktop;
+    static FStatusBar*         status_bar;
+    static FMenuBarInterface*  menu_bar;
+    static FWidget*            main_widget;
+    static FWidget*            active_window;
+    static FWidget*            focus_widget;
+    static FWidget*            clicked_widget;
+    static FWidget*            open_menu;
+    static FMenuInterface*     open_menu_interface;
+    static FWidget*            move_resize_widget;
+    static FWidget*            first_shown_widget;
+    static FWidgetList*        dialog_list;
+    static FWidgetList*        always_on_top_list;
+    static uInt                modal_dialog_counter;
+    static bool                dont_raise_window;
+    static bool                init_terminal;
+    static bool                init_desktop;
 
     // Friend class
     friend class FApplication;
@@ -573,11 +576,17 @@ inline auto FWidget::getOpenMenu() -> FWidget*&
 { return open_menu; }
 
 //----------------------------------------------------------------------
+inline auto FWidget::getOpenMenuInterface() -> FMenuInterface*
+{
+  return open_menu_interface;
+}
+
+//----------------------------------------------------------------------
 inline auto FWidget::getMoveResizeWidget() -> FWidget*&
 { return move_resize_widget; }
 
 //----------------------------------------------------------------------
-inline auto FWidget::getMenuBar() -> FMenuBar*
+inline auto FWidget::getMenuBar() -> FMenuBarInterface*
 { return menu_bar; }
 
 //----------------------------------------------------------------------
@@ -765,7 +774,17 @@ inline void FWidget::setClickedWidget (FWidget* obj)
 
 //----------------------------------------------------------------------
 inline void FWidget::setOpenMenu (FWidget* obj)
-{ open_menu = obj; }
+{
+  open_menu = obj;
+  open_menu_interface = nullptr;
+}
+
+//----------------------------------------------------------------------
+inline void FWidget::setOpenMenuInterface (FMenuInterface* obj)
+{
+  open_menu = obj ? obj->asWidget() : nullptr;
+  open_menu_interface = obj;
+}
 
 //----------------------------------------------------------------------
 template <typename ClassT>

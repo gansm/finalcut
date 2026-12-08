@@ -54,6 +54,7 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
+#include "final/core/fmenu_interface.h"
 #include "final/menu/fmenulist.h"
 #include "final/widget/fwindow.h"
 
@@ -69,6 +70,7 @@ class FMenu;
 
 class FMenuBar : public FWindow
                , public FMenuList
+               , public FMenuBarInterface
 {
   public:
     // Using-declaration
@@ -85,9 +87,20 @@ class FMenuBar : public FWindow
 
     // Methods
     void resetColors() override;
-    void resetMenu();
     void hide() override;
     void adjustSize() override;
+    auto hasSelectedItem() const -> bool override;
+    void resetMenu() override;
+
+    auto asWidget() -> FWidget* override
+    {
+      return this;
+    }
+
+    auto asWidget() const -> const FWidget* override
+    {
+      return this;
+    }
 
     // Event handlers
     void onKeyPress (FKeyEvent*) override;
@@ -118,7 +131,7 @@ class FMenuBar : public FWindow
     void init();
     void calculateDimensions() const;
     void selectItem_PostProcessing (FMenuItem*) override;
-    auto hotkeyMenu (FKeyEvent*&) -> bool;
+    auto hotkeyMenu (FKeyEvent*&) -> bool override;
     void draw() override;
     void drawItems();
     void drawItem (FMenuItem*, std::size_t&);

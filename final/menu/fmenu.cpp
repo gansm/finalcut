@@ -125,6 +125,51 @@ void FMenu::hide()
 }
 
 //----------------------------------------------------------------------
+auto FMenu::closePopupMenu (const FPoint& mouse_pos) -> FPopupMenuCloseResult
+{
+  const auto result = closeOpenMenus(this, mouse_pos);
+  return {result.click_in_menu_structure, result.is_dialog_menu};
+}
+
+//----------------------------------------------------------------------
+void FMenu::attachToSuperMenu (FWidget* smenu)
+{
+  setSuperMenu(smenu);
+  setParent(smenu);
+}
+
+//----------------------------------------------------------------------
+void FMenu::selectItemAndFocus (bool select_last)
+{
+  if ( select_last )
+    selectLastItem();
+  else
+    selectFirstItem();
+
+  if ( auto* item = getSelectedItem() )
+    item->setFocus();
+}
+
+//----------------------------------------------------------------------
+void FMenu::unselectMenuItem()
+{
+  unselectItem();
+}
+
+//----------------------------------------------------------------------
+void FMenu::passMouseMoveEvent (const FMouseEvent& ev)
+{
+  const auto& type = ev.getType();
+  const auto& tpos = ev.getTermPos();
+  const auto& par = termToWidgetPos(tpos);
+  const MouseButton btn = ev.getButton();
+  const auto& new_ev = std::make_shared<FMouseEvent>(type, par, tpos, btn);
+  setClickedWidget(this);
+  mouse_down = true;
+  onMouseMove(new_ev.get());
+}
+
+//----------------------------------------------------------------------
 void FMenu::onKeyPress (FKeyEvent* ev)
 {
   // looking for menu hotkey
@@ -354,8 +399,8 @@ auto FMenu::isMouseOverSuperMenu (const FPoint& termpos) -> bool
 auto FMenu::isMouseOverMenuBar (const FPoint& termpos) const -> bool
 {
   return ( getMenuBar()
-        && isMenuBar(getMenuBar())
-        && getMenuBar()->getTermGeometry().contains(termpos) );
+        && isMenuBar(getMenuBar()->asWidget())
+        && getMenuBar()->asWidget()->getTermGeometry().contains(termpos) );
 }
 
 //----------------------------------------------------------------------
@@ -958,8 +1003,8 @@ void FMenu::passEventToMenuBar (const FMouseEvent& ev) const
 {
   // Mouse event handover to the menu bar
 
-  auto menu_bar = getMenuBar();
-  passEventToWidget (menu_bar, ev);
+  auto* menu_bar = static_cast<FMenuBar*>(getMenuBar()->asWidget());
+  passEventToWidget(menu_bar, ev);
 }
 
 //----------------------------------------------------------------------
@@ -1025,7 +1070,7 @@ void FMenu::keypressMenuBar (FKeyEvent* ev) const
   auto mbar = getMenuBar();
 
   if ( mbar )
-    mbar->onKeyPress(ev);
+    static_cast<FMenuBar*>(mbar->asWidget())->onKeyPress(ev);
 }
 
 //----------------------------------------------------------------------

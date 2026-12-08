@@ -59,6 +59,7 @@ namespace finalcut
 // class forward declaration
 class FDialog;
 class FMenu;
+class FMenuBar;
 class FMenuList;
 
 //----------------------------------------------------------------------

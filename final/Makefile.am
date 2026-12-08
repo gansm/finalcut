@@ -23,6 +23,7 @@ lib_LTLIBRARIES = libfinal.la
 libfinal_la_SOURCES = \
 	core/fapplication.cpp \
 	core/fevent.cpp \
+	core/fmenu_interface.cpp \
 	core/fobject.cpp \
 	core/fstartoptions.cpp \
 	core/ftimer.cpp \
@@ -129,9 +130,10 @@ finalcutcoreinclude_HEADERS = \
 	core/fstartoptions.h \
 	core/ftimer.h \
 	core/ftypes.h \
-	core/fwidgetcolors.h \
-	core/fwidget_functions.h \
 	core/fwidget_flags.h \
+	core/fwidget_functions.h \
+	core/fwidgetcolors.h \
+        core/fmenu_interface.h \
 	core/fwidget.h
 
 finalcutdialoginclude_HEADERS = \

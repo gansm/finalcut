@@ -11,6 +11,7 @@ INCLUDEDIR2 = /usr/local/include/final
 INCLUDE_HEADERS = \
 	core/fapplication.h \
 	core/fevent.h \
+	core/fmenu_interface.h \
 	core/fobject.h \
 	core/fstartoptions.h \
 	core/ftimer.h \
@@ -110,6 +111,7 @@ LIB = libfinal.so
 OBJS = \
 	core/fapplication.o \
 	core/fevent.o \
+	core/fmenu_interface.o \
 	core/fobject.o \
 	core/fstartoptions.o \
 	core/ftimer.o \

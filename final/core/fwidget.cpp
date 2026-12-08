@@ -52,7 +52,7 @@ FWidget* var::root_widget{nullptr};
 
 // static class attributes
 FStatusBar*           FWidget::status_bar{nullptr};
-FMenuBar*             FWidget::menu_bar{nullptr};
+FMenuBarInterface*    FWidget::menu_bar{nullptr};
 FWidget*              FWidget::first_shown_widget{nullptr};
 FWidget::FWidgetList* FWidget::dialog_list{nullptr};
 FWidget::FWidgetList* FWidget::always_on_top_list{nullptr};
@@ -774,7 +774,8 @@ void FWidget::addAccelerator (FKey key, FWidget* obj) &
   auto widget = static_cast<FWidget*>(FWindow::getWindowWidget(obj));
   FAccelerator accel = { key, obj };
 
-  if ( ! widget || widget == status_bar || widget == menu_bar )
+  if ( ! widget || widget == status_bar
+    || (menu_bar && widget == menu_bar->asWidget()) )
     widget = getRootWidget();
 
   if ( widget )
@@ -788,7 +789,8 @@ void FWidget::delAccelerator (FWidget* obj) &
 
   auto widget = static_cast<FWidget*>(FWindow::getWindowWidget(this));
 
-  if ( ! widget || widget == status_bar || widget == menu_bar )
+  if ( ! widget || widget == status_bar
+    || (menu_bar && widget == menu_bar->asWidget()) )
     widget = getRootWidget();
 
   if ( ! widget || widget->accelerator_list.empty() )
@@ -1127,7 +1129,7 @@ void FWidget::setStatusBar (FStatusBar* sbar)
 }
 
 //----------------------------------------------------------------------
-void FWidget::setMenuBar (FMenuBar* mbar)
+void FWidget::setMenuBar (FMenuBarInterface* mbar)
 {
   if ( ! mbar || menu_bar == mbar )
     return;

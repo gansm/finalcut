@@ -76,6 +76,7 @@ FWidget*        FWidget::clicked_widget          {nullptr};  // is focused by cl
 FWidget*        FApplication::clicked_widget     {nullptr};  // is focused by click
 FWidget*        FApplication::wheel_widget       {nullptr};  // is focused on wheel
 FWidget*        FWidget::open_menu               {nullptr};  // currently open menu
+FMenuInterface* FWidget::open_menu_interface     {nullptr};  // currently open menu interface
 FWidget*        FWidget::move_resize_widget      {nullptr};  // move or resize by keyboard
 FWidget*        FApplication::keyboard_widget    {nullptr};  // has the keyboard focus
 int             FApplication::loop_level         {0};        // event loop level

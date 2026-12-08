@@ -55,13 +55,11 @@
 #include <memory>
 #include <utility>
 
+#include "final/core/fmenu_interface.h"
 #include "final/widget/fbutton.h"
 
 namespace finalcut
 {
-
-// class forward declaration
-class FMenu;
 
 //----------------------------------------------------------------------
 // class FMenuButton
@@ -80,7 +78,7 @@ class FMenuButton : public FButton
     auto getClassName() const -> FString override;
 
     // Mutators
-    void setMenu (FMenu*) noexcept;
+    void setMenu (FMenuInterface*) noexcept;
     void setText (const FString&) override;
 
     // Event handler
@@ -106,7 +104,7 @@ class FMenuButton : public FButton
     void openMenu();
 
     // Data members
-    FMenu* menu{nullptr};
+    FMenuInterface* menu{nullptr};
 };
 
 
