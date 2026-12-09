@@ -24,6 +24,10 @@
   #define _BSD_SOURCE  // for D_TYPE in readdir
 #endif
 
+#include <sys/stat.h>
+
+#include <fcntl.h>
+
 #include <algorithm>
 #include <array>
 #include <utility>
@@ -35,6 +39,7 @@
 #include "final/menu/fmenuitem.h"
 #include "final/menu/fradiomenuitem.h"
 #include "final/util/fsystem.h"
+#include "final/widget/fbutton.h"
 #include "final/widget/fcombobox.h"
 
 #if defined(__GNU__)

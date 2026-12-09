@@ -23,7 +23,6 @@
 #include "final/core/fc.h"
 #include "final/core/fwidgetcolors.h"
 #include "final/output/foutput.h"
-#include "final/output/tty/fterm.h"
 #include "final/vterm/fvterm.h"
 
 namespace finalcut

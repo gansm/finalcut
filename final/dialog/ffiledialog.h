@@ -72,9 +72,6 @@
 #include "final/dialog/fdialog.h"
 #include "final/dialog/fmessagebox.h"
 #include "final/menu/fmenu.h"
-#include "final/output/tty/fterm.h"
-#include "final/widget/fbutton.h"
-#include "final/widget/fcheckbox.h"
 #include "final/widget/flineedit.h"
 #include "final/widget/flistbox.h"
 #include "final/widget/fmenubutton.h"
@@ -84,6 +81,7 @@ namespace finalcut
 {
 
 // class forward declaration
+class FButton;
 class FCheckMenuItem;
 class FMenu;
 class FMenuItem;

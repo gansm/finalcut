@@ -35,7 +35,7 @@
 #include "final/core/fobject.h"
 #include "final/input/fkeyboard.h"
 #include "final/input/fkey_map.h"
-#include "final/output/tty/fterm.h"
+#include "final/output/tty/ftermdata.h"
 #include "final/output/tty/ftermios.h"
 
 #if defined(__linux__)

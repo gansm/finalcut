@@ -1,3 +1,6 @@
+2026-12-09  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from fvterm.cpp
+
 2026-12-08  Markus Gans  <guru.mail@muenster.de>
 	* Decouple from FMenu and FWindow
 

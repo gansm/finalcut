@@ -38,7 +38,6 @@
 #include "final/core/ftypes.h"
 #include "final/input/fkeyboard.h"
 #include "final/input/fmouse.h"
-#include "final/output/tty/fterm.h"
 #include "final/output/tty/ftermlinux.h"
 
 namespace finalcut

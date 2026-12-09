@@ -86,6 +86,8 @@ libfinal_la_SOURCES = \
 	vterm/fvterm.cpp \
 	vterm/fvtermattribute.cpp \
 	vterm/fvtermbuffer.cpp \
+	vterm/fvtermcompositor.cpp \
+	vterm/fvtermpainter.cpp \
 	widget/fbusyindicator.cpp \
 	widget/fbutton.cpp \
 	widget/fbuttongroup.cpp \
