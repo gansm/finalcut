@@ -112,6 +112,7 @@ class FVTermCompositor
     void  clearChildRegionChanges (const FTermRegion*) const;
     void  putMultiLayerRegionLine (FChar_iterator, const int, const FPoint&) const noexcept;
     void  processCharState (SearchState&, const FChar&, FChar&) const noexcept;
+    void  advanceRegionChar (RegionRenderContext&, const bool, FChar_const_iterator&) const;
     void  putRegionLineWithTransparency (RegionRenderContext&, const int) const;
     void  processAndFlushRegion (RegionRenderContext&, bool, FChar_const_iterator) const;
     void  addVDesktopToListIfExists (FTermRegionList&) const;

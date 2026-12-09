@@ -2,7 +2,8 @@ exclude:
 - ".*/doc/.*"
 - ".*/examples/.*"
 - ".*/test/.*"
-- ".*/final/final.h"   # Exclude the aggregate header
+- ".*/final/final.h"     # Exclude the aggregate header
+- ".*/final/fconfig.h"   # Exclude generated Autoconf header
 - ".*/final/font/.*"
 - ".*/misc/.*"
 - ".*/m4/.*"

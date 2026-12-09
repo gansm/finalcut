@@ -56,6 +56,25 @@ void SGRoptimizer::optimize()
 
 // private methods of SGRoptimizer
 //----------------------------------------------------------------------
+namespace
+{
+
+constexpr auto isSGRParameterChar (char ch) noexcept -> bool
+{
+  return (ch >= '0' && ch <= '9') || ch == ';';
+}
+
+//----------------------------------------------------------------------
+constexpr auto isBeyondLastSequence ( std::size_t index
+                                    , std::size_t last_end
+                                    , std::size_t not_set ) noexcept -> bool
+{
+  return last_end != not_set && index > last_end + 2;
+}
+
+}  // namespace
+
+//----------------------------------------------------------------------
 void SGRoptimizer::findParameter()
 {
   // Find ANSI X3.64 terminal SGR (Select Graphic Rendition) strings
@@ -77,7 +96,7 @@ void SGRoptimizer::findParameter()
     if ( isSGRStart(index) )  // Esc [
       start = index;
 
-    if ( (ch >= '0' && ch <= '9') || ch == ';' )
+    if ( isSGRParameterChar(ch) )
       continue;
 
     if ( start != NOT_SET && ch == 'm' )
@@ -87,7 +106,7 @@ void SGRoptimizer::findParameter()
       start = NOT_SET;
     }
 
-    if ( last_end != NOT_SET && index > last_end + 2 )
+    if ( isBeyondLastSequence(index, last_end, NOT_SET) )
       break;
   }
 }

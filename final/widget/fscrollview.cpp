@@ -1138,12 +1138,10 @@ inline auto FScrollView::getHorizontalScrollDistance (const FScrollBar::ScrollTy
 }
 
 //----------------------------------------------------------------------
-void FScrollView::cb_vbarChange (const FWidget*)
+void FScrollView::executeVerticalScroll (FScrollBar::ScrollType scroll_type)
 {
-  auto scroll_type = vbar->getScrollType();
-  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
   static constexpr int wheel_distance = 4;
-  int distance = getVerticalScrollDistance(scroll_type);
+  const int distance = getVerticalScrollDistance(scroll_type);
 
   switch ( scroll_type )
   {
@@ -1174,17 +1172,13 @@ void FScrollView::cb_vbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
-
-  update_scroll_bar = true;
 }
 
 //----------------------------------------------------------------------
-void FScrollView::cb_hbarChange (const FWidget*)
+void FScrollView::executeHorizontalScroll (FScrollBar::ScrollType scroll_type)
 {
-  auto scroll_type = hbar->getScrollType();
-  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
   static constexpr int wheel_distance = 4;
-  int distance = getHorizontalScrollDistance(scroll_type);
+  const int distance = getHorizontalScrollDistance(scroll_type);
 
   switch ( scroll_type )
   {
@@ -1215,7 +1209,23 @@ void FScrollView::cb_hbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
+}
 
+//----------------------------------------------------------------------
+void FScrollView::cb_vbarChange (const FWidget*)
+{
+  auto scroll_type = vbar->getScrollType();
+  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
+  executeVerticalScroll(scroll_type);
+  update_scroll_bar = true;
+}
+
+//----------------------------------------------------------------------
+void FScrollView::cb_hbarChange (const FWidget*)
+{
+  auto scroll_type = hbar->getScrollType();
+  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
+  executeHorizontalScroll(scroll_type);
   update_scroll_bar = true;
 }
 

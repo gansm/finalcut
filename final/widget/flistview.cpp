@@ -3176,11 +3176,9 @@ inline auto FListView::getHorizontalScrollDistance (const FScrollBar::ScrollType
 }
 
 //----------------------------------------------------------------------
-void FListView::cb_vbarChange (const FWidget*)
+void FListView::executeVerticalScroll (FScrollBar::ScrollType scroll_type)
 {
-  const auto scroll_type = scroll.vbar->getScrollType();
   static constexpr int wheel_distance = 4;
-  scroll.first_line_position_before = scroll.first_visible_line.getPosition();
   int distance = getVerticalScrollDistance(scroll_type);
 
   switch ( scroll_type )
@@ -3212,16 +3210,12 @@ void FListView::cb_vbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
-
-  updateViewAfterVBarChange (scroll_type);
 }
 
 //----------------------------------------------------------------------
-void FListView::cb_hbarChange (const FWidget*)
+void FListView::executeHorizontalScroll (FScrollBar::ScrollType scroll_type)
 {
-  const auto scroll_type = scroll.hbar->getScrollType();
   static constexpr int wheel_distance = 4;
-  const int xoffset_before = scroll.xoffset;
   int distance = getHorizontalScrollDistance(scroll_type);
 
   switch ( scroll_type )
@@ -3253,7 +3247,23 @@ void FListView::cb_hbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
+}
 
+//----------------------------------------------------------------------
+void FListView::cb_vbarChange (const FWidget*)
+{
+  const auto scroll_type = scroll.vbar->getScrollType();
+  scroll.first_line_position_before = scroll.first_visible_line.getPosition();
+  executeVerticalScroll(scroll_type);
+  updateViewAfterVBarChange (scroll_type);
+}
+
+//----------------------------------------------------------------------
+void FListView::cb_hbarChange (const FWidget*)
+{
+  const auto scroll_type = scroll.hbar->getScrollType();
+  const int xoffset_before = scroll.xoffset;
+  executeHorizontalScroll(scroll_type);
   updateViewAfterHBarChange (scroll_type, xoffset_before);
 }
 

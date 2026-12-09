@@ -89,7 +89,7 @@ class FMenuBar : public FWindow
     void resetColors() override;
     void hide() override;
     void adjustSize() override;
-    auto hasSelectedItem() const -> bool override;
+    auto hasActiveItem() const -> bool override;
     void resetMenu() override;
 
     auto asWidget() -> FWidget* override

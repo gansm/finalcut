@@ -1095,7 +1095,7 @@ void unselectMenubarItems (const FWidget* widget, const FPoint& mouse_position)
   auto menu_bar = FWidget::getMenuBar();
 
   if ( FWidget::getOpenMenu()
-    || ! (menu_bar && menu_bar->hasSelectedItem())
+    || ! (menu_bar && menu_bar->hasActiveItem())
     || menu_bar->asWidget()->getTermGeometry().contains(mouse_position) )
     return;
 

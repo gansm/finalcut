@@ -1853,13 +1853,10 @@ inline auto FListBox::getHorizontalScrollDistance (const FScrollBar::ScrollType 
 }
 
 //----------------------------------------------------------------------
-void FListBox::cb_vbarChange (const FWidget*)
+void FListBox::executeVerticalScroll (FScrollBar::ScrollType scroll_type)
 {
-  const auto scroll_type = scroll.vbar->getScrollType();
   static constexpr int wheel_distance = 4;
-  const std::size_t current_before = selection.current;
-  const int yoffset_before = scroll.yoffset;
-  int distance = getVerticalScrollDistance(scroll_type);
+  const int distance = getVerticalScrollDistance(scroll_type);
 
   switch ( scroll_type )
   {
@@ -1890,22 +1887,13 @@ void FListBox::cb_vbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
-
-  handleSelectionChange(current_before);
-
-  if ( isShown() )
-    drawList();
-
-  handleVerticalScrollBarUpdate(scroll_type, yoffset_before);
 }
 
 //----------------------------------------------------------------------
-void FListBox::cb_hbarChange (const FWidget*)
+void FListBox::executeHorizontalScroll (FScrollBar::ScrollType scroll_type)
 {
-  const auto scroll_type = scroll.hbar->getScrollType();
   static constexpr int wheel_distance = 4;
-  const int xoffset_before = scroll.xoffset;
-  int distance = getHorizontalScrollDistance(scroll_type);
+  const int distance = getHorizontalScrollDistance(scroll_type);
 
   switch ( scroll_type )
   {
@@ -1936,7 +1924,29 @@ void FListBox::cb_hbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
+}
 
+//----------------------------------------------------------------------
+void FListBox::cb_vbarChange (const FWidget*)
+{
+  const auto scroll_type = scroll.vbar->getScrollType();
+  const std::size_t current_before = selection.current;
+  const int yoffset_before = scroll.yoffset;
+  executeVerticalScroll(scroll_type);
+  handleSelectionChange(current_before);
+
+  if ( isShown() )
+    drawList();
+
+  handleVerticalScrollBarUpdate(scroll_type, yoffset_before);
+}
+
+//----------------------------------------------------------------------
+void FListBox::cb_hbarChange (const FWidget*)
+{
+  const auto scroll_type = scroll.hbar->getScrollType();
+  const int xoffset_before = scroll.xoffset;
+  executeHorizontalScroll(scroll_type);
   handleXOffsetChange(xoffset_before);
 
   if ( isShown() )

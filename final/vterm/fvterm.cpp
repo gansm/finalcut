@@ -2456,6 +2456,29 @@ inline void FVTermCompositor::processCharState ( SearchState& char_search
 }
 
 //----------------------------------------------------------------------
+inline auto hasUniformTransparency ( const std::array<bool, 4>& trans_data
+                                   , const bool expected ) noexcept -> bool
+{
+  return trans_data[0] == expected
+      && trans_data[1] == expected
+      && trans_data[2] == expected
+      && trans_data[3] == expected;
+}
+
+//----------------------------------------------------------------------
+inline void FVTermCompositor::advanceRegionChar ( RegionRenderContext& ctx
+                                                , const bool is_transparent
+                                                , FChar_const_iterator& current_char ) const
+{
+  if ( is_transparent == ctx.is_region_transparent )
+    ++ctx.region_count;
+  else
+    processAndFlushRegion(ctx, is_transparent, current_char);
+
+  ++current_char;
+}
+
+//----------------------------------------------------------------------
 inline void FVTermCompositor::putRegionLineWithTransparency ( RegionRenderContext& ctx
                                                             , const int length ) const
 {
@@ -2481,10 +2504,7 @@ inline void FVTermCompositor::putRegionLineWithTransparency ( RegionRenderContex
       isFCharTransparent(*(current_char + 3))
     }};
 
-    if ( trans_data[0] == ctx.is_region_transparent
-      && trans_data[1] == ctx.is_region_transparent
-      && trans_data[2] == ctx.is_region_transparent
-      && trans_data[3] == ctx.is_region_transparent )
+    if ( hasUniformTransparency(trans_data, ctx.is_region_transparent) )
     {
       ctx.region_count += 4;
       current_char += 4;
@@ -2492,36 +2512,12 @@ inline void FVTermCompositor::putRegionLineWithTransparency ( RegionRenderContex
     }
 
     for (uInt i = 0; i < 4; ++i)
-    {
-      const bool is_current_char_transparent = trans_data[i];
-
-      if ( is_current_char_transparent == ctx.is_region_transparent )
-      {
-        ++ctx.region_count;
-      }
-      else
-      {
-        processAndFlushRegion(ctx, is_current_char_transparent, current_char);
-      }
-
-      ++current_char;
-    }
+      advanceRegionChar(ctx, trans_data[i], current_char);
   }
 
   while ( current_char < end_char )  // Process remaining characters (tail)
   {
-    const bool is_current_transparent = isFCharTransparent(*current_char);
-
-    if ( is_current_transparent == ctx.is_region_transparent )
-    {
-      ++ctx.region_count;
-    }
-    else
-    {
-      processAndFlushRegion(ctx, is_current_transparent, current_char);
-    }
-
-    ++current_char;
+    advanceRegionChar(ctx, isFCharTransparent(*current_char), current_char);
   }
 
   // Handle the final region

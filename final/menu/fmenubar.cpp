@@ -90,9 +90,9 @@ void FMenuBar::adjustSize()
 }
 
 //----------------------------------------------------------------------
-auto FMenuBar::hasSelectedItem() const -> bool
+auto FMenuBar::hasActiveItem() const -> bool
 {
-  return FMenuList::hasSelectedItem();
+  return hasSelectedItem();
 }
 
 //----------------------------------------------------------------------

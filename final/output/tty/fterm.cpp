@@ -1122,37 +1122,52 @@ void FTerm::init_cygwin_charmap()
 }
 
 //----------------------------------------------------------------------
+namespace
+{
+
+constexpr auto isCygwinAsciiFallbackChar (UniChar ch) noexcept -> bool
+{
+  constexpr std::array<UniChar, 9> fallback_chars
+  {{
+    UniChar::InverseBullet,          // ◘
+    UniChar::InverseWhiteCircle,     // ◙
+    UniChar::UpDownArrow,            // ↕
+    UniChar::LeftRightArrow,         // ↔
+    UniChar::DoubleExclamationMark,  // ‼
+    UniChar::BlackRectangle,         // ▬
+    UniChar::RightwardsArrow,        // →
+    UniChar::Section,                // §
+    UniChar::SquareRoot              // √
+  }};
+
+  for (std::size_t i = 0; i < fallback_chars.size(); ++i)
+  {
+    if ( fallback_chars[i] == ch )
+      return true;
+  }
+
+  return false;
+}
+
+}  // namespace
+
+//----------------------------------------------------------------------
 void FTerm::updatePCEncodingForCygwin()
 {
   // PC encoding changes
 
   for (auto&& entry : FCharMap::getCharEncodeMap())
   {
-    switch ( UniChar(entry.encoding.unicode) )
-    {
-      case UniChar::BlackUpPointingTriangle:    // ▲
-        entry.encoding.pc = 0x18;
-        break;
+    const auto unicode_char = UniChar(entry.encoding.unicode);
 
-      case UniChar::BlackDownPointingTriangle:  // ▼
-        entry.encoding.pc = 0x19;
-        break;
-
-      case UniChar::InverseBullet:              // ◘
-      case UniChar::InverseWhiteCircle:         // ◙
-      case UniChar::UpDownArrow:                // ↕
-      case UniChar::LeftRightArrow:             // ↔
-      case UniChar::DoubleExclamationMark:      // ‼
-      case UniChar::BlackRectangle:             // ▬
-      case UniChar::RightwardsArrow:            // →
-      case UniChar::Section:                    // §
-      case UniChar::SquareRoot:                 // SquareRoot √
-        entry.encoding.pc = entry.encoding.ascii;
-        break;
-
-      default:
-        return;
-    }
+    if ( unicode_char == UniChar::BlackUpPointingTriangle )        // ▲
+      entry.encoding.pc = 0x18;
+    else if ( unicode_char == UniChar::BlackDownPointingTriangle ) // ▼
+      entry.encoding.pc = 0x19;
+    else if ( isCygwinAsciiFallbackChar(unicode_char) )
+      entry.encoding.pc = entry.encoding.ascii;
+    else
+      return;
   }
 }
 
