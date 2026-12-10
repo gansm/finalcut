@@ -28,7 +28,10 @@ libfinal_la_SOURCES = \
 	core/fstartoptions.cpp \
 	core/ftimer.cpp \
 	core/fwidget.cpp \
+	core/fwidget_events.cpp \
+	core/fwidget_focus.cpp \
 	core/fwidget_functions.cpp \
+	core/fwidget_layout.cpp \
 	core/fwidgetcolors.cpp \
 	dialog/fdialog.cpp \
 	dialog/ffiledialog.cpp \

@@ -1,5 +1,6 @@
 2026-12-11  Markus Gans  <guru.mail@muenster.de>
 	* Removing FTerm calls from ftermoutput.h
+	* Code extraction from fwidget.cpp
 
 2026-12-09  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from fvterm.cpp

@@ -437,6 +437,9 @@ class FWidget : public FVTerm
       int right{0};
     };
 
+    // Accessors
+    static auto  getGlobalWidget() -> FWidget*&;
+
     // Methods
     void  determineDesktopSize();
     void  mapEventFunctions();

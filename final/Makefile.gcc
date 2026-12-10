@@ -116,8 +116,11 @@ OBJS = \
 	core/fstartoptions.o \
 	core/ftimer.o \
 	core/fwidget.o \
+	core/fwidget_focus.o \
 	core/fwidget_functions.o \
+	core/fwidget_layout.o \
 	core/fwidgetcolors.o \
+	core/fwidget_events.o \
 	dialog/fdialog.o \
 	dialog/ffiledialog.o \
 	dialog/fmessagebox.o \
