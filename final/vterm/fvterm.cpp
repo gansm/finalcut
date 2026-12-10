@@ -1144,7 +1144,7 @@ void FVTerm::finish() const
 }
 
 //----------------------------------------------------------------------
-inline void FVTerm::saveCurrentVTerm (uInt first_row, uInt last_row) const noexcept
+void FVTerm::saveCurrentVTerm (uInt first_row, uInt last_row) const noexcept
 {
   // Save the content of the virtual terminal
   // (copy only the rows that were dirty)
