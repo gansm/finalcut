@@ -118,15 +118,33 @@ FTermOutput::~FTermOutput() noexcept = default;  // destructor
 
 // public methods of FTermOutput
 //----------------------------------------------------------------------
-auto FTermOutput::isFlushTimeout() const noexcept -> bool
+auto FTermOutput::getColumnNumber() const -> std::size_t
 {
-  const auto now_us = uInt64(duration_cast<microseconds>( clock::now()
-                                                         .time_since_epoch()).count() );
-  if ( now_us < time_last_flush_us )
-    return false;
+  return FTerm::getColumnNumber();
+}
 
-  const auto diff_us = now_us - time_last_flush_us;
-  return diff_us > flush_wait;
+//----------------------------------------------------------------------
+auto FTermOutput::getLineNumber() const -> std::size_t
+{
+  return FTerm::getLineNumber();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::getTabstop() const -> int
+{
+  return FTerm::getTabstop();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::getMaxColor() const -> int
+{
+  return FTerm::getMaxColor();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::getKeyName (FKey keynum) const -> FString
+{
+  return FTerm::getKeyName(keynum);
 }
 
 //----------------------------------------------------------------------
@@ -179,6 +197,24 @@ void FTermOutput::hideCursor (bool state)
 }
 
 //----------------------------------------------------------------------
+void FTermOutput::setTerminalSize (FSize size)
+{
+  FTerm::setTermSize(size);
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::setVGAFont() -> bool
+{
+  return FTerm::setVGAFont();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::setNewFont() -> bool
+{
+  return FTerm::setNewFont();
+}
+
+//----------------------------------------------------------------------
 void FTermOutput::setNonBlockingRead (bool state)
 {
 #if defined(__CYGWIN__)
@@ -197,6 +233,60 @@ void FTermOutput::setNonBlockingRead (bool state)
 
   uInt64 blocking_time = state ? 5000 : 100'000;  // 5 or 100 ms
   FKeyboard::setReadBlockingTime (blocking_time);
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::isMonochrome() const -> bool
+{
+  return FTerm::isMonochrome();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::isNewFont() const -> bool
+{
+  return FTerm::isNewFont();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::isEncodable (const wchar_t& wide_char) const -> bool
+{
+  return FTerm::isEncodable(wide_char);
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::isFlushTimeout() const noexcept -> bool
+{
+  const auto now_us = uInt64(duration_cast<microseconds>( clock::now()
+                                                         .time_since_epoch()).count() );
+  if ( now_us < time_last_flush_us )
+    return false;
+
+  const auto diff_us = now_us - time_last_flush_us;
+  return diff_us > flush_wait;
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::hasTerminalResized() const -> bool
+{
+  return FTerm::hasChangedTermSize();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::canChangeColorPalette() const -> bool
+{
+  return FTerm::canChangeColorPalette();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::hasHalfBlockCharacter() const -> bool
+{
+  return FTerm::hasHalfBlockCharacter();
+}
+
+//----------------------------------------------------------------------
+auto FTermOutput::hasShadowCharacter() const -> bool
+{
+  return FTerm::hasShadowCharacter();
 }
 
 //----------------------------------------------------------------------
@@ -272,6 +362,24 @@ auto FTermOutput::updateTerminalBuffer() -> bool
 }
 
 //----------------------------------------------------------------------
+void FTermOutput::detectTerminalSize()
+{
+  FTerm::detectTermSize();
+}
+
+//----------------------------------------------------------------------
+void FTermOutput::commitTerminalResize()
+{
+  FTerm::changeTermSizeFinished();
+}
+
+//----------------------------------------------------------------------
+void FTermOutput::initScreenSettings()
+{
+  FTerm::initScreenSettings();
+}
+
+//----------------------------------------------------------------------
 auto FTermOutput::scrollTerminalForward() -> bool
 {
   const bool has_sf = TCAP(t_scroll_forward).data;
@@ -293,6 +401,12 @@ auto FTermOutput::scrollTerminalReverse() -> bool
 
   FTerm::scrollTermReverse();
   return true;
+}
+
+//----------------------------------------------------------------------
+void FTermOutput::clearTerminalAttributes()
+{
+  FTerm::clearTerminalAttributes();
 }
 
 //----------------------------------------------------------------------
@@ -392,8 +506,21 @@ void FTermOutput::flush()
                                                           .time_since_epoch()).count() );
 }
 
+//----------------------------------------------------------------------
+void FTermOutput::beep() const
+{
+  return FTerm::beep();
+}
+
 
 // private methods of FTermOutput
+//----------------------------------------------------------------------
+inline auto FTermOutput::getFSetPaletteRef() const & -> const FSetPalette&
+{
+  static const FSetPalette& f = &FTerm::setPalette;
+  return f;
+}
+
 //----------------------------------------------------------------------
 inline auto FTermOutput::getStartOptions() & -> FStartOptions&
 {

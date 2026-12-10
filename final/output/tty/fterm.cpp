@@ -1127,8 +1127,8 @@ namespace
 
 constexpr auto isCygwinAsciiFallbackChar (UniChar ch) noexcept -> bool
 {
-  constexpr std::array<UniChar, 9> fallback_chars
-  {{
+  constexpr UniChar fallback_chars[]
+  {
     UniChar::InverseBullet,          // ◘
     UniChar::InverseWhiteCircle,     // ◙
     UniChar::UpDownArrow,            // ↕
@@ -1138,11 +1138,11 @@ constexpr auto isCygwinAsciiFallbackChar (UniChar ch) noexcept -> bool
     UniChar::RightwardsArrow,        // →
     UniChar::Section,                // §
     UniChar::SquareRoot              // √
-  }};
+  };
 
-  for (std::size_t i = 0; i < fallback_chars.size(); ++i)
+  for (const auto fallback_char : fallback_chars)
   {
-    if ( fallback_chars[i] == ch )
+    if ( fallback_char == ch )
       return true;
   }
 
