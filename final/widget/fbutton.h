@@ -188,38 +188,6 @@ inline auto FButton::getText() const -> FString
 { return text; }
 
 //----------------------------------------------------------------------
-inline void FButton::unsetNoUnderline()
-{ setNoUnderline(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetEnable()
-{ setEnable(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::setDisable()
-{ setEnable(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetFlat()
-{ setFlat(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetShadow()
-{ setShadow(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::setUp()
-{ setDown(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::setClickAnimation(bool state)
-{ click_animation = state; }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetClickAnimation()
-{ setClickAnimation(false); }
-
-//----------------------------------------------------------------------
 inline auto FButton::isFlat() const -> bool
 { return getFlags().feature.flat; }
 

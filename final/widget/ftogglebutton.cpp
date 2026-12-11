@@ -146,6 +146,12 @@ void FToggleButton::setNoUnderline (bool state)
 }
 
 //----------------------------------------------------------------------
+void FToggleButton::unsetNoUnderline()
+{
+  setNoUnderline(false);
+}
+
+//----------------------------------------------------------------------
 void FToggleButton::setEnable (bool state)
 {
   FWidget::setEnable(state);
@@ -158,6 +164,18 @@ void FToggleButton::setEnable (bool state)
 }
 
 //----------------------------------------------------------------------
+void FToggleButton::unsetEnable()
+{
+  setEnable(false);
+}
+
+//----------------------------------------------------------------------
+void FToggleButton::setDisable()
+{
+  setEnable(false);
+}
+
+//----------------------------------------------------------------------
 void FToggleButton::setChecked (bool state)
 {
   if ( checked == state )
@@ -165,6 +183,12 @@ void FToggleButton::setChecked (bool state)
 
   checked = state;
   processToggle();
+}
+
+//----------------------------------------------------------------------
+void FToggleButton::unsetChecked()
+{
+  setChecked(false);
 }
 
 //----------------------------------------------------------------------

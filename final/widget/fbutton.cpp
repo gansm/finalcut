@@ -150,6 +150,12 @@ void FButton::setNoUnderline (bool state)
 }
 
 //----------------------------------------------------------------------
+void FButton::unsetNoUnderline()
+{
+  setNoUnderline(false);
+}
+
+//----------------------------------------------------------------------
 void FButton::setEnable (bool state)
 {
   FWidget::setEnable(state);
@@ -163,15 +169,39 @@ void FButton::setEnable (bool state)
 }
 
 //----------------------------------------------------------------------
+void FButton::unsetEnable()
+{
+  setEnable(false);
+}
+
+//----------------------------------------------------------------------
+void FButton::setDisable()
+{
+  setEnable(false);
+}
+
+//----------------------------------------------------------------------
 void FButton::setFlat (bool state)
 {
   setFlags().feature.flat = state;
 }
 
 //----------------------------------------------------------------------
+void FButton::unsetFlat()
+{
+  setFlat(false);
+}
+
+//----------------------------------------------------------------------
 void FButton::setShadow (bool state)
 {
   setWidgetShadow(this, state);
+}
+
+//----------------------------------------------------------------------
+void FButton::unsetShadow()
+{
+  setShadow(false);
 }
 
 //----------------------------------------------------------------------
@@ -182,6 +212,24 @@ void FButton::setDown (bool state)
 
   button_down = state;
   redraw();
+}
+
+//----------------------------------------------------------------------
+void FButton::setUp()
+{
+  setDown(false);
+}
+
+//----------------------------------------------------------------------
+void FButton::setClickAnimation(bool state)
+{
+  click_animation = state;
+}
+
+//----------------------------------------------------------------------
+void FButton::unsetClickAnimation()
+{
+  setClickAnimation(false);
 }
 
 //----------------------------------------------------------------------
