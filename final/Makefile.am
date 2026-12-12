@@ -28,6 +28,7 @@ libfinal_la_SOURCES = \
 	core/fstartoptions.cpp \
 	core/ftimer.cpp \
 	core/fwidget.cpp \
+	core/fwidget_draw.cpp \
 	core/fwidget_events.cpp \
 	core/fwidget_focus.cpp \
 	core/fwidget_functions.cpp \
@@ -137,6 +138,7 @@ finalcutcoreinclude_HEADERS = \
 	core/fstartoptions.h \
 	core/ftimer.h \
 	core/ftypes.h \
+	core/fwidget_draw.h \
 	core/fwidget_flags.h \
 	core/fwidget_functions.h \
 	core/fwidgetcolors.h \

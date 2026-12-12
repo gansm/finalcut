@@ -1,5 +1,6 @@
 2026-12-12  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from fdialog.cpp
+	* Move some code from fwidget_functions.cpp to fwidget_draw.cpp
 
 2026-12-11  Markus Gans  <guru.mail@muenster.de>
 	* Removing FTerm calls from ftermoutput.h

@@ -103,6 +103,7 @@
 #include "final/core/fmenu_interface.h"
 #include "final/core/fobject.h"
 #include "final/core/ftypes.h"
+#include "final/core/fwidget_draw.h"
 #include "final/core/fwidget_flags.h"
 #include "final/core/fwidget_functions.h"
 #include "final/output/foutput.h"
@@ -261,6 +262,7 @@ class FWidget : public FVTerm
     virtual auto setCursorPos (const FPoint&) -> bool;
     void  unsetCursorPos();
     virtual void setPrintPos (const FPoint&);
+    void  print (const FPoint&) override;
     void  setMergingBorder (Side, bool = true);
     void  unsetMergingBorder (Side);
     void  setMergingBorder (Side, int, bool = true);
@@ -305,7 +307,6 @@ class FWidget : public FVTerm
     virtual auto focusFirstChild() & -> bool;
     virtual auto focusLastChild() & -> bool;
     auto  termToWidgetPos (const FPoint&) const -> FPoint;
-    void  print (const FPoint&) override;
     virtual void move (const FPoint&);
     virtual void drawBorder();
     static void  quit();
@@ -580,9 +581,7 @@ inline auto FWidget::getOpenMenu() -> FWidget*&
 
 //----------------------------------------------------------------------
 inline auto FWidget::getOpenMenuInterface() -> FMenuInterface*
-{
-  return open_menu_interface;
-}
+{ return open_menu_interface; }
 
 //----------------------------------------------------------------------
 inline auto FWidget::getMoveResizeWidget() -> FWidget*&
@@ -801,135 +800,11 @@ inline void FWidget::setMoveSizeWidget (FWidget* obj)
 { move_resize_widget = obj; }
 
 //----------------------------------------------------------------------
-inline void FWidget::setStatusBarMessage (const FString& msg)
-{ status_bar_message = msg; }
-
-//----------------------------------------------------------------------
-inline void FWidget::unsetVisible()
-{ setVisible(false); }
-
-//----------------------------------------------------------------------
-inline void FWidget::unsetEnable()
-{ setEnable(false); }
-
-//----------------------------------------------------------------------
-inline void FWidget::setDisable()
-{ setEnable(false); }
-
-//----------------------------------------------------------------------
-inline void FWidget::setVisibleCursor (bool state)
-{ flags.visibility.visible_cursor = state; }
-
-//----------------------------------------------------------------------
-inline void FWidget::unsetVisibleCursor()
-{ setVisibleCursor(false); }
-
-//----------------------------------------------------------------------
-inline auto FWidget::unsetFocus() -> bool
-{ return setFocus(false, FocusTypes::DefiniteWidget); }
-
-//----------------------------------------------------------------------
-inline void FWidget::setFocusable (bool state)
-{ flags.focus.focusable = state; }
-
-//----------------------------------------------------------------------
-inline void FWidget::unsetFocusable()
-{ flags.focus.focusable = false; }
-
-//----------------------------------------------------------------------
-inline auto FWidget::ignorePadding (bool state) -> bool
-{ return (flags.feature.ignore_padding = state); }
-
-//----------------------------------------------------------------------
-inline auto FWidget::acceptPadding() -> bool
-{ return (flags.feature.ignore_padding = false); }
-
-//----------------------------------------------------------------------
-inline void FWidget::setForegroundColor (FColor color)
-{
-  // valid colors -1..255
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
-    foreground_color = color;
-}
-
-//----------------------------------------------------------------------
-inline void FWidget::setBackgroundColor (FColor color)
-{
-  // valid colors -1..255
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
-    background_color = color;
-}
-
-//----------------------------------------------------------------------
 inline auto FWidget::setFlags() & -> FWidgetFlags&
 {
   // Gives direct access to the widget flags
   return flags;
 }
-
-//----------------------------------------------------------------------
-inline void FWidget::setGeometry (const FRect& box, bool adjust)
-{
-  setGeometry (box.getPos(), box.getSize(), adjust);
-}
-
-//----------------------------------------------------------------------
-inline void FWidget::setShadowSize (const FSize& size)
-{
-  // width = right shadow  /  height = bottom shadow
-  wshadow.setSize (size);
-}
-
-//----------------------------------------------------------------------
-inline void FWidget::setMinimumWidth (std::size_t min_width)
-{ size_hints.setMinimum (FSize(min_width, size_hints.min_height)); }
-
-//----------------------------------------------------------------------
-inline void FWidget::setMinimumHeight (std::size_t min_height)
-{ size_hints.setMinimum (FSize(size_hints.min_width, min_height)); }
-
-//----------------------------------------------------------------------
-inline void FWidget::setMinimumSize (const FSize& size)
-{
-  // Sets the lower size limit to which the widget can be resized
-  size_hints.setMinimum (size);
-}
-
-//----------------------------------------------------------------------
-inline void FWidget::setMaximumWidth (std::size_t max_width)
-{ size_hints.setMaximum (FSize(max_width, size_hints.max_height)); }
-
-//----------------------------------------------------------------------
-inline void FWidget::setMaximumHeight (std::size_t max_height)
-{ size_hints.setMaximum (FSize(size_hints.max_width, max_height)); }
-
-//----------------------------------------------------------------------
-inline void FWidget::setMaximumSize (const FSize& size)
-{
-  // Sets the upper size limit to which the widget can be resized
-  size_hints.setMaximum (size);
-}
-
-//----------------------------------------------------------------------
-inline void FWidget::setFixedSize (const FSize& size)
-{
-  // Sets the minimum and maximum size limit to fixed sizes to prevent
-  // the widget resizing
-  size_hints.setMinimum (size);
-  size_hints.setMaximum (size);
-}
-
-//----------------------------------------------------------------------
-inline void FWidget::unsetCursorPos()
-{ setCursorPos ({-1, -1}); }
-
-//----------------------------------------------------------------------
-inline void FWidget::unsetMergingBorder (Side side)
-{ setMergingBorder(side, false); }
-
-//----------------------------------------------------------------------
-inline void FWidget::unsetMergingBorder (Side side, int pos)
-{ setMergingBorder(side, pos, false); }
 
 //----------------------------------------------------------------------
 inline auto FWidget::isRootWidget() const -> bool
@@ -984,10 +859,6 @@ inline auto FWidget::isPaddingIgnored() const -> bool
 { return flags.feature.ignore_padding; }
 
 //----------------------------------------------------------------------
-inline void FWidget::clearStatusBarMessage()
-{ status_bar_message.clear(); }
-
-//----------------------------------------------------------------------
 template <typename... Args>
 inline void FWidget::addCallback (FString&& cb_signal, Args&&... args) & noexcept
 {
@@ -1020,18 +891,6 @@ inline auto FWidget::termToWidgetPos (const FPoint& tPos) const -> FPoint
 {
   return { tPos.getX() + 1 - woffset.getX1() - adjust_wsize.getX()
          , tPos.getY() + 1 - woffset.getY1() - adjust_wsize.getY() };
-}
-
-//----------------------------------------------------------------------
-inline void FWidget::print (const FPoint& pos)
-{
-  setPrintPos (pos);
-}
-
-//----------------------------------------------------------------------
-inline void FWidget::drawBorder()
-{
-  finalcut::drawBorder (this, FRect(FPoint{1, 1}, getSize()));
 }
 
 //----------------------------------------------------------------------

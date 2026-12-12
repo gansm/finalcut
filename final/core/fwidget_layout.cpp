@@ -259,6 +259,12 @@ void FWidget::setTerminalSize (const FSize& size) const
 }
 
 //----------------------------------------------------------------------
+void FWidget::setGeometry (const FRect& box, bool adjust)
+{
+  setGeometry (box.getPos(), box.getSize(), adjust);
+}
+
+//----------------------------------------------------------------------
 void FWidget::setGeometry (const FPoint& p, const FSize& s, bool adjust)
 {
   // Sets the geometry of the widget relative to its parent
@@ -300,6 +306,60 @@ void FWidget::setGeometry (const FPoint& p, const FSize& s, bool adjust)
 
   if ( adjust )
     adjustSize();
+}
+
+//----------------------------------------------------------------------
+void FWidget::setShadowSize (const FSize& size)
+{
+  // width = right shadow  /  height = bottom shadow
+  wshadow.setSize (size);
+}
+
+//----------------------------------------------------------------------
+void FWidget::setMinimumWidth (std::size_t min_width)
+{
+  size_hints.setMinimum (FSize(min_width, size_hints.min_height));
+}
+
+//----------------------------------------------------------------------
+void FWidget::setMinimumHeight (std::size_t min_height)
+{
+  size_hints.setMinimum (FSize(size_hints.min_width, min_height));
+}
+
+//----------------------------------------------------------------------
+void FWidget::setMinimumSize (const FSize& size)
+{
+  // Sets the lower size limit to which the widget can be resized
+  size_hints.setMinimum (size);
+}
+
+//----------------------------------------------------------------------
+void FWidget::setMaximumWidth (std::size_t max_width)
+{
+  size_hints.setMaximum (FSize(max_width, size_hints.max_height));
+}
+
+//----------------------------------------------------------------------
+void FWidget::setMaximumHeight (std::size_t max_height)
+{
+  size_hints.setMaximum (FSize(size_hints.max_width, max_height));
+}
+
+//----------------------------------------------------------------------
+void FWidget::setMaximumSize (const FSize& size)
+{
+  // Sets the upper size limit to which the widget can be resized
+  size_hints.setMaximum (size);
+}
+
+//----------------------------------------------------------------------
+void FWidget::setFixedSize (const FSize& size)
+{
+  // Sets the minimum and maximum size limit to fixed sizes to prevent
+  // the widget resizing
+  size_hints.setMinimum (size);
+  size_hints.setMaximum (size);
 }
 
 //----------------------------------------------------------------------

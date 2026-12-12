@@ -17,6 +17,7 @@ INCLUDE_HEADERS = \
 	core/ftimer.h \
 	core/ftypes.h \
 	core/fwidget.h \
+	core/fwidget_draw.h \
 	core/fwidget_flags.h \
 	core/fwidget_functions.h \
 	core/fwidgetcolors.h \
@@ -116,11 +117,12 @@ OBJS = \
 	core/fstartoptions.o \
 	core/ftimer.o \
 	core/fwidget.o \
+	core/fwidget_draw.o \
+	core/fwidget_events.o \
 	core/fwidget_focus.o \
 	core/fwidget_functions.o \
 	core/fwidget_layout.o \
 	core/fwidgetcolors.o \
-	core/fwidget_events.o \
 	dialog/fdialog.o \
 	dialog/fdialog_draw.o \
 	dialog/fdialog_menu.o \

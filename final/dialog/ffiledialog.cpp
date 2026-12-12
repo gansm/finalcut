@@ -672,7 +672,6 @@ auto FFileDialog::addCheckItem ( FCheckMenuItem*& item
                                       , status_msg
                                       , view_menu.menu
                                       , std::move(callback) } );
-
 }
 
 //----------------------------------------------------------------------

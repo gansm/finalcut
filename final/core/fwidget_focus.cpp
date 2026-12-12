@@ -53,6 +53,24 @@ auto FWidget::setFocus (bool state, FocusTypes ft) -> bool
 }
 
 //----------------------------------------------------------------------
+auto FWidget::unsetFocus() -> bool
+{
+  return setFocus(false, FocusTypes::DefiniteWidget);
+}
+
+//----------------------------------------------------------------------
+void FWidget::setFocusable (bool state)
+{
+  flags.focus.focusable = state;
+}
+
+//----------------------------------------------------------------------
+void FWidget::unsetFocusable()
+{
+  flags.focus.focusable = false;
+}
+
+//----------------------------------------------------------------------
 auto FWidget::focusNextChild() -> bool
 {
   // Focusing the next widget

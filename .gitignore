@@ -101,6 +101,7 @@ final/eventloop/.depend
 final/eventloop/.deps/
 final/eventloop/.dirstamp
 final/eventloop/.libs/
+final/fconfig.h
 final/font/Makefile.in
 final/input/.depend
 final/input/.deps/

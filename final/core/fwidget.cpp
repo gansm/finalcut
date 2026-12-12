@@ -228,9 +228,21 @@ void FWidget::setMainWidget (FWidget* obj)
 }
 
 //----------------------------------------------------------------------
+void FWidget::setStatusBarMessage (const FString& msg)
+{
+  status_bar_message = msg;
+}
+
+//----------------------------------------------------------------------
 void FWidget::setVisible (bool state)
 {
   flags.visibility.visible = state;
+}
+
+//----------------------------------------------------------------------
+void FWidget::unsetVisible()
+{
+  setVisible(false);
 }
 
 //----------------------------------------------------------------------
@@ -242,6 +254,58 @@ void FWidget::setEnable (bool state)
     emitCallback("disable");
 
   flags.feature.active = state;
+}
+
+//----------------------------------------------------------------------
+void FWidget::unsetEnable()
+{
+  setEnable(false);
+}
+
+//----------------------------------------------------------------------
+void FWidget::setDisable()
+{
+  setEnable(false);
+}
+
+//----------------------------------------------------------------------
+void FWidget::setVisibleCursor (bool state)
+{
+  flags.visibility.visible_cursor = state;
+}
+
+//----------------------------------------------------------------------
+void FWidget::unsetVisibleCursor()
+{
+  setVisibleCursor(false);
+}
+
+//----------------------------------------------------------------------
+auto FWidget::ignorePadding (bool state) -> bool
+{
+  return (flags.feature.ignore_padding = state);
+}
+
+//----------------------------------------------------------------------
+auto FWidget::acceptPadding() -> bool
+{
+  return (flags.feature.ignore_padding = false);
+}
+
+//----------------------------------------------------------------------
+void FWidget::setForegroundColor (FColor color)
+{
+  // valid colors -1..255
+  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+    foreground_color = color;
+}
+
+//----------------------------------------------------------------------
+void FWidget::setBackgroundColor (FColor color)
+{
+  // valid colors -1..255
+  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+    background_color = color;
 }
 
 //----------------------------------------------------------------------
@@ -325,11 +389,23 @@ auto FWidget::setCursorPos (const FPoint& pos) -> bool
 }
 
 //----------------------------------------------------------------------
+void FWidget::unsetCursorPos()
+{
+  setCursorPos ({-1, -1});
+}
+
+//----------------------------------------------------------------------
 void FWidget::setPrintPos (const FPoint& pos)
 {
   const FPoint p{ woffset.getX1() + getX() + pos.getX() - 1,
                   woffset.getY1() + getY() + pos.getY() - 1 };
   setCursor(p);
+}
+
+//----------------------------------------------------------------------
+void FWidget::print (const FPoint& pos)
+{
+  setPrintPos (pos);
 }
 
 //----------------------------------------------------------------------
@@ -358,6 +434,12 @@ void FWidget::setMergingBorder (Side side, bool bit)
     default:
       throw std::invalid_argument{"Invalid side"};
   }
+}
+
+//----------------------------------------------------------------------
+void FWidget::unsetMergingBorder (Side side)
+{
+  setMergingBorder(side, false);
 }
 
 //----------------------------------------------------------------------
@@ -392,6 +474,12 @@ void FWidget::setMergingBorder (Side side, int pos, bool bit)
 
   if ( index < side_line.size() )
     side_line[index] = bit;
+}
+
+//----------------------------------------------------------------------
+void FWidget::unsetMergingBorder (Side side, int pos)
+{
+  setMergingBorder(side, pos, false);
 }
 
 //----------------------------------------------------------------------
@@ -468,6 +556,12 @@ auto FWidget::close() -> bool
   }
 
   return true;
+}
+
+//----------------------------------------------------------------------
+void FWidget::clearStatusBarMessage()
+{
+  status_bar_message.clear();
 }
 
 //----------------------------------------------------------------------
@@ -608,6 +702,12 @@ void FWidget::move (const FPoint& pos)
 {
   wsize.move(pos);
   adjust_wsize.move(pos);
+}
+
+//----------------------------------------------------------------------
+void FWidget::drawBorder()
+{
+  finalcut::drawBorder (this, FRect(FPoint{1, 1}, getSize()));
 }
 
 //----------------------------------------------------------------------
