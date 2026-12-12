@@ -122,6 +122,8 @@ OBJS = \
 	core/fwidgetcolors.o \
 	core/fwidget_events.o \
 	dialog/fdialog.o \
+	dialog/fdialog_draw.o \
+	dialog/fdialog_menu.o \
 	dialog/ffiledialog.o \
 	dialog/fmessagebox.o \
 	eventloop/backend_monitor.o \

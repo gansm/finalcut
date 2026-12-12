@@ -34,6 +34,8 @@ libfinal_la_SOURCES = \
 	core/fwidget_layout.cpp \
 	core/fwidgetcolors.cpp \
 	dialog/fdialog.cpp \
+	dialog/fdialog_draw.cpp \
+	dialog/fdialog_menu.cpp \
 	dialog/ffiledialog.cpp \
 	dialog/fmessagebox.cpp \
 	eventloop/backend_monitor.cpp \
