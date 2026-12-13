@@ -17,7 +17,8 @@ INCLUDE_HEADERS = \
 	core/ftimer.h \
 	core/ftypes.h \
 	core/fwidget.h \
-	core/fwidget_draw.h \
+	core/fwidget_draw_border.h \
+	core/fwidget_draw_shadow.h \
 	core/fwidget_flags.h \
 	core/fwidget_functions.h \
 	core/fwidgetcolors.h \
@@ -117,7 +118,8 @@ OBJS = \
 	core/fstartoptions.o \
 	core/ftimer.o \
 	core/fwidget.o \
-	core/fwidget_draw.o \
+	core/fwidget_draw_border.o \
+	core/fwidget_draw_shadow.o \
 	core/fwidget_events.o \
 	core/fwidget_focus.o \
 	core/fwidget_functions.o \

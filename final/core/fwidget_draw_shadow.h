@@ -1,5 +1,5 @@
 /***********************************************************************
-* fwidget_draw.h - FWidget drawing helper functions                    *
+* fwidget_draw_shadow.h - FWidget shadow drawing helper functions      *
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
@@ -20,8 +20,8 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#ifndef FWIDGET_DRAW_H
-#define FWIDGET_DRAW_H
+#ifndef FWIDGET_DRAW_SHADOW_H
+#define FWIDGET_DRAW_SHADOW_H
 
 #if !defined (USE_FINAL_H) && !defined (COMPILE_FINAL_CUT)
   #error "Only <final/final.h> can be included directly."
@@ -45,17 +45,7 @@ void drawTransparentShadow (FWidget*);
 void drawBlockShadow (FWidget*);
 void clearBlockShadow (FWidget*);
 void drawGenericBlockShadow (FWidget*, const std::array<FChar, 4>&);
-void drawFlatBorder (FWidget*);
-void clearFlatBorder (FWidget*);
-void checkBorder (const FWidget*, FRect&);
-void drawBorder (FWidget*, const FRect&);
-void drawListBorder (FWidget*, const FRect&);
-void drawBox (FWidget*, const FRect&);
-void drawNewFontBox (FWidget*, const FRect&);
-void drawNewFontUShapedBox (FWidget*, const FRect&);
-void drawNewFontListBox (FWidget*, const FRect&);
-void drawGenericBox (FWidget*, const FRect&, std::array<wchar_t, 8>&&);
 
 }  // namespace finalcut
 
-#endif  // FWIDGET_DRAW_H
+#endif  // FWIDGET_DRAW_SHADOW_H

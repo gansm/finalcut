@@ -1,5 +1,7 @@
 2026-12-13  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from flineedit.cpp
+	* Split fwidget_draw.cpp into two files: widget_draw_border.h 
+	  and fwidget_draw_shadow.h
 
 2026-12-12  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from fdialog.cpp
