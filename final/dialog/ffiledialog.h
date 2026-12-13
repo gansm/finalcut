@@ -147,7 +147,9 @@ class FFileDialog : public FDialog
     // Methods
     static auto fileOpenChooser ( FWidget*
                                 , const FString& = FString()
-                                , const FString& = FString() ) -> FString;
+                                , const FString& = FString()
+                                , FileSortBy = FileSortBy::Name
+                                , SortOrder = SortOrder::Ascending ) -> FString;
     static auto fileSaveChooser ( FWidget*
                                 , const FString& = FString()
                                 , const FString& = FString() ) -> FString;
@@ -322,7 +324,9 @@ class FFileDialog : public FDialog
     friend auto Chooser ( FWidget*
                         , const FString&
                         , const FString&
-                        , FFileDialog::DialogType ) -> FString;
+                        , FFileDialog::DialogType
+                        , FFileDialog::FileSortBy
+                        , SortOrder ) -> FString;
 };
 
 // FMessageBox inline functions

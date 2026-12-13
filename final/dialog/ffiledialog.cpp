@@ -255,7 +255,9 @@ void setAndSelectFilename ( FFileDialog& file_dialog
 auto Chooser ( FWidget* parent
              , const FString& dir_name
              , const FString& filter
-             , FFileDialog::DialogType type ) -> FString
+             , FFileDialog::DialogType type
+             , FFileDialog::FileSortBy sort_by = FFileDialog::FileSortBy::Name
+             , SortOrder order = SortOrder::Ascending ) -> FString
 {
   auto full_path = expandTilde(dir_name).toString();
   FString path = getWorkingDirectory(full_path);
@@ -276,6 +278,8 @@ auto Chooser ( FWidget* parent
                           , std::move(file_filter)
                           , type
                           , parent );
+  file_dialog.setFileSortBy (sort_by);
+  file_dialog.setSortOrder (order);
   setAndSelectFilename (file_dialog, default_name);
 
   if ( file_dialog.exec() != FDialog::ResultCode::Accept )
@@ -475,9 +479,11 @@ void FFileDialog::onKeyPress (FKeyEvent* ev)
 //----------------------------------------------------------------------
 auto FFileDialog::fileOpenChooser ( FWidget* parent
                                   , const FString& dir_name
-                                  , const FString& filter ) -> FString
+                                  , const FString& filter
+                                  , FileSortBy sort_by
+                                  , SortOrder order ) -> FString
 {
-  return Chooser (parent, dir_name, filter, DialogType::Open);
+  return Chooser (parent, dir_name, filter, DialogType::Open, sort_by, order);
 }
 
 //----------------------------------------------------------------------
