@@ -553,6 +553,18 @@ class FWidget : public FVTerm
     friend void  clearHorizontalFlatBorder (FWidget*);
 };
 
+// non-member function forward declarations (declared in fwidget_focus.cpp)
+//----------------------------------------------------------------------
+auto isFocusNextKey (const FKey) noexcept -> bool;
+auto isFocusPrevKey (const FKey) noexcept -> bool;
+auto isDialogMenuKey (const FKey) noexcept -> bool;
+auto isEnterKey (const FKey) noexcept -> bool;
+auto isEscapeKey (const FKey) noexcept -> bool;
+auto isExpandComboBoxKey (const FKey) noexcept -> bool;
+auto isCollapseComboBoxKey (const FKey) noexcept -> bool;
+auto getFirstFocusableWidget (const FObjectList&) -> FWidget*;
+auto getLastFocusableWidget (const FObjectList&) -> FWidget*;
+void setWidgetFocus (FWidget*);
 
 // FWidget inline functions
 //----------------------------------------------------------------------
@@ -908,10 +920,6 @@ inline auto FWidget::getAlwaysOnTopList() -> FWidgetList*&
 //----------------------------------------------------------------------
 inline auto FWidget::setModalDialogCounter() -> uInt&
 { return modal_dialog_counter; }
-
-//----------------------------------------------------------------------
-inline void FWidget::processDestroy() const
-{ emitCallback("destroy"); }
 
 
 // Non-member elements for NewFont

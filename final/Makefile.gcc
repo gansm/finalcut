@@ -190,6 +190,7 @@ OBJS = \
 	widget/fcombobox.o \
 	widget/flabel.o \
 	widget/flineedit.o \
+	widget/flineedit_draw.o \
 	widget/flistbox.o \
 	widget/flistview.o \
 	widget/fmenubutton.o \

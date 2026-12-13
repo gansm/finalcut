@@ -21,6 +21,8 @@
 ***********************************************************************/
 
 #include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidget_functions.h"
 #include "final/core/fwidget.h"
 #include "final/widget/fwindow.h"
 
@@ -401,5 +403,125 @@ inline auto FWidget::sendFocusInEvent ( FWidget* widget
   return f_in.isAccepted();
 }
 
+
+// non-member functions
+//----------------------------------------------------------------------
+auto isFocusNextKey (const FKey key) noexcept -> bool
+{
+  return ( key == FKey::Tab
+        || key == FKey::Right
+        || key == FKey::Down );
+}
+
+//----------------------------------------------------------------------
+auto isFocusPrevKey (const FKey key) noexcept -> bool
+{
+  return ( key == FKey::Back_tab
+        || key == FKey::Left
+        || key == FKey::Up );
+}
+
+//----------------------------------------------------------------------
+auto isDialogMenuKey (const FKey key) noexcept -> bool
+{
+  return ( key == FKey::Ctrl_caret     // Ctrl+^ (Ctrl+6)
+        || key == FKey::F22            // Shift+F10
+        || key == FKey::Shift_menu );  // Shift+Menu
+}
+
+//----------------------------------------------------------------------
+auto isEnterKey (const FKey key) noexcept -> bool
+{
+  return ( key == FKey::Return
+        || key == FKey::Enter );
+}
+
+//----------------------------------------------------------------------
+auto isEscapeKey (const FKey key) noexcept -> bool
+{
+  return ( key == FKey::Escape
+        || key == FKey::Escape_mintty );
+}
+
+//----------------------------------------------------------------------
+auto isExpandComboBoxKey (const FKey key) noexcept -> bool
+{
+  return ( key == FKey::F4
+        || key == FKey::Meta_down
+        || key == FKey::Ctrl_down );
+}
+
+//----------------------------------------------------------------------
+auto isCollapseComboBoxKey (const FKey key) noexcept -> bool
+{
+  return ( key == FKey::Meta_up
+        || key == FKey::Ctrl_up
+        || isEscapeKey(key) );
+}
+
+//----------------------------------------------------------------------
+auto getFirstFocusableWidget (const FObject::FObjectList& list) -> FWidget*
+{
+  if ( list.empty() )
+    return nullptr;
+
+  auto iter = list.cbegin();
+
+  while ( iter != list.cend() )
+  {
+    if ( (*iter)->isWidget() )
+    {
+      auto child = static_cast<FWidget*>(*iter);
+
+      if ( child->isEnabled() && child->acceptFocus() )
+        return child;
+    }
+
+    ++iter;
+  }
+
+  return nullptr;
+}
+
+//----------------------------------------------------------------------
+auto getLastFocusableWidget (const FObject::FObjectList& list) -> FWidget*
+{
+  if ( list.empty() )
+    return nullptr;
+
+  auto iter  = list.cend();
+
+  do
+  {
+    --iter;
+
+    if ( ! (*iter)->isWidget() )
+      continue;
+
+    auto child = static_cast<FWidget*>(*iter);
+
+    if ( child->isEnabled() && child->acceptFocus() )
+      return child;
+  }
+  while ( iter != list.cbegin() );
+
+  return nullptr;
+}
+
+//----------------------------------------------------------------------
+void setWidgetFocus (FWidget* widget)
+{
+  if ( ! widget || widget->hasFocus() )
+    return;
+
+  auto focused_widget = FWidget::getFocusWidget();
+  widget->setFocus();
+
+  if ( focused_widget && focused_widget->isWidget() )  // old focused widget
+    focused_widget->redraw();
+
+  widget->redraw();
+  drawStatusBarMessage();
+}
 
 }  // namespace finalcut

@@ -101,6 +101,7 @@ libfinal_la_SOURCES = \
 	widget/fcombobox.cpp \
 	widget/flabel.cpp \
 	widget/flineedit.cpp \
+	widget/flineedit_draw.cpp \
 	widget/flistbox.cpp \
 	widget/flistview.cpp \
 	widget/fmenubutton.cpp \

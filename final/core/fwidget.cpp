@@ -1025,6 +1025,12 @@ void FWidget::emitWheelCallback (const FWheelEvent* ev) const
 }
 
 //----------------------------------------------------------------------
+void FWidget::processDestroy() const
+{
+  emitCallback("destroy");
+}
+
+//----------------------------------------------------------------------
 void FWidget::draw()
 {
   // This method must be reimplemented in a subclass
