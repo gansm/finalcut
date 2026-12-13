@@ -1240,8 +1240,10 @@ auto FFileDialog::changeDir (const FString& dir_name) -> int
 //----------------------------------------------------------------------
 void FFileDialog::updateFileBrowser()
 {
+  // sort the entries and fill the list with them again (clearing the list
+  // alone left it empty when the sort was changed before the dialog showed)
   sortDir();
-  file_browser.clear();
+  dirEntriesToList();
   file_browser.redraw();
 }
 
