@@ -1712,7 +1712,7 @@ void FListView::drawListLine ( const FListViewItem* item
                              , bool is_current )
 {
   // Set line color and attributes
-  setLineAttributes (is_current, is_focus);
+  setLineAttributes (item, is_current, is_focus);
 
   // Create a string that contains the columns
   FString line = createColumnsString(item);
@@ -1834,8 +1834,9 @@ void FListView::clearList()
 }
 
 //----------------------------------------------------------------------
-inline void FListView::setLineAttributes ( bool is_current
-                                         , bool is_focus ) const
+void FListView::setLineAttributes ( const FListViewItem*
+                                  , bool is_current
+                                  , bool is_focus ) const
 {
   // Set line color and attributes
 
@@ -1983,6 +1984,15 @@ void FListView::drawHeadlineLabel (const HeaderItems::const_iterator& iter)
   const auto column = int(std::distance(first, iter)) + 1;
   const bool has_sort_indicator( sorting.column == column && ! sorting.hide_sort_indicator );
   const auto& wc_label = getColorTheme()->label;
+
+  // A heading over right aligned data ends where the data ends
+  if ( getColumnAlignment(column) == Align::Right
+    && ! has_sort_indicator && column_width < column_max )
+  {
+    const std::size_t name_width = getColumnWidth(text);
+    txt = FString{column_max - name_width, L' '} + text;
+    column_width = column_max;
+  }
 
   if ( isEnabled() )
     setColor (wc_label.emphasis_fg, wc_label.bg);

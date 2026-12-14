@@ -480,15 +480,21 @@ void FDialog::onKeyPress (FKeyEvent* ev)
   if ( this == getMainWidget() )
     return;
 
+  // Escape does not close the dialog: the focus goes to the dialog itself
+  // (not to one of its child widgets)
   if ( ! ev->isAccepted() && isEscapeKey(key) )
   {
     ev->accept();
     clearStatusBar();
+    setFocus();
+  }
 
-    if ( isModal() )
-      done (ResultCode::Reject);
-    else
-      close();
+  // q closes a modal dialog when the dialog itself has the focus
+  if ( ! ev->isAccepted() && key == FKey::q && isModal() )
+  {
+    ev->accept();
+    clearStatusBar();
+    done (ResultCode::Reject);
   }
 }
 
@@ -593,8 +599,20 @@ void FDialog::onMouseDoubleClick (FMouseEvent* ev)
 }
 
 //----------------------------------------------------------------------
-void FDialog::onAccel (FAccelEvent*)
+void FDialog::onAccel (FAccelEvent* ev)
 {
+  // q: a window closes; a modal dialog takes the q (it closes when the dialog
+  // itself has the focus, see onKeyPress); the main window keeps q for Quit
+  if ( FKeyboard::getInstance().getKey() == FKey::q && this != getMainWidget() )
+  {
+    ev->accept();
+    clearStatusBar();
+
+    if ( ! isModal() )
+      close();
+    return;
+  }
+
   if ( ! isWindowHidden() && isMinimized() )
     minimizeWindow();  // unminimize window
 
@@ -718,6 +736,9 @@ void FDialog::init()
   setRightPadding(1);
   ignorePadding();
   setDialogWidget();
+  // q closes the dialog: an accelerator, so it works whatever child has the
+  // focus (a text field takes the q as a letter before this is reached)
+  addAccelerator (FKey::q, this);
   // Initialize geometry values
   FWindow::setGeometry (FPoint{1, 1}, FSize{10, 10}, false);
   setMinimumSize (FSize{15, 4});
