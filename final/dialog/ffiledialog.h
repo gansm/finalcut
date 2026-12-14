@@ -111,6 +111,20 @@ class FFileDialog : public FDialog
       Size = 2   // Sort by size - smallest file first
     };
 
+    // Show regular items or regular & hidden items
+    enum class Visible : uInt8
+    {
+      Regular = 0,
+      Hidden = 1
+    };
+
+    struct DefaultOptions
+    {
+      FileSortBy sort_by{FileSortBy::Name};
+      SortOrder  sort_order{SortOrder::Ascending};
+      Visible    visible{Visible::Regular};
+    };
+
     // Constructors
     explicit FFileDialog (FWidget* = nullptr);
 
@@ -127,19 +141,20 @@ class FFileDialog : public FDialog
     auto getPath() const -> FString;
     auto getFilter() const -> FString;
     auto getSelectedFile() const -> FString;
-    auto getShowHiddenFiles() const noexcept -> bool;
+    auto getFileVisibility() const noexcept -> Visible;
     auto getDialogType() const noexcept -> DialogType;
     auto getFileSortBy() const noexcept -> FileSortBy;
     auto getSortOrder() const noexcept -> SortOrder;
+    static auto getDefaultOptions() noexcept -> DefaultOptions;
 
     // Mutators
     void setPath (const FString&);
     void setFilter (const FString&);
-    void setShowHiddenFiles (bool = true);
+    void setFileVisibility (Visible = Visible::Hidden);
     void setFilename (const FString&);
-    void unsetShowHiddenFiles();
     void setFileSortBy (FileSortBy);
     void setSortOrder (SortOrder);
+    static void setDefaultOptions (const DefaultOptions&) noexcept;
 
     // Event handler
     void onKeyPress (FKeyEvent*) override;
@@ -244,6 +259,9 @@ class FFileDialog : public FDialog
     auto addCheckItem ( FCheckMenuItem*&, const char*, const char*
                       , std::function<void()> ) -> bool;
     auto addSeparator (FMenuItem*&) -> bool;
+    auto initSortByMenu() -> bool;
+    auto initSortOrderMenu() -> bool;
+    auto initShowHiddenrMenu() -> bool;
     void initViewMenu();
     auto patternMatch (const char*, const ReadSettings&) const -> bool;
     void clear();
@@ -295,6 +313,7 @@ class FFileDialog : public FDialog
     void cb_processShowHidden();
 
     // Data members
+    static DefaultOptions  default_options;
     DirEntries   dir_entries{};
     FString      directory{};
     FString      filter_pattern{};
@@ -305,9 +324,9 @@ class FFileDialog : public FDialog
     FButton      open_btn{this};
     ViewMenu     view_menu{};
     DialogType   dlg_type{DialogType::Open};
-    SortOrder    sort_order{SortOrder::Ascending};
-    FileSortBy   file_sort_by{FileSortBy::Name};
-    bool         show_hidden{false};
+    SortOrder    sort_order{default_options.sort_order};
+    FileSortBy   file_sort_by{default_options.sort_by};
+    Visible      visible{default_options.visible};
 
     // Friend functions
     friend auto sortByName ( const FFileDialog::FDirEntry&
@@ -339,8 +358,8 @@ inline auto FFileDialog::getFilter() const -> FString
 { return filter_pattern; }
 
 //----------------------------------------------------------------------
-inline auto FFileDialog::getShowHiddenFiles() const noexcept -> bool
-{ return show_hidden; }
+inline auto FFileDialog::getFileVisibility() const noexcept -> Visible
+{ return visible; }
 
 //----------------------------------------------------------------------
 inline auto FFileDialog::getDialogType() const noexcept -> DialogType
@@ -353,10 +372,6 @@ inline auto FFileDialog::getFileSortBy() const noexcept -> FileSortBy
 //----------------------------------------------------------------------
 inline auto FFileDialog::getSortOrder() const noexcept -> SortOrder
 { return sort_order; }
-
-//----------------------------------------------------------------------
-inline void FFileDialog::unsetShowHiddenFiles()
-{ setShowHiddenFiles(false); }
 
 }  // namespace finalcut
 
