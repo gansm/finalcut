@@ -1,3 +1,6 @@
+2026-12-15  Markus Gans  <guru.mail@muenster.de>
+	* The FFileDialog now has the ability to set default options
+
 2026-12-13  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from flineedit.cpp
 	* Split fwidget_draw.cpp into two files: widget_draw_border.h 

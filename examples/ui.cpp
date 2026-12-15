@@ -415,6 +415,11 @@ void MyDialog::init()
   initWidgets();             // Initialize the dialog widgets
   initWidgetsCallbacks();    // Initialize dialog widget callbacks
   initialized = true;
+  finalcut::FFileDialog::DefaultOptions new_file_default_options =
+      { finalcut::FFileDialog::FileSortBy::Name
+      , finalcut::SortOrder::Ascending
+      , finalcut::FFileDialog::Visible::Hidden };
+  finalcut::FFileDialog::setDefaultOptions(new_file_default_options);
 }
 
 //----------------------------------------------------------------------
