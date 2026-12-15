@@ -116,7 +116,8 @@ libfinal_la_SOURCES = \
 	widget/ftextview.cpp \
 	widget/ftogglebutton.cpp \
 	widget/ftooltip.cpp \
-	widget/fwindow.cpp
+	widget/fwindow.cpp \
+	widget/fwindow_manager.cpp
 
 libfinal_la_LDFLAGS = -no-undefined -version-info @SO_VERSION@
 

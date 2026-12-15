@@ -206,7 +206,8 @@ OBJS = \
 	widget/ftextview.o \
 	widget/ftogglebutton.o \
 	widget/ftooltip.o \
-	widget/fwindow.o
+	widget/fwindow.o \
+	widget/fwindow_manager.o
 
 TERMCAP := $(shell test -n "$$(ldd {/usr,}/lib64/libncursesw.so.5 2>/dev/null | grep libtinfo)" && echo "-ltinfo" || echo "-lncurses")
 

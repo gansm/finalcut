@@ -239,7 +239,7 @@ auto getFilename ( const std::string& path
 }  // namespace
 
 //----------------------------------------------------------------------
-void useDefaultOptions (FFileDialog& file_dialog) noexcept
+void useDefaultOptions (FFileDialog& file_dialog)
 {
   const auto default_options = FFileDialog::getDefaultOptions();
 
