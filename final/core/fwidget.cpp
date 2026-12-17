@@ -782,20 +782,24 @@ auto FWidget::isChildPrintRegion() const -> bool
 //----------------------------------------------------------------------
 void FWidget::setStatusBar (FStatusBar* sbar)
 {
-  if ( ! sbar || status_bar == sbar )
+  if ( status_bar == sbar )
     return;
 
-  delete status_bar;
+  if ( sbar )
+    delete status_bar;
+
   status_bar = sbar;
 }
 
 //----------------------------------------------------------------------
 void FWidget::setMenuBar (FMenuBarInterface* mbar)
 {
-  if ( ! mbar || menu_bar == mbar )
+  if ( menu_bar == mbar )
     return;
 
-  delete menu_bar;
+  if ( mbar )
+    delete menu_bar;
+
   menu_bar = mbar;
 }
 

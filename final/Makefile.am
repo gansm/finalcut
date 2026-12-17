@@ -104,6 +104,8 @@ libfinal_la_SOURCES = \
 	widget/flineedit.cpp \
 	widget/flineedit_draw.cpp \
 	widget/flistbox.cpp \
+	widget/flistbox_draw.cpp \
+	widget/flistbox_scroll.cpp \
 	widget/flistview.cpp \
 	widget/fmenubutton.cpp \
 	widget/fprogressbar.cpp \

@@ -1,3 +1,6 @@
+2026-12-17  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from flistbox.cpp
+
 2026-12-15  Markus Gans  <guru.mail@muenster.de>
 	* The FFileDialog now has the ability to set default options
 	* Code extraction from fwindow.cpp

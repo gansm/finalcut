@@ -244,29 +244,23 @@ auto FLineEdit::endPosToOffset (std::size_t pos) -> offsetPair
   if ( pos >= len && len > 0 )
     pos = len - 1;
 
-  while ( pos > 0 && input_width > 0 )
+  while ( pos > 0 && input_width > 0 && fullwidth_char_offset == 0 )
   {
     std::size_t char_width = \
         getColumnWidthWithErrorHandling (print_text[pos]);
 
-    if ( input_width > char_width )
-      input_width -= char_width;
-    else
+    if ( input_width <= char_width )
       break;
+
+    input_width -= char_width;
 
     if ( input_width == 1)
     {
       if ( char_width == 1 && isFullwidthChar(pos - 1) )
-      {
         fullwidth_char_offset = 1;
-        break;
-      }
 
       if ( char_width == 2 )
-      {
         fullwidth_char_offset = 1;
-        break;
-      }
     }
 
     pos--;
