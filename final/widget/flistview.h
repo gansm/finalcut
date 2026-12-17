@@ -449,6 +449,10 @@ class FListView : public FWidget
     void adjustScrollBars (const std::size_t) const;
     void adjustSize() override;
 
+    // Sets the colors and attributes of a line before it is printed. A
+    // subclass can override it, e.g. to give every second line its own color.
+    virtual void setLineAttributes (const FListViewItem*, bool, bool) const;
+
   private:
     struct Header;  // forward declaration
 
@@ -539,7 +543,6 @@ class FListView : public FWidget
     auto createColumnsString (const FListViewItem*) -> FString;
     void printColumnsString (FString&);
     void clearList();
-    void setLineAttributes (bool, bool) const;
     auto getCheckBox (const FListViewItem* item) const -> FString;
     auto getLinePrefix (const FListViewItem*, std::size_t) const -> FString;
     void drawSortIndicator (std::size_t&, std::size_t);

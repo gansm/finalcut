@@ -25,6 +25,7 @@ noinst_PROGRAMS = \
 	cartesian_graph \
 	checklist \
 	choice \
+	date-dialog \
 	dialog \
 	event-log \
 	eventloop \
@@ -40,6 +41,7 @@ noinst_PROGRAMS = \
 	mouse \
 	opti-move \
 	parallax-scrolling \
+	pickedit \
 	rotozoomer \
 	scrollview \
 	string-operations \
@@ -62,6 +64,7 @@ calculator_SOURCES = calculator.cpp
 cartesian_graph_SOURCES = cartesian_graph.cpp
 checklist_SOURCES = checklist.cpp
 choice_SOURCES = choice.cpp
+date_dialog_SOURCES = date-dialog.cpp
 dialog_SOURCES = dialog.cpp
 event_log_SOURCES = event-log.cpp
 eventloop_LDADD = -lpthread
@@ -78,6 +81,7 @@ menu_SOURCES = menu.cpp
 mouse_SOURCES = mouse.cpp
 opti_move_SOURCES = opti-move.cpp
 parallax_scrolling_SOURCES = parallax-scrolling.cpp
+pickedit_SOURCES = pickedit.cpp
 rotozoomer_SOURCES = rotozoomer.cpp
 scrollview_SOURCES = scrollview.cpp
 string_operations_SOURCES = string-operations.cpp

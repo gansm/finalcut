@@ -35,6 +35,7 @@ libfinal_la_SOURCES = \
 	core/fwidget_functions.cpp \
 	core/fwidget_layout.cpp \
 	core/fwidgetcolors.cpp \
+	dialog/fdatedialog.cpp \
 	dialog/fdialog.cpp \
 	dialog/fdialog_draw.cpp \
 	dialog/fdialog_menu.cpp \
@@ -108,6 +109,7 @@ libfinal_la_SOURCES = \
 	widget/flistbox_scroll.cpp \
 	widget/flistview.cpp \
 	widget/fmenubutton.cpp \
+	widget/fpickedit.cpp \
 	widget/fprogressbar.cpp \
 	widget/fradiobutton.cpp \
 	widget/fscrollbar.cpp \
@@ -152,6 +154,7 @@ finalcutcoreinclude_HEADERS = \
 	core/fwidgetcolors.h
 
 finalcutdialoginclude_HEADERS = \
+	dialog/fdatedialog.h \
 	dialog/fdialog.h \
 	dialog/ffiledialog.h \
 	dialog/fmessagebox.h
@@ -239,6 +242,7 @@ finalcutwidgetinclude_HEADERS = \
 	widget/flistbox.h \
 	widget/flistview.h \
 	widget/fmenubutton.h \
+	widget/fpickedit.h \
 	widget/fprogressbar.h \
 	widget/fradiobutton.h \
 	widget/fscrollbar.h \
