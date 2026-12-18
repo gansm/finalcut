@@ -92,6 +92,7 @@ libfinal_la_SOURCES = \
 	util/fsystem.cpp \
 	util/fsystemimpl.cpp \
 	vterm/fvterm.cpp \
+	vterm/fvterm_region.cpp \
 	vterm/fvtermattribute.cpp \
 	vterm/fvtermbuffer.cpp \
 	vterm/fvtermcompositor.cpp \

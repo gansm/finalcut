@@ -1,6 +1,7 @@
 2026-12-18  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from flistview.cpp
 	* Code extraction from fwidget.cpp
+	* Code extraction from fvterm.cpp
 
 2026-12-17  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from flistbox.cpp

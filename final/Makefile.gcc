@@ -182,6 +182,7 @@ OBJS = \
 	util/fsystem.o \
 	util/fsystemimpl.o \
 	vterm/fvterm.o \
+	vterm/fvterm_region.o \
 	vterm/fvtermattribute.o \
 	vterm/fvtermbuffer.o \
 	vterm/fvtermcompositor.o \
