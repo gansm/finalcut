@@ -105,8 +105,10 @@ libfinal_la_SOURCES = \
 	widget/flabel.cpp \
 	widget/flineedit.cpp \
 	widget/flineedit_draw.cpp \
+	widget/flineedit_input.cpp \
 	widget/flistbox.cpp \
 	widget/flistbox_draw.cpp \
+	widget/flistbox_input.cpp \
 	widget/flistbox_scroll.cpp \
 	widget/flistview.cpp \
 	widget/flistview_draw.cpp \
@@ -242,6 +244,7 @@ finalcutwidgetinclude_HEADERS = \
 	widget/flabel.h \
 	widget/flineedit.h \
 	widget/flistbox.h \
+	widget/flistboxitem.h \
 	widget/flistview.h \
 	widget/fmenubutton.h \
 	widget/fprogressbar.h \

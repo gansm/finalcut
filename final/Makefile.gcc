@@ -85,6 +85,7 @@ INCLUDE_HEADERS = \
 	widget/flabel.h \
 	widget/flineedit.h \
 	widget/flistbox.h \
+	widget/flistboxitem.h \
 	widget/flistview.h \
 	widget/fmenubutton.h \
 	widget/fprogressbar.h \
@@ -195,8 +196,10 @@ OBJS = \
 	widget/flabel.o \
 	widget/flineedit.o \
 	widget/flineedit_draw.o \
+	widget/flineedit_input.o \
 	widget/flistbox.o \
 	widget/flistbox_draw.o \
+	widget/flistbox_input.o \
 	widget/flistbox_scroll.o \
 	widget/flistview.o \
 	widget/flistview_draw.o \

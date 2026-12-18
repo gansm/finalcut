@@ -35,9 +35,9 @@
  *       ▕▁▁▁▁▁▁▁▁▁▏
  *            ▲
  *            │
- *       ▕▔▔▔▔▔▔▔▔▔▔▏1     *▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏1     1▕▔▔▔▔▔▔▔▏
- *       ▕ FListBox ▏- - - -▕ FListBoxItem ▏- - - -▕ FData ▏
- *       ▕▁▁▁▁▁▁▁▁▁▁▏       ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏       ▕▁▁▁▁▁▁▁▏
+ *       ▕▔▔▔▔▔▔▔▔▔▔▏
+ *       ▕ FListBox ▏
+ *       ▕▁▁▁▁▁▁▁▁▁▁▏
  *
  */
 
@@ -56,135 +56,15 @@
 #include "final/core/ftypes.h"
 #include "final/core/fwidget.h"
 #include "final/util/fdata.h"
+#include "final/widget/flistboxitem.h"
 #include "final/widget/fscrollbar.h"
 
 namespace finalcut
 {
 
 // class forward declaration
-class FListBoxItem;
 class FScrollBar;
 class FString;
-
-namespace internal
-{
-
-// Using-declaration
-template <typename T>
-using enable_if_not_FListBoxItem_t =
-    enable_if_not_same_t<T, FListBoxItem>;
-
-}  // namespace internal
-
-
-//----------------------------------------------------------------------
-// class FListBoxItem
-//----------------------------------------------------------------------
-
-class FListBoxItem
-{
-  public:
-    // Constructors
-    template <typename DT = std::nullptr_t>
-    explicit FListBoxItem (const FString& = FString{}, DT&& = DT() );
-
-    // Accessors
-    auto getClassName() const -> FString;
-    auto getText() const -> FString;
-    template <typename DT>
-    auto getData() const -> clean_fdata_t<DT>&;
-
-    // Mutators
-    void setText (const FString&);
-    template <typename DT>
-    void setData (DT&&);
-    void setBrackets (BracketType);
-
-    // Predicate
-    auto isSelected() const -> bool;
-
-    // Methods
-    void clear();
-
-  private:
-    // Using-declaration
-    using FDataAccessPtr = std::shared_ptr<FDataAccess>;
-
-    // Methods
-    static auto stringFilter (const FString&) -> FString;
-
-    // Data members
-    FString         text{};
-    FDataAccessPtr  data_pointer{};
-    BracketType     brackets{BracketType::None};
-    bool            selected{false};
-
-    // Friend classes
-    friend class FListBox;
-};
-
-
-// FListBoxItem inline functions
-//----------------------------------------------------------------------
-template <typename DT>
-inline FListBoxItem::FListBoxItem (const FString& txt, DT&& data)
-  : text{stringFilter(txt)}
-  , data_pointer{makeFData(std::forward<DT>(data))}
-{ }
-
-//----------------------------------------------------------------------
-inline auto FListBoxItem::getClassName() const -> FString
-{ return "FListBoxItem"; }
-
-//----------------------------------------------------------------------
-inline auto FListBoxItem::getText() const -> FString
-{ return text; }
-
-//----------------------------------------------------------------------
-template <typename DT>
-inline auto FListBoxItem::getData() const -> clean_fdata_t<DT>&
-{
-  return static_cast<FData<clean_fdata_t<DT>>&>(*data_pointer).get();
-}
-
-//----------------------------------------------------------------------
-inline void FListBoxItem::setText (const FString& txt)
-{
-  text.setString(stringFilter(txt));
-}
-
-//----------------------------------------------------------------------
-template <typename DT>
-inline void FListBoxItem::setData (DT&& data)
-{
-  auto data_obj = makeFData(std::forward<DT>(data));
-  data_pointer = std::move(data_obj);
-}
-
-//----------------------------------------------------------------------
-inline void FListBoxItem::setBrackets (BracketType b)
-{
-  brackets = b;
-}
-
-//----------------------------------------------------------------------
-inline auto FListBoxItem::isSelected() const -> bool
-{ return selected; }
-
-//----------------------------------------------------------------------
-inline void FListBoxItem::clear()
-{ text.clear(); }
-
-//----------------------------------------------------------------------
-inline auto FListBoxItem::stringFilter (const FString& txt) -> FString
-{
-  return txt.rtrim()
-            .expandTabs(FVTerm::getFOutput()->getTabstop())
-            .removeBackspaces()
-            .removeDel()
-            .replaceControlCodes();
-}
-
 
 //----------------------------------------------------------------------
 // class FListBox
