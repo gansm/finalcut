@@ -28,6 +28,7 @@ libfinal_la_SOURCES = \
 	core/fstartoptions.cpp \
 	core/ftimer.cpp \
 	core/fwidget.cpp \
+	core/fwidget_draw.cpp \
 	core/fwidget_draw_border.cpp \
 	core/fwidget_draw_shadow.cpp \
 	core/fwidget_events.cpp \

@@ -54,6 +54,7 @@ auto addDialogMenuItem ( FMenuItem*& item
 
 }  // namespace
 
+// private methods of FDialog
 //----------------------------------------------------------------------
 void FDialog::initDialogMenu()
 {

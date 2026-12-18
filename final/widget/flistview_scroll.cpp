@@ -29,6 +29,8 @@ namespace finalcut
 // class FListView
 //----------------------------------------------------------------------
 
+// protected methods of FListView
+//----------------------------------------------------------------------
 void FListView::adjustViewport (const int element_count)
 {
   const auto height = int(getClientHeight());
@@ -101,6 +103,8 @@ void FListView::adjustSize()
   adjustScrollBars (element_count);
 }
 
+
+// private methods of FListView
 //----------------------------------------------------------------------
 auto FListView::canSkipDragScrolling() -> bool
 {

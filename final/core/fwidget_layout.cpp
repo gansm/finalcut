@@ -30,6 +30,8 @@ namespace finalcut
 // class FWidget
 //----------------------------------------------------------------------
 
+// public methods of FWidget
+//----------------------------------------------------------------------
 void FWidget::setX (int x, bool adjust)
 {
   if ( getX() == x && wsize.getX() == x )
@@ -362,6 +364,7 @@ void FWidget::setFixedSize (const FSize& size)
   size_hints.setMaximum (size);
 }
 
+// protected methods of FWidget
 //----------------------------------------------------------------------
 void FWidget::setParentOffset()
 {
@@ -493,6 +496,7 @@ void FWidget::adjustSizeGlobal()
   }
 }
 
+// private methods of FWidget
 //----------------------------------------------------------------------
 inline void FWidget::moveLeftIfNotEnoughSpace()
 {

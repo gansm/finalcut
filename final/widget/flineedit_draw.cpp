@@ -30,6 +30,8 @@ namespace finalcut
 // class FLineEdit
 //----------------------------------------------------------------------
 
+// private methods of FLineEdit
+//----------------------------------------------------------------------
 void FLineEdit::draw()
 {
   if ( cursor_pos == NOT_SET && ! isReadOnly() )

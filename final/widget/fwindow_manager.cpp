@@ -27,6 +27,8 @@
 namespace finalcut
 {
 
+// public methods of FWindow
+//----------------------------------------------------------------------
 void FWindow::setActiveWindow (FWindow* window)
 {
   // Activate FWindow object window
@@ -328,6 +330,7 @@ auto FWindow::activatePrevWindow() -> bool
   return false;
 }
 
+// private methods of FWindow
 //----------------------------------------------------------------------
 void FWindow::deleteFromAlwaysOnTopList (const FWidget* obj)
 {

@@ -29,6 +29,8 @@ namespace finalcut
 // class FMenuBarInterface
 //----------------------------------------------------------------------
 
+// constructors and destructor
+//----------------------------------------------------------------------
 FMenuBarInterface::~FMenuBarInterface() = default;  // constructor
 
 
@@ -36,6 +38,8 @@ FMenuBarInterface::~FMenuBarInterface() = default;  // constructor
 // class FMenuInterfacesss
 //----------------------------------------------------------------------
 
+// constructors and destructor
+//----------------------------------------------------------------------
 FMenuInterface::~FMenuInterface() = default;  // destructor
 
 }  // namespace finalcut

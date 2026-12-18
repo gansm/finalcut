@@ -33,6 +33,8 @@ namespace finalcut
 // class FWidget
 //----------------------------------------------------------------------
 
+// public methods of FWidget
+//----------------------------------------------------------------------
 auto FWidget::setFocus (bool state, FocusTypes ft) -> bool
 {
   // Check if the widget is inactive
@@ -215,6 +217,7 @@ auto FWidget::focusLastChild() & -> bool
   return false;
 }
 
+// private methods of FWidget
 //----------------------------------------------------------------------
 void FWidget::setWindowFocus (bool state)
 {

@@ -30,6 +30,8 @@ namespace finalcut
 // class FWidget
 //----------------------------------------------------------------------
 
+// public methods of FWidget
+//----------------------------------------------------------------------
 auto FWidget::event (FEvent* ev) -> bool
 {
   auto iter = event_map.find(ev->getType());
@@ -188,6 +190,8 @@ void FWidget::onClose (FCloseEvent* ev)
   ev->accept();
 }
 
+
+// private methods of FWidget
 //----------------------------------------------------------------------
 void FWidget::mapEventFunctions()
 {

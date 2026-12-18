@@ -32,6 +32,8 @@ namespace finalcut
 // class FDialog
 //----------------------------------------------------------------------
 
+// protected methods of FDialog
+//----------------------------------------------------------------------
 void FDialog::draw()
 {
   if ( ! getMoveResizeWidget() )
@@ -69,6 +71,8 @@ void FDialog::drawDialogShadow()
     drawShadow(this);
 }
 
+
+// private methods of FDialog
 //----------------------------------------------------------------------
 void FDialog::drawBorder()
 {

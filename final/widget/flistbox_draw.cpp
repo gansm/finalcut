@@ -30,6 +30,8 @@ namespace finalcut
 // class FListBox
 //----------------------------------------------------------------------
 
+// private methods of FListBox
+//----------------------------------------------------------------------
 void FListBox::draw()
 {
   if ( selection.current < 1 )

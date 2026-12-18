@@ -30,6 +30,8 @@ namespace finalcut
 // class FListView
 //----------------------------------------------------------------------
 
+// private methods of FListView
+//----------------------------------------------------------------------
 void FListView::draw()
 {
   if ( selection.current_iter.getPosition() < 1 )
@@ -556,8 +558,9 @@ inline auto FListView::findHeaderEndPos ( FVTermBuffer::iterator first
   std::size_t character{0};
   std::size_t column_width{0};
   auto last = data.headerline.end();
+  auto client_width = getClientWidth();
 
-  if ( getColumnWidth(data.headerline) <= getClientWidth() )
+  if ( getColumnWidth(data.headerline) <= client_width )
     return last;
 
   if ( left_trunc )
@@ -566,17 +569,19 @@ inline auto FListView::findHeaderEndPos ( FVTermBuffer::iterator first
   for (const auto& tc : FVTermBuffer(first, last))
   {
     const auto char_width = tc.getCharWidth();
+    const bool is_overflow = (column_width + char_width > client_width);
 
-    if ( column_width + char_width > getClientWidth() )
+    if ( is_overflow )
     {
       right_trunc = true;
-      break;
+    }
+    else
+    {
+      column_width += char_width;
+      character++;
     }
 
-    column_width += char_width;
-    character++;
-
-    if ( column_width == getClientWidth() )
+    if ( is_overflow || column_width == client_width )
       break;
   }
 

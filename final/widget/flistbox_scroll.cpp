@@ -29,6 +29,8 @@ namespace finalcut
 // class FListBox
 //----------------------------------------------------------------------
 
+// private methods of FListBox
+//----------------------------------------------------------------------
 void FListBox::wheelUp (int pagesize)
 {
   if ( scroll.yoffset == 0 )
