@@ -1,5 +1,5 @@
 /***********************************************************************
-* flistbox_draw.cpp - FListBox scrolling, drag scrolling & navigation  *
+* flistbox_scroll.cpp - FListBox navigation and drag scrolling         *
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *

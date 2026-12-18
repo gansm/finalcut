@@ -197,6 +197,9 @@ OBJS = \
 	widget/flistbox_draw.o \
 	widget/flistbox_scroll.o \
 	widget/flistview.o \
+	widget/flistview_draw.o \
+	widget/flistview_item.o \
+	widget/flistview_scroll.o \
 	widget/fmenubutton.o \
 	widget/fprogressbar.o \
 	widget/fradiobutton.o \

@@ -107,6 +107,9 @@ libfinal_la_SOURCES = \
 	widget/flistbox_draw.cpp \
 	widget/flistbox_scroll.cpp \
 	widget/flistview.cpp \
+	widget/flistview_draw.cpp \
+	widget/flistview_item.cpp \
+	widget/flistview_scroll.cpp \
 	widget/fmenubutton.cpp \
 	widget/fprogressbar.cpp \
 	widget/fradiobutton.cpp \

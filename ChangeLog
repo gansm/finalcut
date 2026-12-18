@@ -1,3 +1,6 @@
+2026-12-18  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from flistview.cpp
+
 2026-12-17  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from flistbox.cpp
 

@@ -236,8 +236,6 @@ auto getFilename ( const std::string& path
   return {};
 }
 
-}  // namespace
-
 //----------------------------------------------------------------------
 void useDefaultOptions (FFileDialog& file_dialog)
 {
@@ -247,6 +245,8 @@ void useDefaultOptions (FFileDialog& file_dialog)
   file_dialog.setSortOrder(default_options.sort_order);
   file_dialog.setFileVisibility(default_options.visible);
 }
+
+}  // namespace
 
 //----------------------------------------------------------------------
 void setAndSelectFilename ( FFileDialog& file_dialog

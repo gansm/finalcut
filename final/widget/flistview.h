@@ -209,6 +209,24 @@ inline auto FListViewItem::isExpandable() const -> bool
 inline auto FListViewItem::isCheckable() const -> bool
 { return checkable; }
 
+//----------------------------------------------------------------------
+template <typename Compare>
+inline void FListViewItem::sort (Compare cmp)
+{
+  if ( ! isExpandable() )
+    return;
+
+  // Sort the top level
+  auto& children = getChildren();
+
+  if ( ! children.empty() )
+    std::sort(children.begin(), children.end(), cmp);
+
+  // Sort the sublevels
+  for (auto&& item : children)
+    static_cast<FListViewItem*>(item)->sort(cmp);
+}
+
 
 //----------------------------------------------------------------------
 // class FListViewIterator
