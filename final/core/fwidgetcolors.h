@@ -235,15 +235,69 @@ inline auto FWidgetColors::getClassName() const -> FString
  *            ▲
  *            │
  *  ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
+ *  ▕ FDefaultColorTheme ▏
+ *  ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
+ */
+
+
+//----------------------------------------------------------------------
+// class FDefaultColorTheme
+//----------------------------------------------------------------------
+
+class FDefaultColorTheme : public FWidgetColors
+{
+  public:
+    // Destructor
+    ~FDefaultColorTheme() noexcept override;
+
+    // Method
+    void setColorTheme() override;
+
+  protected:
+    virtual void setTermColors() = 0;
+    virtual void setDialogColors() = 0;
+    virtual void setTextColors() = 0;
+    virtual void setErrorBoxColors() = 0;
+    virtual void setTooltipColors() = 0;
+    virtual void setShadowColors() = 0;
+    virtual void setCurrentElementColors() = 0;
+    virtual void setListColors() = 0;
+    virtual void setLabelColors() = 0;
+    virtual void setInputFieldColors() = 0;
+    virtual void setToggleButtonColors() = 0;
+    virtual void setButtonColors() = 0;
+    virtual void setTitleBarColors() = 0;
+    virtual void setMenuColors() = 0;
+    virtual void setStatusBarColors() = 0;
+    virtual void setScrollBarColors() = 0;
+    virtual void setProgressBarColors() = 0;
+};
+
+
+/*  Inheritance diagram
+ *  ═══════════════════
+ *
+ *    ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
+ *    ▕ FWidgetColors ▏
+ *    ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
+ *            ▲
+ *            │
+ *  ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
+ *  ▕ FDefaultColorTheme ▏
+ *  ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
+ *            ▲
+ *            │
+ *  ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
  *  ▕ default8ColorTheme ▏
  *  ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
  */
+
 
 //----------------------------------------------------------------------
 // class default8ColorTheme
 //----------------------------------------------------------------------
 
-class default8ColorTheme final : public FWidgetColors
+class default8ColorTheme final : public FDefaultColorTheme
 {
   public:
     // Constructor
@@ -254,7 +308,6 @@ class default8ColorTheme final : public FWidgetColors
 
     // Method
     auto getClassName() const -> FString override;
-    void setColorTheme() override;
 
   private:
     void setTermColors();
@@ -290,16 +343,22 @@ inline auto default8ColorTheme::getClassName() const -> FString
  *     ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
  *             ▲
  *             │
+ *   ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
+ *   ▕ FDefaultColorTheme ▏
+ *   ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
+ *             ▲
+ *             │
  *  ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
  *  ▕ default16ColorTheme ▏
  *  ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
  */
 
+
 //----------------------------------------------------------------------
 // class default16ColorTheme
 //----------------------------------------------------------------------
 
-class default16ColorTheme final : public FWidgetColors
+class default16ColorTheme final : public FDefaultColorTheme
 {
   public:
     // Constructor
@@ -346,6 +405,11 @@ inline auto default16ColorTheme::getClassName() const -> FString
  *      ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
  *              ▲
  *              │
+ *    ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
+ *    ▕ FDefaultColorTheme ▏
+ *    ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
+ *              ▲
+ *              │
  *  ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
  *  ▕ default8ColorDarkTheme ▏
  *  ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
@@ -355,7 +419,7 @@ inline auto default16ColorTheme::getClassName() const -> FString
 // class default8ColorDarkTheme
 //----------------------------------------------------------------------
 
-class default8ColorDarkTheme final : public FWidgetColors
+class default8ColorDarkTheme final : public FDefaultColorTheme
 {
   public:
     // Constructor
@@ -366,7 +430,6 @@ class default8ColorDarkTheme final : public FWidgetColors
 
     // Method
     auto getClassName() const -> FString override;
-    void setColorTheme() override;
 
   private:
     void setTermColors();
@@ -402,6 +465,11 @@ inline auto default8ColorDarkTheme::getClassName() const -> FString
  *       ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
  *               ▲
  *               │
+ *     ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
+ *     ▕ FDefaultColorTheme ▏
+ *     ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
+ *               ▲
+ *               │
  *  ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
  *  ▕ default16ColorDarkTheme ▏
  *  ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
@@ -411,7 +479,7 @@ inline auto default8ColorDarkTheme::getClassName() const -> FString
 // class default16ColorDarkTheme
 //----------------------------------------------------------------------
 
-class default16ColorDarkTheme final : public FWidgetColors
+class default16ColorDarkTheme final : public FDefaultColorTheme
 {
   public:
     // Constructor
@@ -422,7 +490,6 @@ class default16ColorDarkTheme final : public FWidgetColors
 
     // Method
     auto getClassName() const -> FString override;
-    void setColorTheme() override;
 
   private:
     void setTermColors();

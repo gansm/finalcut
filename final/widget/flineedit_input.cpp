@@ -229,7 +229,7 @@ void FLineEdit::mapKeyFunctions()
 }
 
 //----------------------------------------------------------------------
-inline void FLineEdit::cursorLeft()
+void FLineEdit::cursorLeft()
 {
   auto prev_char_len = getPrevCharLength(text, cursor_pos);
 
@@ -254,7 +254,7 @@ inline void FLineEdit::cursorLeft()
 }
 
 //----------------------------------------------------------------------
-inline void FLineEdit::cursorRight()
+void FLineEdit::cursorRight()
 {
   const auto len = text.getLength();
   const auto char_len = getCharLength(text, cursor_pos);
@@ -280,7 +280,7 @@ inline void FLineEdit::cursorRight()
 }
 
 //----------------------------------------------------------------------
-inline void FLineEdit::cursorHome()
+void FLineEdit::cursorHome()
 {
   cursor_pos = 0;
   text_offset = 0;
@@ -300,7 +300,7 @@ void FLineEdit::cursorEnd()
 }
 
 //----------------------------------------------------------------------
-inline void FLineEdit::deleteCurrentCharacter()
+void FLineEdit::deleteCurrentCharacter()
 {
   // Delete key functionality
 

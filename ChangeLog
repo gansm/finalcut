@@ -2,6 +2,7 @@
 	* Code extraction from lineedit.cpp
 	* Code extraction from flistbox.cpp
 	* Code extraction from flistview.h
+	* New shared intermediate class FDefaultColorTheme
 
 2026-12-18  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from flistview.cpp

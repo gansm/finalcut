@@ -38,23 +38,16 @@ FWidgetColors::~FWidgetColors() noexcept = default;
 
 
 //----------------------------------------------------------------------
-// class default8ColorTheme
+// class FDefaultColorTheme
 //----------------------------------------------------------------------
 
 // constructors and destructor
 //----------------------------------------------------------------------
-default8ColorTheme::default8ColorTheme()
-{
-  default8ColorTheme::setColorTheme();
-}
-
-//----------------------------------------------------------------------
-default8ColorTheme::~default8ColorTheme() noexcept = default;
-
+FDefaultColorTheme::~FDefaultColorTheme() noexcept = default;
 
 // public methods of default8ColorTheme
 //----------------------------------------------------------------------
-void default8ColorTheme::setColorTheme()
+void FDefaultColorTheme::setColorTheme()
 {
   setTermColors();
   setDialogColors();
@@ -74,6 +67,22 @@ void default8ColorTheme::setColorTheme()
   setScrollBarColors();
   setProgressBarColors();
 }
+
+
+//----------------------------------------------------------------------
+// class default8ColorTheme
+//----------------------------------------------------------------------
+
+// constructors and destructor
+//----------------------------------------------------------------------
+default8ColorTheme::default8ColorTheme()
+{
+  FDefaultColorTheme::setColorTheme();
+}
+
+//----------------------------------------------------------------------
+default8ColorTheme::~default8ColorTheme() noexcept = default;
+
 
 // private methods of default8ColorTheme
 //----------------------------------------------------------------------
@@ -297,7 +306,7 @@ inline void default8ColorTheme::setProgressBarColors()
 //----------------------------------------------------------------------
 default16ColorTheme::default16ColorTheme()
 {
-  default16ColorTheme::setColorTheme();
+  FDefaultColorTheme::setColorTheme();
 }
 
 //----------------------------------------------------------------------
@@ -308,23 +317,7 @@ default16ColorTheme::~default16ColorTheme() noexcept = default;
 //----------------------------------------------------------------------
 void default16ColorTheme::setColorTheme()
 {
-  setTermColors();
-  setDialogColors();
-  setTextColors();
-  setErrorBoxColors();
-  setTooltipColors();
-  setShadowColors();
-  setCurrentElementColors();
-  setListColors();
-  setLabelColors();
-  setInputFieldColors();
-  setToggleButtonColors();
-  setButtonColors();
-  setTitleBarColors();
-  setMenuColors();
-  setStatusBarColors();
-  setScrollBarColors();
-  setProgressBarColors();
+  FDefaultColorTheme::setColorTheme();
 
   if ( ! FVTerm::getFOutput()->canChangeColorPalette()
     && FVTerm::getFOutput()->getMaxColor() > 16 )
@@ -553,35 +546,12 @@ inline void default16ColorTheme::setProgressBarColors()
 //----------------------------------------------------------------------
 default8ColorDarkTheme::default8ColorDarkTheme()
 {
-  default8ColorDarkTheme::setColorTheme();
+  FDefaultColorTheme::setColorTheme();
 }
 
 //----------------------------------------------------------------------
 default8ColorDarkTheme::~default8ColorDarkTheme() noexcept = default;
 
-
-// public methods of default8ColorDarkTheme
-//----------------------------------------------------------------------
-void default8ColorDarkTheme::setColorTheme()
-{
-  setTermColors();
-  setDialogColors();
-  setTextColors();
-  setErrorBoxColors();
-  setTooltipColors();
-  setShadowColors();
-  setCurrentElementColors();
-  setListColors();
-  setLabelColors();
-  setInputFieldColors();
-  setToggleButtonColors();
-  setButtonColors();
-  setTitleBarColors();
-  setMenuColors();
-  setStatusBarColors();
-  setScrollBarColors();
-  setProgressBarColors();
-}
 
 // private methods of default8ColorDarkTheme
 //----------------------------------------------------------------------
@@ -805,35 +775,12 @@ inline void default8ColorDarkTheme::setProgressBarColors()
 //----------------------------------------------------------------------
 default16ColorDarkTheme::default16ColorDarkTheme()
 {
-  default16ColorDarkTheme::setColorTheme();
+  FDefaultColorTheme::setColorTheme();
 }
 
 //----------------------------------------------------------------------
 default16ColorDarkTheme::~default16ColorDarkTheme() noexcept = default;
 
-
-// public methods of default16ColorDarkTheme
-//----------------------------------------------------------------------
-void default16ColorDarkTheme::setColorTheme()
-{
-  setTermColors();
-  setDialogColors();
-  setTextColors();
-  setErrorBoxColors();
-  setTooltipColors();
-  setShadowColors();
-  setCurrentElementColors();
-  setListColors();
-  setLabelColors();
-  setInputFieldColors();
-  setToggleButtonColors();
-  setButtonColors();
-  setTitleBarColors();
-  setMenuColors();
-  setStatusBarColors();
-  setScrollBarColors();
-  setProgressBarColors();
-}
 
 // private methods of default16ColorDarkTheme
 //----------------------------------------------------------------------
