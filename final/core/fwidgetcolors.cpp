@@ -86,7 +86,7 @@ default8ColorTheme::~default8ColorTheme() noexcept = default;
 
 // private methods of default8ColorTheme
 //----------------------------------------------------------------------
-inline void default8ColorTheme::setTermColors()
+void default8ColorTheme::setTermColors()
 {
   term =
   {
@@ -95,7 +95,7 @@ inline void default8ColorTheme::setTermColors()
   };
 }
 
-inline void default8ColorTheme::setDialogColors()
+void default8ColorTheme::setDialogColors()
 {
   dialog =
   {
@@ -106,7 +106,7 @@ inline void default8ColorTheme::setDialogColors()
   };
 }
 
-inline void default8ColorTheme::setTextColors()
+void default8ColorTheme::setTextColors()
 {
   text =
   {
@@ -119,7 +119,7 @@ inline void default8ColorTheme::setTextColors()
   };
 }
 
-inline void default8ColorTheme::setErrorBoxColors()
+void default8ColorTheme::setErrorBoxColors()
 {
   error_box =
   {
@@ -129,7 +129,7 @@ inline void default8ColorTheme::setErrorBoxColors()
   };
 }
 
-inline void default8ColorTheme::setTooltipColors()
+void default8ColorTheme::setTooltipColors()
 {
   tooltip =
   {
@@ -138,7 +138,7 @@ inline void default8ColorTheme::setTooltipColors()
   };
 }
 
-inline void default8ColorTheme::setShadowColors()
+void default8ColorTheme::setShadowColors()
 {
   shadow =
   {
@@ -147,7 +147,7 @@ inline void default8ColorTheme::setShadowColors()
   };
 }
 
-inline void default8ColorTheme::setCurrentElementColors()
+void default8ColorTheme::setCurrentElementColors()
 {
   current_element =
   {
@@ -163,7 +163,7 @@ inline void default8ColorTheme::setCurrentElementColors()
   };
 }
 
-inline void default8ColorTheme::setListColors()
+void default8ColorTheme::setListColors()
 {
   list =
   {
@@ -174,7 +174,7 @@ inline void default8ColorTheme::setListColors()
   };
 }
 
-inline void default8ColorTheme::setLabelColors()
+void default8ColorTheme::setLabelColors()
 {
   label =
   {
@@ -189,7 +189,7 @@ inline void default8ColorTheme::setLabelColors()
   };
 }
 
-inline void default8ColorTheme::setInputFieldColors()
+void default8ColorTheme::setInputFieldColors()
 {
   input_field =
   {
@@ -202,7 +202,7 @@ inline void default8ColorTheme::setInputFieldColors()
   };
 }
 
-inline void default8ColorTheme::setToggleButtonColors()
+void default8ColorTheme::setToggleButtonColors()
 {
   toggle_button =
   {
@@ -215,7 +215,7 @@ inline void default8ColorTheme::setToggleButtonColors()
   };
 }
 
-inline void default8ColorTheme::setButtonColors()
+void default8ColorTheme::setButtonColors()
 {
   button =
   {
@@ -229,7 +229,7 @@ inline void default8ColorTheme::setButtonColors()
   };
 }
 
-inline void default8ColorTheme::setTitleBarColors()
+void default8ColorTheme::setTitleBarColors()
 {
   title_bar =
   {
@@ -244,7 +244,7 @@ inline void default8ColorTheme::setTitleBarColors()
   };
 }
 
-inline void default8ColorTheme::setMenuColors()
+void default8ColorTheme::setMenuColors()
 {
   menu =
   {
@@ -259,7 +259,7 @@ inline void default8ColorTheme::setMenuColors()
   };
 }
 
-inline void default8ColorTheme::setStatusBarColors()
+void default8ColorTheme::setStatusBarColors()
 {
   status_bar =
   {
@@ -275,7 +275,7 @@ inline void default8ColorTheme::setStatusBarColors()
   };
 }
 
-inline void default8ColorTheme::setScrollBarColors()
+void default8ColorTheme::setScrollBarColors()
 {
   scroll_bar =
   {
@@ -288,7 +288,7 @@ inline void default8ColorTheme::setScrollBarColors()
   };
 }
 
-inline void default8ColorTheme::setProgressBarColors()
+void default8ColorTheme::setProgressBarColors()
 {
   progress_bar =
   {
@@ -326,7 +326,7 @@ void default16ColorTheme::setColorTheme()
 
 // private methods of default16ColorTheme
 //----------------------------------------------------------------------
-inline void default16ColorTheme::setTermColors()
+void default16ColorTheme::setTermColors()
 {
   term =
   {
@@ -335,7 +335,7 @@ inline void default16ColorTheme::setTermColors()
   };
 }
 
-inline void default16ColorTheme::setDialogColors()
+void default16ColorTheme::setDialogColors()
 {
   dialog =
   {
@@ -346,7 +346,7 @@ inline void default16ColorTheme::setDialogColors()
   };
 }
 
-inline void default16ColorTheme::setTextColors()
+void default16ColorTheme::setTextColors()
 {
   text =
   {
@@ -359,7 +359,7 @@ inline void default16ColorTheme::setTextColors()
   };
 }
 
-inline void default16ColorTheme::setErrorBoxColors()
+void default16ColorTheme::setErrorBoxColors()
 {
   error_box =
   {
@@ -369,7 +369,7 @@ inline void default16ColorTheme::setErrorBoxColors()
   };
 }
 
-inline void default16ColorTheme::setTooltipColors()
+void default16ColorTheme::setTooltipColors()
 {
   tooltip =
   {
@@ -378,7 +378,7 @@ inline void default16ColorTheme::setTooltipColors()
   };
 }
 
-inline void default16ColorTheme::setShadowColors()
+void default16ColorTheme::setShadowColors()
 {
   shadow =
   {
@@ -387,7 +387,7 @@ inline void default16ColorTheme::setShadowColors()
   };
 }
 
-inline void default16ColorTheme::setCurrentElementColors()
+void default16ColorTheme::setCurrentElementColors()
 {
   current_element =
   {
@@ -403,7 +403,7 @@ inline void default16ColorTheme::setCurrentElementColors()
   };
 }
 
-inline void default16ColorTheme::setListColors()
+void default16ColorTheme::setListColors()
 {
   list =
   {
@@ -414,7 +414,7 @@ inline void default16ColorTheme::setListColors()
   };
 }
 
-inline void default16ColorTheme::setLabelColors()
+void default16ColorTheme::setLabelColors()
 {
   label =
   {
@@ -429,7 +429,7 @@ inline void default16ColorTheme::setLabelColors()
   };
 }
 
-inline void default16ColorTheme::setInputFieldColors()
+void default16ColorTheme::setInputFieldColors()
 {
   input_field =
   {
@@ -442,7 +442,7 @@ inline void default16ColorTheme::setInputFieldColors()
   };
 }
 
-inline void default16ColorTheme::setToggleButtonColors()
+void default16ColorTheme::setToggleButtonColors()
 {
   toggle_button =
   {
@@ -455,7 +455,7 @@ inline void default16ColorTheme::setToggleButtonColors()
   };
 }
 
-inline void default16ColorTheme::setButtonColors()
+void default16ColorTheme::setButtonColors()
 {
   button =
   {
@@ -469,7 +469,7 @@ inline void default16ColorTheme::setButtonColors()
   };
 }
 
-inline void default16ColorTheme::setTitleBarColors()
+void default16ColorTheme::setTitleBarColors()
 {
   title_bar =
   {
@@ -484,7 +484,7 @@ inline void default16ColorTheme::setTitleBarColors()
   };
 }
 
-inline void default16ColorTheme::setMenuColors()
+void default16ColorTheme::setMenuColors()
 {
   menu =
   {
@@ -499,7 +499,7 @@ inline void default16ColorTheme::setMenuColors()
   };
 }
 
-inline void default16ColorTheme::setStatusBarColors()
+void default16ColorTheme::setStatusBarColors()
 {
   status_bar =
   {
@@ -515,7 +515,7 @@ inline void default16ColorTheme::setStatusBarColors()
   };
 }
 
-inline void default16ColorTheme::setScrollBarColors()
+void default16ColorTheme::setScrollBarColors()
 {
   scroll_bar =
   {
@@ -528,7 +528,7 @@ inline void default16ColorTheme::setScrollBarColors()
   };
 }
 
-inline void default16ColorTheme::setProgressBarColors()
+void default16ColorTheme::setProgressBarColors()
 {
   progress_bar =
   {
@@ -555,7 +555,7 @@ default8ColorDarkTheme::~default8ColorDarkTheme() noexcept = default;
 
 // private methods of default8ColorDarkTheme
 //----------------------------------------------------------------------
-inline void default8ColorDarkTheme::setTermColors()
+void default8ColorDarkTheme::setTermColors()
 {
   term =
   {
@@ -564,7 +564,7 @@ inline void default8ColorDarkTheme::setTermColors()
   };
 }
 
-inline void default8ColorDarkTheme::setDialogColors()
+void default8ColorDarkTheme::setDialogColors()
 {
   dialog =
   {
@@ -575,7 +575,7 @@ inline void default8ColorDarkTheme::setDialogColors()
   };
 }
 
-inline void default8ColorDarkTheme::setTextColors()
+void default8ColorDarkTheme::setTextColors()
 {
   text =
   {
@@ -588,7 +588,7 @@ inline void default8ColorDarkTheme::setTextColors()
   };
 }
 
-inline void default8ColorDarkTheme::setErrorBoxColors()
+void default8ColorDarkTheme::setErrorBoxColors()
 {
   error_box =
   {
@@ -598,7 +598,7 @@ inline void default8ColorDarkTheme::setErrorBoxColors()
   };
 }
 
-inline void default8ColorDarkTheme::setTooltipColors()
+void default8ColorDarkTheme::setTooltipColors()
 {
   tooltip =
   {
@@ -607,7 +607,7 @@ inline void default8ColorDarkTheme::setTooltipColors()
   };
 }
 
-inline void default8ColorDarkTheme::setShadowColors()
+void default8ColorDarkTheme::setShadowColors()
 {
   shadow =
   {
@@ -616,7 +616,7 @@ inline void default8ColorDarkTheme::setShadowColors()
   };
 }
 
-inline void default8ColorDarkTheme::setCurrentElementColors()
+void default8ColorDarkTheme::setCurrentElementColors()
 {
   current_element =
   {
@@ -632,7 +632,7 @@ inline void default8ColorDarkTheme::setCurrentElementColors()
   };
 }
 
-inline void default8ColorDarkTheme::setListColors()
+void default8ColorDarkTheme::setListColors()
 {
   list =
   {
@@ -643,7 +643,7 @@ inline void default8ColorDarkTheme::setListColors()
   };
 }
 
-inline void default8ColorDarkTheme::setLabelColors()
+void default8ColorDarkTheme::setLabelColors()
 {
   label =
   {
@@ -658,7 +658,7 @@ inline void default8ColorDarkTheme::setLabelColors()
   };
 }
 
-inline void default8ColorDarkTheme::setInputFieldColors()
+void default8ColorDarkTheme::setInputFieldColors()
 {
   input_field =
   {
@@ -671,7 +671,7 @@ inline void default8ColorDarkTheme::setInputFieldColors()
   };
 }
 
-inline void default8ColorDarkTheme::setToggleButtonColors()
+void default8ColorDarkTheme::setToggleButtonColors()
 {
   toggle_button =
   {
@@ -684,7 +684,7 @@ inline void default8ColorDarkTheme::setToggleButtonColors()
   };
 }
 
-inline void default8ColorDarkTheme::setButtonColors()
+void default8ColorDarkTheme::setButtonColors()
 {
   button =
   {
@@ -698,7 +698,7 @@ inline void default8ColorDarkTheme::setButtonColors()
   };
 }
 
-inline void default8ColorDarkTheme::setTitleBarColors()
+void default8ColorDarkTheme::setTitleBarColors()
 {
   title_bar =
   {
@@ -713,7 +713,7 @@ inline void default8ColorDarkTheme::setTitleBarColors()
   };
 }
 
-inline void default8ColorDarkTheme::setMenuColors()
+void default8ColorDarkTheme::setMenuColors()
 {
   menu =
   {
@@ -728,7 +728,7 @@ inline void default8ColorDarkTheme::setMenuColors()
   };
 }
 
-inline void default8ColorDarkTheme::setStatusBarColors()
+void default8ColorDarkTheme::setStatusBarColors()
 {
   status_bar =
   {
@@ -744,7 +744,7 @@ inline void default8ColorDarkTheme::setStatusBarColors()
   };
 }
 
-inline void default8ColorDarkTheme::setScrollBarColors()
+void default8ColorDarkTheme::setScrollBarColors()
 {
   scroll_bar =
   {
@@ -757,7 +757,7 @@ inline void default8ColorDarkTheme::setScrollBarColors()
   };
 }
 
-inline void default8ColorDarkTheme::setProgressBarColors()
+void default8ColorDarkTheme::setProgressBarColors()
 {
   progress_bar =
   {
@@ -784,7 +784,7 @@ default16ColorDarkTheme::~default16ColorDarkTheme() noexcept = default;
 
 // private methods of default16ColorDarkTheme
 //----------------------------------------------------------------------
-inline void default16ColorDarkTheme::setTermColors()
+void default16ColorDarkTheme::setTermColors()
 {
   term =
   {
@@ -793,7 +793,7 @@ inline void default16ColorDarkTheme::setTermColors()
   };
 }
 
-inline void default16ColorDarkTheme::setDialogColors()
+void default16ColorDarkTheme::setDialogColors()
 {
   dialog =
   {
@@ -804,7 +804,7 @@ inline void default16ColorDarkTheme::setDialogColors()
   };
 }
 
-inline void default16ColorDarkTheme::setTextColors()
+void default16ColorDarkTheme::setTextColors()
 {
   text =
   {
@@ -817,7 +817,7 @@ inline void default16ColorDarkTheme::setTextColors()
   };
 }
 
-inline void default16ColorDarkTheme::setErrorBoxColors()
+void default16ColorDarkTheme::setErrorBoxColors()
 {
   error_box =
   {
@@ -827,7 +827,7 @@ inline void default16ColorDarkTheme::setErrorBoxColors()
   };
 }
 
-inline void default16ColorDarkTheme::setTooltipColors()
+void default16ColorDarkTheme::setTooltipColors()
 {
   tooltip =
   {
@@ -836,7 +836,7 @@ inline void default16ColorDarkTheme::setTooltipColors()
   };
 }
 
-inline void default16ColorDarkTheme::setShadowColors()
+void default16ColorDarkTheme::setShadowColors()
 {
   shadow =
   {
@@ -845,7 +845,7 @@ inline void default16ColorDarkTheme::setShadowColors()
   };
 }
 
-inline void default16ColorDarkTheme::setCurrentElementColors()
+void default16ColorDarkTheme::setCurrentElementColors()
 {
   current_element =
   {
@@ -861,7 +861,7 @@ inline void default16ColorDarkTheme::setCurrentElementColors()
   };
 }
 
-inline void default16ColorDarkTheme::setListColors()
+void default16ColorDarkTheme::setListColors()
 {
   list =
   {
@@ -872,7 +872,7 @@ inline void default16ColorDarkTheme::setListColors()
   };
 }
 
-inline void default16ColorDarkTheme::setLabelColors()
+void default16ColorDarkTheme::setLabelColors()
 {
   label =
   {
@@ -887,7 +887,7 @@ inline void default16ColorDarkTheme::setLabelColors()
   };
 }
 
-inline void default16ColorDarkTheme::setInputFieldColors()
+void default16ColorDarkTheme::setInputFieldColors()
 {
   input_field =
   {
@@ -900,7 +900,7 @@ inline void default16ColorDarkTheme::setInputFieldColors()
   };
 }
 
-inline void default16ColorDarkTheme::setToggleButtonColors()
+void default16ColorDarkTheme::setToggleButtonColors()
 {
   toggle_button =
   {
@@ -913,7 +913,7 @@ inline void default16ColorDarkTheme::setToggleButtonColors()
   };
 }
 
-inline void default16ColorDarkTheme::setButtonColors()
+void default16ColorDarkTheme::setButtonColors()
 {
   button =
   {
@@ -927,7 +927,7 @@ inline void default16ColorDarkTheme::setButtonColors()
   };
 }
 
-inline void default16ColorDarkTheme::setTitleBarColors()
+void default16ColorDarkTheme::setTitleBarColors()
 {
   title_bar =
   {
@@ -942,7 +942,7 @@ inline void default16ColorDarkTheme::setTitleBarColors()
   };
 }
 
-inline void default16ColorDarkTheme::setMenuColors()
+void default16ColorDarkTheme::setMenuColors()
 {
   menu =
   {
@@ -957,7 +957,7 @@ inline void default16ColorDarkTheme::setMenuColors()
   };
 }
 
-inline void default16ColorDarkTheme::setStatusBarColors()
+void default16ColorDarkTheme::setStatusBarColors()
 {
   status_bar =
   {
@@ -973,7 +973,7 @@ inline void default16ColorDarkTheme::setStatusBarColors()
   };
 }
 
-inline void default16ColorDarkTheme::setScrollBarColors()
+void default16ColorDarkTheme::setScrollBarColors()
 {
   scroll_bar =
   {
@@ -986,7 +986,7 @@ inline void default16ColorDarkTheme::setScrollBarColors()
   };
 }
 
-inline void default16ColorDarkTheme::setProgressBarColors()
+void default16ColorDarkTheme::setProgressBarColors()
 {
   progress_bar =
   {
