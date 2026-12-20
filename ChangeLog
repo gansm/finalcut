@@ -1,3 +1,6 @@
+2026-12-20  Markus Gans  <guru.mail@muenster.de>
+	* Extract common mouse protocol code into FMouseProtocolBase
+
 2026-12-19  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from lineedit.cpp
 	* Code extraction from flistbox.cpp
