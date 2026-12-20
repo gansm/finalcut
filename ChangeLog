@@ -1,6 +1,7 @@
 2026-12-20  Markus Gans  <guru.mail@muenster.de>
 	* Extract common mouse protocol code into FMouseProtocolBase
 	* Code extraction from fdialog.cpp
+	* Code extraction from fwidget.h
 
 2026-12-19  Markus Gans  <guru.mail@muenster.de>
 	* Code extraction from lineedit.cpp

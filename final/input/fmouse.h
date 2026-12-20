@@ -226,7 +226,7 @@ class FMouse : public FMouseData
     enum class MouseButton : uInt8
     {
       Left    = 0x00,
-      Button1 = 0x00,   
+      Button1 = 0x00,
       Middle  = 0x01,
       Button2 = 0x01,
       Right   = 0x02,

@@ -157,6 +157,7 @@ finalcutcoreinclude_HEADERS = \
 	core/fwidget_draw_shadow.h \
 	core/fwidget_flags.h \
 	core/fwidget_functions.h \
+	core/fwidget_types.h \
 	core/fwidgetcolors.h
 
 finalcutdialoginclude_HEADERS = \
