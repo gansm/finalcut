@@ -129,6 +129,7 @@ OBJS = \
 	core/fwidgetcolors.o \
 	dialog/fdialog.o \
 	dialog/fdialog_draw.o \
+	dialog/fdialog_input.o \
 	dialog/fdialog_menu.o \
 	dialog/ffiledialog.o \
 	dialog/fmessagebox.o \
