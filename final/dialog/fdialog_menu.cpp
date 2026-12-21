@@ -383,7 +383,7 @@ void FDialog::pressCloseButton (const MouseStates& ms)
   if ( ! isMouseOverCloseButton(ms) || ! title_bar.close_button_pressed )
     return;
 
-  setClickedWidget(nullptr);
+  clearClickedWidget();
   clearStatusBar();
 
   if ( isModal() )
@@ -484,7 +484,7 @@ void FDialog::cb_minimize()
 {
   dialog_menu.menu->unselectItem();
   dialog_menu.menu->hide();
-  setClickedWidget(nullptr);
+  clearClickedWidget();
   drawTitleBar();
   minimizeWindow();
   setZoomItem();
@@ -495,7 +495,7 @@ void FDialog::cb_zoom()
 {
   dialog_menu.menu->unselectItem();
   dialog_menu.menu->hide();
-  setClickedWidget(nullptr);
+  clearClickedWidget();
   drawTitleBar();
   zoomWindow();
   setMinimizeItem();
@@ -506,7 +506,7 @@ void FDialog::cb_close()
 {
   dialog_menu.menu->unselectItem();
   dialog_menu.menu->hide();
-  setClickedWidget(nullptr);
+  clearClickedWidget();
   drawTitleBar();
   clearStatusBar();
   close();

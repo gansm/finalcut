@@ -36,7 +36,7 @@ namespace finalcut
 //----------------------------------------------------------------------
 void FDialog::draw()
 {
-  if ( ! getMoveResizeWidget() )
+  if ( ! getMoveResizeWindow() )
   {
     delete tooltip;
     tooltip = nullptr;
@@ -64,11 +64,8 @@ void FDialog::draw()
 //----------------------------------------------------------------------
 void FDialog::drawDialogShadow()
 {
-  if ( FVTerm::getFOutput()->isMonochrome() && ! getFlags().shadow.trans_shadow )
-    return;
-
   if ( ! isMinimized() )
-    drawShadow(this);
+    drawWindowShadow();
 }
 
 
@@ -79,7 +76,7 @@ void FDialog::drawBorder()
   if ( ! hasBorder() )
     return;
 
-  if ( (getMoveResizeWidget() == this || ! position_data.resize_click_pos.isOrigin())
+  if ( (getMoveResizeWindow() == this || ! position_data.resize_click_pos.isOrigin())
     && ! isZoomed() )
   {
     const auto& wc_dialog = getColorTheme()->dialog;
@@ -92,9 +89,9 @@ void FDialog::drawBorder()
   box.scaleBy(0, -1);
 
   if ( FVTerm::getFOutput()->isNewFont() )
-    finalcut::drawNewFontUShapedBox(this, box);  // Draw a newfont U-shaped frame
+    drawWindowNewFontUShapedBorder(box);  // Draw a newfont U-shaped frame
   else
-    finalcut::drawBorder(this, box);
+    drawWindowBorder(box);
 }
 
 //----------------------------------------------------------------------

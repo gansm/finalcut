@@ -241,7 +241,7 @@ class FMouse : public FMouseData
       Right = 0x03
     };
 
-    enum KeyModifiers : uInt8
+    enum class KeyModifiers : uInt8
     {
       key_shift       = 0x04,
       key_meta        = 0x08,
@@ -371,7 +371,7 @@ inline auto FMouseGPM::isGpmMouseEnabled() const noexcept -> bool
 
 struct X11MouseStates
 {
-  enum : uInt8
+  enum class mouse : uInt8
   {
     button1              = 0x20,
     button2              = 0x21,
@@ -395,7 +395,7 @@ struct X11MouseStates
 
 struct SGRMouseStates
 {
-  enum : uInt8
+  enum class mouse : uInt8
   {
     button1              = 0x00,
     button2              = 0x01,
@@ -421,7 +421,7 @@ struct SGRMouseStates
 
 struct UrxvtMouseStates
 {
-  enum : uInt8
+  enum class mouse : uInt8
   {
     button1              = 0x20,
     button2              = 0x21,
@@ -443,19 +443,19 @@ struct UrxvtMouseStates
 // class FMouseProtocolBase
 //----------------------------------------------------------------------
 
-template <typename MouseProtocol>
+template <typename Protocol>
 class FMouseProtocolBase : public FMouse
 {
   protected:
     // Using-declaration
-    using protocol = MouseProtocol;
+    using protocol = Protocol;
 
     void setMoveState (const FPoint& mouse_position, int btn) noexcept
     {
-      const int mask = btn & MouseProtocol::button_mask;
+      const auto mask = btn & int(Protocol::mouse::button_mask);
 
-      if ( mask >= MouseProtocol::button1_move
-        && mask <= MouseProtocol::button3_move
+      if ( mask >= int(Protocol::mouse::button1_move)
+        && mask <= int(Protocol::mouse::button3_move)
         && ! mouse_position.isOrigin() )
       {
         getButtonState().mouse_moved = true;
@@ -464,20 +464,20 @@ class FMouseProtocolBase : public FMouse
 
     constexpr auto isMouseClickButton (const int btn) const noexcept -> bool
     {
-      return btn == MouseProtocol::button1
-          || btn == MouseProtocol::button2
-          || btn == MouseProtocol::button3
-          || btn == MouseProtocol::button1_move
-          || btn == MouseProtocol::button2_move
-          || btn == MouseProtocol::button3_move;
+      return btn == int(Protocol::mouse::button1)
+          || btn == int(Protocol::mouse::button2)
+          || btn == int(Protocol::mouse::button3)
+          || btn == int(Protocol::mouse::button1_move)
+          || btn == int(Protocol::mouse::button2_move)
+          || btn == int(Protocol::mouse::button3_move);
     }
 
     constexpr auto isMouseWheelButton (const int btn) const noexcept -> bool
     {
-      return btn == MouseProtocol::button_up
-          || btn == MouseProtocol::button_down
-          || btn == MouseProtocol::button_left
-          || btn == MouseProtocol::button_right;
+      return btn == int(Protocol::mouse::button_up)
+          || btn == int(Protocol::mouse::button_down)
+          || btn == int(Protocol::mouse::button_left)
+          || btn == int(Protocol::mouse::button_right);
     }
 
     auto noChanges (const FPoint& mouse_position, uChar btn) const noexcept -> bool
@@ -490,8 +490,19 @@ class FMouseProtocolBase : public FMouse
           && btn == button_state;
     }
 
+    inline auto getProtocolButtonState() const noexcept -> const uChar
+    {
+      return button_state;
+    }
+
+    inline void setProtocolButtonState (uChar state) noexcept
+    {
+      button_state = state;
+    }
+
+  private:
     // Data member
-    uChar  button_state{protocol::all_buttons_released};
+    uChar  button_state{uChar(protocol::mouse::all_buttons_released)};
 };
 
 //----------------------------------------------------------------------

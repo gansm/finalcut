@@ -310,23 +310,23 @@ class default8ColorTheme final : public FDefaultColorTheme
     auto getClassName() const -> FString override;
 
   private:
-    void setTermColors() final;
-    void setDialogColors() final;
-    void setTextColors() final;
-    void setErrorBoxColors() final;
-    void setTooltipColors() final;
-    void setShadowColors() final;
-    void setCurrentElementColors() final;
-    void setListColors() final;
-    void setLabelColors() final;
-    void setInputFieldColors() final;
-    void setToggleButtonColors() final;
-    void setButtonColors() final;
-    void setTitleBarColors() final;
-    void setMenuColors() final;
-    void setStatusBarColors() final;
-    void setScrollBarColors() final;
-    void setProgressBarColors() final;
+    void setTermColors() override;
+    void setDialogColors() override;
+    void setTextColors() override;
+    void setErrorBoxColors() override;
+    void setTooltipColors() override;
+    void setShadowColors() override;
+    void setCurrentElementColors() override;
+    void setListColors() override;
+    void setLabelColors() override;
+    void setInputFieldColors() override;
+    void setToggleButtonColors() override;
+    void setButtonColors() override;
+    void setTitleBarColors() override;
+    void setMenuColors() override;
+    void setStatusBarColors() override;
+    void setScrollBarColors() override;
+    void setProgressBarColors() override;
 };
 
 // default8ColorTheme inline functions
@@ -372,23 +372,23 @@ class default16ColorTheme final : public FDefaultColorTheme
     void setColorTheme() override;
 
   private:
-    void setTermColors() final;
-    void setDialogColors() final;
-    void setTextColors() final;
-    void setErrorBoxColors() final;
-    void setTooltipColors() final;
-    void setShadowColors() final;
-    void setCurrentElementColors() final;
-    void setListColors() final;
-    void setLabelColors() final;
-    void setInputFieldColors() final;
-    void setToggleButtonColors() final;
-    void setButtonColors() final;
-    void setTitleBarColors() final;
-    void setMenuColors() final;
-    void setStatusBarColors() final;
-    void setScrollBarColors() final;
-    void setProgressBarColors() final;
+    void setTermColors() override;
+    void setDialogColors() override;
+    void setTextColors() override;
+    void setErrorBoxColors() override;
+    void setTooltipColors() override;
+    void setShadowColors() override;
+    void setCurrentElementColors() override;
+    void setListColors() override;
+    void setLabelColors() override;
+    void setInputFieldColors() override;
+    void setToggleButtonColors() override;
+    void setButtonColors() override;
+    void setTitleBarColors() override;
+    void setMenuColors() override;
+    void setStatusBarColors() override;
+    void setScrollBarColors() override;
+    void setProgressBarColors() override;
 };
 
 // default16ColorTheme inline functions
@@ -432,23 +432,23 @@ class default8ColorDarkTheme final : public FDefaultColorTheme
     auto getClassName() const -> FString override;
 
   private:
-    void setTermColors() final;
-    void setDialogColors() final;
-    void setTextColors() final;
-    void setErrorBoxColors() final;
-    void setTooltipColors() final;
-    void setShadowColors() final;
-    void setCurrentElementColors() final;
-    void setListColors() final;
-    void setLabelColors() final;
-    void setInputFieldColors() final;
-    void setToggleButtonColors() final;
-    void setButtonColors() final;
-    void setTitleBarColors() final;
-    void setMenuColors() final;
-    void setStatusBarColors() final;
-    void setScrollBarColors() final;
-    void setProgressBarColors() final;
+    void setTermColors() override;
+    void setDialogColors() override;
+    void setTextColors() override;
+    void setErrorBoxColors() override;
+    void setTooltipColors() override;
+    void setShadowColors() override;
+    void setCurrentElementColors() override;
+    void setListColors() override;
+    void setLabelColors() override;
+    void setInputFieldColors() override;
+    void setToggleButtonColors() override;
+    void setButtonColors() override;
+    void setTitleBarColors() override;
+    void setMenuColors() override;
+    void setStatusBarColors() override;
+    void setScrollBarColors() override;
+    void setProgressBarColors() override;
 };
 
 // default8ColorDarkTheme inline functions
@@ -492,23 +492,23 @@ class default16ColorDarkTheme final : public FDefaultColorTheme
     auto getClassName() const -> FString override;
 
   private:
-    void setTermColors() final;
-    void setDialogColors() final;
-    void setTextColors() final;
-    void setErrorBoxColors() final;
-    void setTooltipColors() final;
-    void setShadowColors() final;
-    void setCurrentElementColors() final;
-    void setListColors() final;
-    void setLabelColors() final;
-    void setInputFieldColors() final;
-    void setToggleButtonColors() final;
-    void setButtonColors() final;
-    void setTitleBarColors() final;
-    void setMenuColors() final;
-    void setStatusBarColors() final;
-    void setScrollBarColors() final;
-    void setProgressBarColors() final;
+    void setTermColors() override;
+    void setDialogColors() override;
+    void setTextColors() override;
+    void setErrorBoxColors() override;
+    void setTooltipColors() override;
+    void setShadowColors() override;
+    void setCurrentElementColors() override;
+    void setListColors() override;
+    void setLabelColors() override;
+    void setInputFieldColors() override;
+    void setToggleButtonColors() override;
+    void setButtonColors() override;
+    void setTitleBarColors() override;
+    void setMenuColors() override;
+    void setStatusBarColors() override;
+    void setScrollBarColors() override;
+    void setProgressBarColors() override;
 };
 
 // default16ColorDarkTheme inline functions

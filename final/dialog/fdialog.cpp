@@ -550,6 +550,12 @@ inline void FDialog::recoverBackgroundAfterMove ( const FPoint& delta_pos
 }
 
 //----------------------------------------------------------------------
+void FDialog::clearClickedWidget() const
+{
+  FWidget::setClickedWidget(nullptr);
+}
+
+//----------------------------------------------------------------------
 void FDialog::setCursorToFocusWidget()
 {
   // Set the cursor to the focus widget

@@ -245,29 +245,34 @@ class FString
 
     // Comparison operator friends
     #define FSTRING_DEFINE_CMP_OP(OP)                                                 \
+      /* Compare FString with FString */                                              \
       friend inline auto operator OP (const FString& lhs, const FString& rhs) -> bool \
       {                                                                               \
         return lhs.string OP rhs.string;                                              \
       }                                                                               \
                                                                                       \
+      /* Compare FString with char* */                                                \
       template <typename CharT, enable_if_char_ptr_t<CharT> = nullptr>                \
       friend inline auto operator OP (const FString& lhs, const CharT& rhs) -> bool   \
       {                                                                               \
         return lhs.internal_compare(rhs) OP 0;                                        \
       }                                                                               \
                                                                                       \
+      /* Compare FString with char[] */                                               \
       template <typename CharT, enable_if_char_array_t<CharT> = nullptr>              \
       friend inline auto operator OP (const FString& lhs, const CharT& rhs) -> bool   \
       {                                                                               \
         return lhs.internal_compare(rhs) OP 0;                                        \
       }                                                                               \
                                                                                       \
+      /* Compare FString with wchar_t* */                                             \
       template <typename CharT, enable_if_wchar_ptr_t<CharT> = nullptr>               \
       friend inline auto operator OP (const FString& lhs, const CharT& rhs) -> bool   \
       {                                                                               \
         return lhs.internal_compare(rhs) OP 0;                                        \
       }                                                                               \
                                                                                       \
+      /* Compare FString with wchar_t[] */                                            \
       template <typename CharT, enable_if_wchar_array_t<CharT> = nullptr>             \
       friend inline auto operator OP (const FString& lhs, const CharT& rhs) -> bool   \
       {                                                                               \

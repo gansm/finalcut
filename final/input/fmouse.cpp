@@ -367,10 +367,15 @@ auto FMouse::isDblclickTimeout (const TimeValue& time) const -> bool
 //----------------------------------------------------------------------
 void FMouse::setKeyState (int btn) noexcept
 {
+  const auto has_modifier = [btn] (KeyModifiers mod) noexcept
+  {
+    return (btn & static_cast<int>(mod)) == static_cast<int>(mod);
+  };
+
   auto& state = getButtonState();
-  state.shift_button   = (btn & key_shift) == key_shift;
-  state.meta_button    = (btn & key_meta) == key_meta;
-  state.control_button = (btn & key_ctrl) == key_ctrl;
+  state.shift_button   = has_modifier(KeyModifiers::key_shift);
+  state.meta_button    = has_modifier(KeyModifiers::key_meta);
+  state.control_button = has_modifier(KeyModifiers::key_ctrl);
 }
 
 //----------------------------------------------------------------------
@@ -764,7 +769,7 @@ void FMouseX11::processEvent (const TimeValue& time)
   clearButtonState();
   setKeyState (btn);
   setMoveState (mouse_position, btn);
-  setButtonState (btn & protocol::button_mask, time);
+  setButtonState (btn & int(protocol::mouse::button_mask), time);
 
   if ( noChanges(mouse_position, uChar(btn)) )
   {
@@ -776,7 +781,7 @@ void FMouseX11::processEvent (const TimeValue& time)
   setEvent();
   setPos (FPoint{x, y});
   // Get the button state from string
-  button_state = uChar(btn);
+  setProtocolButtonState(uChar(btn));
   // Delete already interpreted data
   x11_mouse[0] = '\0';
 }
@@ -820,7 +825,7 @@ void FMouseX11::setButtonState (const int btn, const TimeValue& time) noexcept
   {
     handleMouseClickButton (btn, time);
   }
-  else if ( btn == protocol::all_buttons_released )
+  else if ( btn == int(protocol::mouse::all_buttons_released) )
   {
     handleButtonRelease();
   }
@@ -834,7 +839,7 @@ void FMouseX11::setButtonState (const int btn, const TimeValue& time) noexcept
 void FMouseX11::handleButton1Pressed (const TimeValue& time) noexcept
 {
   if ( getPos() == getNewPos()
-    && button_state == protocol::all_buttons_released
+    && getProtocolButtonState() == int(protocol::mouse::all_buttons_released)
     && ! isDblclickTimeout(getMousePressedTime()) )
   {
     resetMousePressedTime();
@@ -850,7 +855,7 @@ void FMouseX11::handleButton1Pressed (const TimeValue& time) noexcept
 //----------------------------------------------------------------------
 void FMouseX11::handleButtonRelease() noexcept
 {
-  handleMouseButtonRelease ( button_state & protocol::button_mask );
+  handleMouseButtonRelease ( getProtocolButtonState() & int(protocol::mouse::button_mask) );
 }
 
 
@@ -924,10 +929,10 @@ void FMouseSGR::processEvent (const TimeValue& time)
   setKeyState (token.btn);
   setMoveState (mouse_position, token.btn);
 
-  if ( *token.iter == protocol::pressed )
-    setPressedButtonState (token.btn & protocol::button_mask, time);
+  if ( *token.iter == int(protocol::mouse::pressed) )
+    setPressedButtonState (token.btn & int(protocol::mouse::button_mask), time);
   else  // *token.p == released
-    setReleasedButtonState (token.btn & protocol::button_mask);
+    setReleasedButtonState (token.btn & int(protocol::mouse::button_mask));
 
   if ( noChanges(mouse_position, uChar(((*token.iter & 0x20) << 2) + token.btn)) )
   {
@@ -939,7 +944,7 @@ void FMouseSGR::processEvent (const TimeValue& time)
   setEvent();
   useNewPos();
   // Get the button state from string
-  button_state = uChar(((*token.iter & 0x20) << 2) + token.btn);
+  setProtocolButtonState(uChar(((*token.iter & 0x20) << 2) + token.btn));
   // Delete already interpreted data
   sgr_mouse[0] = '\0';
 }
@@ -1021,7 +1026,7 @@ void FMouseSGR::setPressedButtonState ( const int btn
 void FMouseSGR::handleButton1Pressed (const TimeValue& time) noexcept
 {
   if ( getPos() == getNewPos()
-    && (((button_state & 0x80) >> 2) + 'M') == protocol::released
+    && (((getProtocolButtonState() & 0x80) >> 2) + 'M') == int(protocol::mouse::released)
     && ! isDblclickTimeout(getMousePressedTime()) )
   {
     resetMousePressedTime();
@@ -1039,21 +1044,22 @@ void FMouseSGR::setReleasedButtonState (const int btn) noexcept
 {
   // Gets the extended x11 mouse mode (SGR) status for released buttons
 
-  switch ( btn )
+  constexpr int btn_mask{0x03};
+  const auto mouse_button = MouseButton(btn & btn_mask);
+  auto& state = getButtonState();
+
+  switch ( mouse_button )
   {
-    case protocol::button1:
-    case protocol::button1_move:
-      getButtonState().left_button = State::Released;
+    case MouseButton::Left:
+      state.left_button = State::Released;
       break;
 
-    case protocol::button2:
-    case protocol::button2_move:
-      getButtonState().middle_button = State::Released;
+    case MouseButton::Middle:
+      state.middle_button = State::Released;
       break;
 
-    case protocol::button3:
-    case protocol::button3_move:
-      getButtonState().right_button = State::Released;
+    case MouseButton::Right:
+      state.right_button = State::Released;
       break;
 
     default:
@@ -1133,7 +1139,7 @@ void FMouseUrxvt::processEvent (const TimeValue& time)
   clearButtonState();
   setKeyState (token.btn);
   setMoveState (mouse_position, token.btn);
-  setButtonState (token.btn & protocol::button_mask, time);
+  setButtonState (token.btn & int(protocol::mouse::button_mask), time);
 
   if ( noChanges(mouse_position, uChar(token.btn)) )
   {
@@ -1144,7 +1150,7 @@ void FMouseUrxvt::processEvent (const TimeValue& time)
 
   setEvent();
   useNewPos();
-  button_state = uChar(token.btn);
+  setProtocolButtonState(uChar(token.btn));
   // Delete already interpreted data
   urxvt_mouse[0] = '\0';
 }
@@ -1202,7 +1208,7 @@ inline void FMouseUrxvt::adjustAndSetPosition (FMouseUrxvt::Tokens& token)
 //----------------------------------------------------------------------
 bool FMouseUrxvt::isLeftDoubleClick() const noexcept
 {
-  return button_state == protocol::all_buttons_released
+  return getProtocolButtonState() == int(protocol::mouse::all_buttons_released)
       && getPos() == getNewPos()
       && ! isDblclickTimeout(getMousePressedTime());
 }
@@ -1248,7 +1254,7 @@ void FMouseUrxvt::handleMouseClickButton ( int btn
 //----------------------------------------------------------------------
 void FMouseUrxvt::handleButtonRelease() noexcept
 {
-  handleMouseButtonRelease ( button_state & protocol::button_mask );
+  handleMouseButtonRelease ( getProtocolButtonState() & int(protocol::mouse::button_mask) );
 }
 
 //----------------------------------------------------------------------
@@ -1260,7 +1266,7 @@ void FMouseUrxvt::setButtonState (const int btn, const TimeValue& time) noexcept
   {
     handleMouseClickButton (btn, time);
   }
-  else if ( btn == protocol::all_buttons_released )
+  else if ( btn == int(protocol::mouse::all_buttons_released) )
   {
     handleButtonRelease();
   }

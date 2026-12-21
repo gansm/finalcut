@@ -129,7 +129,7 @@ void FToolTip::draw()
   clearRegion();
 
   if ( border )
-    drawBorder();
+    drawWindowBorder();
 
   for (const auto& line : text_components)
   {

@@ -467,6 +467,36 @@ void FWindow::adjustSize()
 }
 
 //----------------------------------------------------------------------
+auto FWindow::getMoveResizeWindow() -> FWindow*
+{
+  return static_cast<FWindow*>(getMoveResizeWidget());
+}
+
+//----------------------------------------------------------------------
+void FWindow::drawWindowBorder()
+{
+  drawBorder();
+}
+
+//----------------------------------------------------------------------
+void FWindow::drawWindowBorder (const FRect& box)
+{
+  finalcut::drawBorder(this, box);
+}
+
+//----------------------------------------------------------------------
+void FWindow::drawWindowNewFontUShapedBorder (const FRect& box)
+{
+  finalcut::drawNewFontUShapedBox(this, box);  // Draw a newfont U-shaped frame
+}
+
+//----------------------------------------------------------------------
+void FWindow::drawWindowShadow()
+{
+  drawShadow(this);
+}
+
+//----------------------------------------------------------------------
 auto FWindow::event (FEvent* ev) -> bool
 {
   const auto event_type = ev->getType();

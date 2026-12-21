@@ -51,7 +51,7 @@ void FDialog::onKeyPress (FKeyEvent* ev)
   }
 
   // Dialog move and resize functions
-  if ( getMoveResizeWidget() )
+  if ( getMoveResizeWindow() )
     moveSizeKey(ev);
 
   if ( this == getMainWidget() )
@@ -154,7 +154,7 @@ void FDialog::onMouseDoubleClick (FMouseEvent* ev)
     if ( window_focus_widget )
       window_focus_widget->setFocus();
 
-    setClickedWidget(nullptr);
+    clearClickedWidget();
     clearStatusBar();
 
     if ( isModal() )
