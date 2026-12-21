@@ -120,6 +120,7 @@ OBJS = \
 	core/fstartoptions.o \
 	core/ftimer.o \
 	core/fwidget.o \
+	core/fwidget_colors.o \
 	core/fwidget_draw.o \
 	core/fwidget_draw_border.o \
 	core/fwidget_draw_shadow.o \

@@ -20,8 +20,11 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
+#include "final/core/fapplication.h"
 #include "final/core/fevent.h"
 #include "final/core/fwidget.h"
+#include "final/widget/fstatusbar.h"
+#include "final/widget/fwindow.h"
 
 namespace finalcut
 {
@@ -31,6 +34,72 @@ namespace finalcut
 //----------------------------------------------------------------------
 
 // public methods of FWidget
+//----------------------------------------------------------------------
+auto FWidget::close() -> bool
+{
+  // Sends a close event and quits the application on acceptance
+
+  FCloseEvent ev(Event::Close);
+  FApplication::sendEvent(this, &ev);
+
+  if ( ! ev.isAccepted() )
+    return false;
+
+  if ( this == getMainWidget() )
+    quit();
+  else
+  {
+    hide();
+    auto app_object = FApplication::getApplicationObject();
+
+    if ( app_object && ! flags.visibility.modal )
+      app_object->addClose(this);
+  }
+
+  return true;
+}
+
+//----------------------------------------------------------------------
+void FWidget::addAccelerator (FKey key, FWidget* obj) &
+{
+  // Adding a keyboard accelerator for the given widget
+
+  auto widget = static_cast<FWidget*>(FWindow::getWindowWidget(obj));
+  FAccelerator accel = { key, obj };
+
+  if ( ! widget || widget == status_bar
+    || (menu_bar && widget == menu_bar->asWidget()) )
+    widget = getRootWidget();
+
+  if ( widget )
+    widget->accelerator_list.push_back(accel);
+}
+
+//----------------------------------------------------------------------
+void FWidget::delAccelerator (FWidget* obj) &
+{
+  // Deletes all accelerators of the given widget
+
+  auto widget = static_cast<FWidget*>(FWindow::getWindowWidget(this));
+
+  if ( ! widget || widget == status_bar
+    || (menu_bar && widget == menu_bar->asWidget()) )
+    widget = getRootWidget();
+
+  if ( ! widget || widget->accelerator_list.empty() )
+    return;
+
+  auto iter = widget->accelerator_list.cbegin();
+
+  while ( iter != widget->accelerator_list.cend() )
+  {
+    if ( iter->object == obj )
+      iter = widget->accelerator_list.erase(iter);
+    else
+      ++iter;
+  }
+}
+
 //----------------------------------------------------------------------
 auto FWidget::event (FEvent* ev) -> bool
 {
@@ -365,6 +434,89 @@ void FWidget::mapWidgetEvents()
       }
     }
   } );
+}
+
+//----------------------------------------------------------------------
+void FWidget::KeyPressEvent (FKeyEvent* kev)
+{
+  auto change_focus = [this] (const auto& key)
+  {
+    if ( isFocusNextKey(key) )
+      return focusNextChild();
+
+    if ( isFocusPrevKey(key) )
+      return focusPrevChild();
+
+    return false;
+  };
+
+  FWidget* widget(this);
+
+  while ( widget )
+  {
+    widget->onKeyPress(kev);
+
+    if ( ! kev->isAccepted() && change_focus(kev->key()) )
+      return;
+
+    if ( kev->isAccepted()
+      || widget->isRootWidget()
+      || widget->getFlags().visibility.modal )
+      return;
+
+    widget = widget->getParentWidget();
+  }
+}
+
+//----------------------------------------------------------------------
+void FWidget::KeyDownEvent (FKeyEvent* kev)
+{
+  FWidget* widget(this);
+
+  while ( widget )
+  {
+    widget->onKeyDown(kev);
+
+    if ( kev->isAccepted() || widget->isRootWidget() )
+      break;
+
+    widget = widget->getParentWidget();
+  }
+}
+
+//----------------------------------------------------------------------
+void FWidget::emitWheelCallback (const FWheelEvent* ev) const
+{
+  const auto& wheel = ev->getWheel();
+
+  if ( wheel == MouseWheel::Up )
+    emitCallback("mouse-wheel-up");
+  else if ( wheel == MouseWheel::Down )
+    emitCallback("mouse-wheel-down");
+}
+
+//----------------------------------------------------------------------
+void FWidget::processDestroy() const
+{
+  emitCallback("destroy");
+}
+
+//----------------------------------------------------------------------
+void FWidget::removeQueuedEvent() const
+{
+  auto app_object = FApplication::getApplicationObject();
+
+  if ( app_object )
+    app_object->removeQueuedEvent(this);
+}
+
+//----------------------------------------------------------------------
+void FWidget::removeQueuedDraw() const
+{
+  auto app_object = FApplication::getApplicationObject();
+
+  if ( app_object )
+    app_object->removeQueuedDraw(this);
 }
 
 }  // namespace finalcut

@@ -24,8 +24,6 @@
 #include <vector>
 
 #include "final/core/fapplication.h"
-#include "final/core/fstartoptions.h"
-#include "final/core/fwidgetcolors.h"
 #include "final/core/fwidget.h"
 #include "final/menu/fmenubar.h"
 #include "final/output/tty/ftermdata.h"
@@ -175,13 +173,6 @@ auto FWidget::getParentWidget() const -> FWidget*
 }
 
 //----------------------------------------------------------------------
-auto FWidget::getColorTheme() -> std::shared_ptr<FWidgetColors>&
-{
-  static const auto& color_theme = std::make_unique<std::shared_ptr<FWidgetColors>>();
-  return *color_theme;
-}
-
-//----------------------------------------------------------------------
 void FWidget::setMainWidget (FWidget* obj)
 {
   main_widget = obj;
@@ -261,133 +252,9 @@ auto FWidget::acceptPadding() -> bool
 }
 
 //----------------------------------------------------------------------
-void FWidget::setForegroundColor (FColor color)
-{
-  // valid colors -1..255
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
-    foreground_color = color;
-}
-
-//----------------------------------------------------------------------
-void FWidget::setBackgroundColor (FColor color)
-{
-  // valid colors -1..255
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
-    background_color = color;
-}
-
-//----------------------------------------------------------------------
-void FWidget::resetColors()
-{
-  if ( ! hasChildren() )
-    return;
-
-  for (auto* child : getChildren())
-  {
-    if ( child->isWidget() )
-    {
-      auto widget = static_cast<FWidget*>(child);
-      widget->resetColors();
-    }
-  }
-}
-
-//----------------------------------------------------------------------
-void FWidget::useParentWidgetColor()
-{
-  const auto& parent_widget = getParentWidget();
-
-  if ( parent_widget )
-  {
-    setForegroundColor (parent_widget->getForegroundColor());
-    setBackgroundColor (parent_widget->getBackgroundColor());
-  }
-  else  // Fallback
-  {
-    const auto& wc_dialog = getColorTheme()->dialog;
-    setForegroundColor (wc_dialog.fg);
-    setBackgroundColor (wc_dialog.bg);
-  }
-
-  setColor();
-}
-
-//----------------------------------------------------------------------
-void FWidget::setColor() const
-{
-  // Changes colors to the widget default colors
-  setColor (foreground_color, background_color);
-}
-//----------------------------------------------------------------------
-auto FWidget::close() -> bool
-{
-  // Sends a close event and quits the application on acceptance
-
-  FCloseEvent ev(Event::Close);
-  FApplication::sendEvent(this, &ev);
-
-  if ( ! ev.isAccepted() )
-    return false;
-
-  if ( this == getMainWidget() )
-    quit();
-  else
-  {
-    hide();
-    auto app_object = FApplication::getApplicationObject();
-
-    if ( app_object && ! flags.visibility.modal )
-      app_object->addClose(this);
-  }
-
-  return true;
-}
-
-//----------------------------------------------------------------------
 void FWidget::clearStatusBarMessage()
 {
   status_bar_message.clear();
-}
-
-//----------------------------------------------------------------------
-void FWidget::addAccelerator (FKey key, FWidget* obj) &
-{
-  // Adding a keyboard accelerator for the given widget
-
-  auto widget = static_cast<FWidget*>(FWindow::getWindowWidget(obj));
-  FAccelerator accel = { key, obj };
-
-  if ( ! widget || widget == status_bar
-    || (menu_bar && widget == menu_bar->asWidget()) )
-    widget = getRootWidget();
-
-  if ( widget )
-    widget->accelerator_list.push_back(accel);
-}
-
-//----------------------------------------------------------------------
-void FWidget::delAccelerator (FWidget* obj) &
-{
-  // Deletes all accelerators of the given widget
-
-  auto widget = static_cast<FWidget*>(FWindow::getWindowWidget(this));
-
-  if ( ! widget || widget == status_bar
-    || (menu_bar && widget == menu_bar->asWidget()) )
-    widget = getRootWidget();
-
-  if ( ! widget || widget->accelerator_list.empty() )
-    return;
-
-  auto iter = widget->accelerator_list.cbegin();
-
-  while ( iter != widget->accelerator_list.cend() )
-  {
-    if ( iter->object == obj )
-      iter = widget->accelerator_list.erase(iter);
-    else
-      ++iter;
-  }
 }
 
 //----------------------------------------------------------------------
@@ -504,130 +371,6 @@ void FWidget::finish()
   delete always_on_top_list;
   always_on_top_list = nullptr;
   internal::var::root_widget = nullptr;
-}
-
-//----------------------------------------------------------------------
-void FWidget::KeyPressEvent (FKeyEvent* kev)
-{
-  auto change_focus = [this] (const auto& key)
-  {
-    if ( isFocusNextKey(key) )
-      return focusNextChild();
-
-    if ( isFocusPrevKey(key) )
-      return focusPrevChild();
-
-    return false;
-  };
-
-  FWidget* widget(this);
-
-  while ( widget )
-  {
-    widget->onKeyPress(kev);
-
-    if ( ! kev->isAccepted() && change_focus(kev->key()) )
-      return;
-
-    if ( kev->isAccepted()
-      || widget->isRootWidget()
-      || widget->getFlags().visibility.modal )
-      return;
-
-    widget = widget->getParentWidget();
-  }
-}
-
-//----------------------------------------------------------------------
-void FWidget::KeyDownEvent (FKeyEvent* kev)
-{
-  FWidget* widget(this);
-
-  while ( widget )
-  {
-    widget->onKeyDown(kev);
-
-    if ( kev->isAccepted() || widget->isRootWidget() )
-      break;
-
-    widget = widget->getParentWidget();
-  }
-}
-
-//----------------------------------------------------------------------
-void FWidget::emitWheelCallback (const FWheelEvent* ev) const
-{
-  const auto& wheel = ev->getWheel();
-
-  if ( wheel == MouseWheel::Up )
-    emitCallback("mouse-wheel-up");
-  else if ( wheel == MouseWheel::Down )
-    emitCallback("mouse-wheel-down");
-}
-
-//----------------------------------------------------------------------
-void FWidget::processDestroy() const
-{
-  emitCallback("destroy");
-}
-
-//----------------------------------------------------------------------
-inline auto FWidget::isDefaultTheme() -> bool
-{
-  FStringList default_themes
-  {
-    "default8ColorTheme",
-    "default16ColorTheme",
-    "default8ColorDarkTheme",
-    "default16ColorDarkTheme"
-  };
-
-  auto iter = std::find ( default_themes.cbegin()
-                        , default_themes.cend()
-                        , getColorTheme()->getClassName() );
-  return iter != default_themes.cend();  // Default theme found
-}
-
-//----------------------------------------------------------------------
-void FWidget::initColorTheme()
-{
-  // Sets the default color theme
-
-  if ( getColorTheme().use_count() > 0 && ! isDefaultTheme() )
-    return;  // A user theme is in use
-
-  if ( FStartOptions::getInstance().bits.dark_theme )
-  {
-    if ( FVTerm::getFOutput()->getMaxColor() < 16 )  // for 8 color mode
-      setColorTheme<default8ColorDarkTheme>();
-    else
-      setColorTheme<default16ColorDarkTheme>();
-  }
-  else  // Default theme
-  {
-    if ( FVTerm::getFOutput()->getMaxColor() < 16 )  // for 8 color mode
-      setColorTheme<default8ColorTheme>();
-    else
-      setColorTheme<default16ColorTheme>();
-  }
-}
-
-//----------------------------------------------------------------------
-void FWidget::removeQueuedEvent() const
-{
-  auto app_object = FApplication::getApplicationObject();
-
-  if ( app_object )
-    app_object->removeQueuedEvent(this);
-}
-
-//----------------------------------------------------------------------
-void FWidget::removeQueuedDraw() const
-{
-  auto app_object = FApplication::getApplicationObject();
-
-  if ( app_object )
-    app_object->removeQueuedDraw(this);
 }
 
 //----------------------------------------------------------------------
