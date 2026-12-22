@@ -638,7 +638,7 @@ void FWidgetTest::noArgumentTest()
 
   // Set the moving or resizing widget
   CPPUNIT_ASSERT ( wdgt.getMoveResizeWidget() == nullptr );
-  wdgt.setMoveSizeWidget(&wdgt);
+  wdgt.setMoveResizeWidget(&wdgt);
   CPPUNIT_ASSERT ( wdgt.getMoveResizeWidget() == &wdgt );
 
   // Menu bar and status bar

@@ -67,12 +67,10 @@ FDialog::~FDialog()  // destructor
   if ( ! FApplication::isQuit() )
     switchToPrevWindow(this);
 
-  auto has_entry = bool( getDialogList() && ! getDialogList()->empty() );
   delDialog(this);
-  auto fapp = FApplication::getApplicationObject();
 
-  if ( fapp && has_entry && noVisibleDialog() )
-    fapp->emitCallback("last-dialog-closed");
+  if ( noVisibleDialog() )
+    notifyLastDialogClosed();
 }
 
 
@@ -134,8 +132,8 @@ void FDialog::setBorder (bool state)
 void FDialog::resetColors()
 {
   const auto& wc_dialog = getColorTheme()->dialog;
-  FWidget::setForegroundColor (wc_dialog.fg);
-  FWidget::setBackgroundColor (wc_dialog.bg);
+  setForegroundColor (wc_dialog.fg);
+  setBackgroundColor (wc_dialog.bg);
   FWidget::resetColors();
 }
 
@@ -170,27 +168,20 @@ void FDialog::show()
 
   FWindow::show();
 
-  if ( isModal() && ! FApplication::isQuit() )
-  {
-    auto fapp = FApplication::getApplicationObject();
-    fapp->enterLoop();
-
-    if ( this == getMainWidget() )
-      fapp->quit();
-  }
+  if ( isModal() )
+    enterModalLoop();
 }
 
 //----------------------------------------------------------------------
 void FDialog::hide()
 {
   FWindow::hide();
-  auto fapp = FApplication::getApplicationObject();
 
   if ( noVisibleDialog() )
-     fapp->emitCallback("last-dialog-closed");
+     notifyLastDialogClosed();
 
   if ( isModal() )
-    fapp->exitLoop();
+    exitModalLoop();
 }
 
 //----------------------------------------------------------------------
@@ -427,7 +418,7 @@ void FDialog::activateDialog()
   if ( isWindowActive() )
     return;
 
-  auto old_focus = FWidget::getFocusWidget();
+  auto old_focus = getFocusWidget();
   auto win_focus = getWindowFocusWidget();
   setActiveWindow(this);
   setFocus();
@@ -496,11 +487,11 @@ void FDialog::init()
   setActiveWindow(this);
   setTransparentShadow();
   FDialog::resetColors();
-  auto old_focus = FWidget::getFocusWidget();
+  auto old_focus = getFocusWidget();
 
   if ( old_focus )
   {
-    FWidget::setFocus();
+    setFocus();
     old_focus->redraw();
   }
 
@@ -552,7 +543,7 @@ inline void FDialog::recoverBackgroundAfterMove ( const FPoint& delta_pos
 //----------------------------------------------------------------------
 void FDialog::clearClickedWidget() const
 {
-  FWidget::setClickedWidget(nullptr);
+  setClickedWidget(nullptr);
 }
 
 //----------------------------------------------------------------------
@@ -560,7 +551,7 @@ void FDialog::setCursorToFocusWidget()
 {
   // Set the cursor to the focus widget
 
-  auto focus = FWidget::getFocusWidget();
+  auto focus = getFocusWidget();
 
   if ( focus
     && focus->isShown()
@@ -612,6 +603,35 @@ auto FDialog::noVisibleDialog() const -> bool
   }
 
   return true;
+}
+
+//----------------------------------------------------------------------
+void FDialog::enterModalLoop()
+{
+  if ( FApplication::isQuit() )
+    return;
+
+  if ( auto fapp = FApplication::getApplicationObject() )
+  {
+    fapp->enterLoop();
+
+    if ( this == getMainWidget() )
+      fapp->quit();
+  }
+}
+
+//----------------------------------------------------------------------
+void FDialog::exitModalLoop()
+{
+  if ( auto fapp = FApplication::getApplicationObject() )
+    fapp->exitLoop();
+}
+
+//----------------------------------------------------------------------
+void FDialog::notifyLastDialogClosed()
+{
+  if ( auto fapp = FApplication::getApplicationObject() )
+    fapp->emitCallback("last-dialog-closed");
 }
 
 //----------------------------------------------------------------------

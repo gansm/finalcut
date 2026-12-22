@@ -1528,11 +1528,9 @@ inline auto FTermOutput::charsetEncode (FChar& next_char) const noexcept -> uCha
 
     if ( FTerm::hasUTF8() )
       return FTerm::charEncode(ch, Encoding::ASCII);
-    else
-    {
-      next_char.attr.data |= FAttribute::set::alt_charset;  // Set alt charset
-      return ch_enc + 0x5f;
-    }
+
+    next_char.attr.data |= FAttribute::set::alt_charset;  // Set alt charset
+    return ch_enc + 0x5f;
   }
 
   return ch_enc;

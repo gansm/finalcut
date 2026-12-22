@@ -48,6 +48,14 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
+#include <memory>
+#include <utility>
+
+#include "final/core/ftypes.h"
+#include "final/output/foutput.h"
+#include "final/util/fdata.h"
+#include "final/util/fstring.h"
+
 namespace finalcut
 {
 

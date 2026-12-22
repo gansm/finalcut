@@ -1206,7 +1206,7 @@ inline void FMouseUrxvt::adjustAndSetPosition (FMouseUrxvt::Tokens& token)
 }
 
 //----------------------------------------------------------------------
-bool FMouseUrxvt::isLeftDoubleClick() const noexcept
+auto FMouseUrxvt::isLeftDoubleClick() const noexcept -> bool
 {
   return getProtocolButtonState() == int(protocol::mouse::all_buttons_released)
       && getPos() == getNewPos()

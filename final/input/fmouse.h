@@ -490,7 +490,7 @@ class FMouseProtocolBase : public FMouse
           && btn == button_state;
     }
 
-    inline auto getProtocolButtonState() const noexcept -> const uChar
+    inline auto getProtocolButtonState() const noexcept -> uChar
     {
       return button_state;
     }
@@ -630,7 +630,7 @@ class FMouseUrxvt final : public FMouseProtocolBase<UrxvtMouseStates>
     // Methods
     auto parseUrxvtMouseString (Tokens&) const noexcept -> ParseError;
     void adjustAndSetPosition (Tokens&);
-    bool isLeftDoubleClick() const noexcept;
+    auto isLeftDoubleClick() const noexcept -> bool;
     void handleMouseClickButton (int, const TimeValue&) noexcept;
     void handleButtonRelease() noexcept;
     void setButtonState (const int, const TimeValue&) noexcept;

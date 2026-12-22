@@ -164,6 +164,7 @@ class FWindow : public FWidget
     static auto  getMoveResizeWindow() -> FWindow*;
 
     // Mutator
+    static void  setMoveResizeWindow (FWindow*);
     static void  setPreviousWindow (FWindow*);
 
     // Methods

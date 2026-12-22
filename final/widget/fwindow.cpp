@@ -473,6 +473,12 @@ auto FWindow::getMoveResizeWindow() -> FWindow*
 }
 
 //----------------------------------------------------------------------
+void FWindow::setMoveResizeWindow (FWindow* obj)
+{
+  FWidget::setMoveResizeWidget(static_cast<FWidget*>(obj));
+}
+
+//----------------------------------------------------------------------
 void FWindow::drawWindowBorder()
 {
   drawBorder();

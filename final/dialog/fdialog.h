@@ -324,6 +324,9 @@ class FDialog : public FWindow
     void handleTooltipDisplay();
     void acceptMoveSize();
     void cancelMoveSize();
+    void enterModalLoop();
+    void exitModalLoop();
+    void notifyLastDialogClosed();
     static void addDialog (FWidget*);
     static void delDialog (const FWidget*);
 

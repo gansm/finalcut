@@ -199,7 +199,7 @@ void FDialog::onWindowActive (FEvent*)
   if ( isShown() )
     drawTitleBar();
 
-  if ( ! FWidget::getFocusWidget() )
+  if ( ! getFocusWidget() )
   {
     auto win_focus = getWindowFocusWidget();
 
@@ -531,7 +531,7 @@ void FDialog::cancelMouseResize()
 //----------------------------------------------------------------------
 void FDialog::prepareToMove()
 {
-  setMoveSizeWidget(this);
+  setMoveResizeWindow(this);
   const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
   if ( is_monochrome )
@@ -584,7 +584,7 @@ void FDialog::handleTooltipDisplay()
 //----------------------------------------------------------------------
 inline void FDialog::acceptMoveSize()
 {
-  setMoveSizeWidget(nullptr);
+  setMoveResizeWindow(nullptr);
   delete tooltip;
   tooltip = nullptr;
   redraw();
@@ -593,7 +593,7 @@ inline void FDialog::acceptMoveSize()
 //----------------------------------------------------------------------
 inline void FDialog::cancelMoveSize()
 {
-  setMoveSizeWidget(nullptr);
+  setMoveResizeWindow(nullptr);
   delete tooltip;
   tooltip = nullptr;
   setPos (size_data.save_geometry.getPos());

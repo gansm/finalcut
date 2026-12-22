@@ -211,7 +211,7 @@ class FWidget : public FVTerm
     static void  setMainWidget (FWidget*);
     static void  setFocusWidget (FWidget*);
     static void  setClickedWidget (FWidget*);
-    static void  setMoveSizeWidget (FWidget*);
+    static void  setMoveResizeWidget (FWidget*);
     static void  setActiveWindow (FWidget*);
     static void  setOpenMenu (FWidget*);
     static void  setOpenMenuInterface (FMenuInterface*);
@@ -741,7 +741,7 @@ inline void FWidget::setColorTheme()
 }
 
 //----------------------------------------------------------------------
-inline void FWidget::setMoveSizeWidget (FWidget* obj)
+inline void FWidget::setMoveResizeWidget (FWidget* obj)
 { move_resize_widget = obj; }
 
 //----------------------------------------------------------------------

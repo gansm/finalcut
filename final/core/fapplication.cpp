@@ -1131,7 +1131,7 @@ auto FApplication::processDialogSwitchAccelerator() const -> bool
       if ( move_size )
       {
         auto w = move_size;
-        setMoveSizeWidget(nullptr);
+        setMoveResizeWidget(nullptr);
         w->redraw();
       }
 
@@ -1161,7 +1161,7 @@ auto FApplication::processAccelerator (const FWidget& widget) const -> bool
 
       if ( move_size )
       {
-        setMoveSizeWidget(nullptr);
+        setMoveResizeWidget(nullptr);
         move_size->redraw();
       }
 
@@ -1191,7 +1191,7 @@ void FApplication::processTerminalFocus (const FKey& key) const
 
   if ( move_size )
   {
-    setMoveSizeWidget(nullptr);
+    setMoveResizeWidget(nullptr);
     move_size->redraw();
   }
 
