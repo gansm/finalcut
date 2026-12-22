@@ -134,7 +134,7 @@ void FDialog::resetColors()
   const auto& wc_dialog = getColorTheme()->dialog;
   setForegroundColor (wc_dialog.fg);
   setBackgroundColor (wc_dialog.bg);
-  FWidget::resetColors();
+  FWindow::resetColors();
 }
 
 //----------------------------------------------------------------------
@@ -441,7 +441,7 @@ void FDialog::activateDialog()
       old_focus->redraw();
   }
 
-  drawStatusBarMessage();
+  redrawStatusBarMessage();
 }
 
 
@@ -491,7 +491,7 @@ void FDialog::init()
 
   if ( old_focus )
   {
-    setFocus();
+    FDialog::setFocus();
     old_focus->redraw();
   }
 
@@ -541,9 +541,32 @@ inline void FDialog::recoverBackgroundAfterMove ( const FPoint& delta_pos
 }
 
 //----------------------------------------------------------------------
+namespace
+{
+
+void registerClickedWidget (FWidget* widget)
+{
+  finalcut::FWidget::setClickedWidget(widget);
+}
+
+}  // namespace
+
+//----------------------------------------------------------------------
 void FDialog::clearClickedWidget() const
 {
-  setClickedWidget(nullptr);
+  registerClickedWidget(nullptr);
+}
+
+//----------------------------------------------------------------------
+void FDialog::setMenuAsClickedWidget() const
+{
+  registerClickedWidget(dialog_menu.menu);
+}
+
+//----------------------------------------------------------------------
+void FDialog::setMenuAsOpen() const
+{
+  setOpenMenuInterface(dialog_menu.menu);
 }
 
 //----------------------------------------------------------------------
@@ -606,7 +629,7 @@ auto FDialog::noVisibleDialog() const -> bool
 }
 
 //----------------------------------------------------------------------
-void FDialog::enterModalLoop()
+void FDialog::enterModalLoop() const
 {
   if ( FApplication::isQuit() )
     return;
@@ -621,14 +644,14 @@ void FDialog::enterModalLoop()
 }
 
 //----------------------------------------------------------------------
-void FDialog::exitModalLoop()
+void FDialog::exitModalLoop() const
 {
   if ( auto fapp = FApplication::getApplicationObject() )
     fapp->exitLoop();
 }
 
 //----------------------------------------------------------------------
-void FDialog::notifyLastDialogClosed()
+void FDialog::notifyLastDialogClosed() const
 {
   if ( auto fapp = FApplication::getApplicationObject() )
     fapp->emitCallback("last-dialog-closed");

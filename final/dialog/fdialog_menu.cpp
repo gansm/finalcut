@@ -146,7 +146,7 @@ void FDialog::leaveMenu()
     getWindowFocusWidget()->setFocus();
 
   redraw();
-  drawStatusBarMessage();
+  redrawStatusBarMessage();
 }
 
 //----------------------------------------------------------------------
@@ -164,7 +164,7 @@ void FDialog::openMenu()
   else
   {
     finalcut::closeOpenComboBox();
-    setOpenMenu(dialog_menu.menu);
+    setMenuAsOpen();
     FPoint pos{getPos()};
     pos.y_ref()++;
     dialog_menu.menu->setPos (pos);
@@ -187,7 +187,7 @@ void FDialog::selectFirstMenuItem()
     first_item->setFocus();
 
   dialog_menu.menu->redraw();
-  drawStatusBarMessage();
+  redrawStatusBarMessage();
 }
 
 //----------------------------------------------------------------------

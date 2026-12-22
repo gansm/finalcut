@@ -213,7 +213,7 @@ void FDialog::onWindowActive (FEvent*)
       focusFirstChild();
   }
 
-  drawStatusBarMessage();
+  redrawStatusBarMessage();
 }
 
 //----------------------------------------------------------------------
@@ -316,7 +316,7 @@ inline void FDialog::passEventToSubMenu ( const MouseStates& ms
   const auto b = ev.getButton();
   const auto new_ev = makeMouseMovementEvent(p, g, b);
   dialog_menu.menu->mouse_down = true;
-  setClickedWidget(dialog_menu.menu);
+  setMenuAsClickedWidget();
   dialog_menu.menu->onMouseMove(new_ev.get());
 }
 

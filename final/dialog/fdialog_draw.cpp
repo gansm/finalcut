@@ -398,11 +398,18 @@ void FDialog::printTitleBarText ( std::size_t& text_width
 //----------------------------------------------------------------------
 void FDialog::clearStatusBar() const
 {
-  if ( ! getStatusBar() )
-    return;
+  if ( auto* sbar = getStatusBar() )
+  {
+    sbar->clearMessage();
+    sbar->drawMessage();
+  }
+}
 
-  getStatusBar()->clearMessage();
-  getStatusBar()->drawMessage();
+//----------------------------------------------------------------------
+void FDialog::redrawStatusBarMessage() const
+{
+  if ( auto* sbar = getStatusBar() )
+    sbar->drawMessage();
 }
 
 //----------------------------------------------------------------------
