@@ -132,8 +132,8 @@ void FDialog::setBorder (bool state)
 void FDialog::resetColors()
 {
   const auto& wc_dialog = getColorTheme()->dialog;
-  setForegroundColor (wc_dialog.fg);
-  setBackgroundColor (wc_dialog.bg);
+  FWindow::setForegroundColor (wc_dialog.fg);
+  FWindow::setBackgroundColor (wc_dialog.bg);
   FWindow::resetColors();
 }
 
