@@ -546,7 +546,7 @@ namespace
 
 void registerClickedWidget (FWidget* widget)
 {
-  finalcut::FWidget::setClickedWidget(widget);
+  finalcut::FWindow::setClickedWidget(widget);
 }
 
 }  // namespace
@@ -566,7 +566,7 @@ void FDialog::setMenuAsClickedWidget() const
 //----------------------------------------------------------------------
 void FDialog::setMenuAsOpen() const
 {
-  setOpenMenuInterface(dialog_menu.menu);
+  FWindow::setOpenMenuInterface(dialog_menu.menu);
 }
 
 //----------------------------------------------------------------------
