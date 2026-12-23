@@ -22,9 +22,9 @@
 
 #include <memory>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/input/fmouse.h"
 #include "final/util/fpoint.h"
 #include "final/util/fsize.h"
@@ -124,18 +124,19 @@ void FDropDownListBox::draw()
 {
   // Fill the background
 
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
   const auto& wc_list = getColorTheme()->list;
   setForegroundColor (wc_list.fg);
   setBackgroundColor (wc_list.bg);
   setColor();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome)
     setReverse(true);
 
   clearRegion();
   drawShadow();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -254,7 +255,13 @@ void FComboBox::setMaxVisibleItems (std::size_t items)
 //----------------------------------------------------------------------
 void FComboBox::insert (const FListBoxItem& listItem)
 {
-  list_window.list.insert(listItem);
+  insert (FListBoxItem{listItem});
+}
+
+//----------------------------------------------------------------------
+void FComboBox::insert (FListBoxItem&& listItem)
+{
+  list_window.list.insert(std::move(listItem));
 
   if ( getCount() == 1 )
     input_field = list_window.list.getItem(1).getText();

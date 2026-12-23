@@ -47,7 +47,7 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 
 namespace finalcut
 {
@@ -171,22 +171,6 @@ inline auto FToggleButton::getClassName() const -> FString
 //----------------------------------------------------------------------
 inline auto FToggleButton::getText() & -> FString&
 { return text; }
-
-//----------------------------------------------------------------------
-inline void FToggleButton::unsetNoUnderline()
-{ setNoUnderline(false); }
-
-//----------------------------------------------------------------------
-inline void FToggleButton::unsetEnable()
-{ setEnable(false); }
-
-//----------------------------------------------------------------------
-inline void FToggleButton::setDisable()
-{ setEnable(false); }
-
-//----------------------------------------------------------------------
-inline void FToggleButton::unsetChecked()
-{ setChecked(false); }
 
 //----------------------------------------------------------------------
 inline auto FToggleButton::isChecked() const noexcept -> bool

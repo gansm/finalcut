@@ -89,6 +89,10 @@ final/.depend
 final/.deps/
 final/.libs/
 final/Makefile.in
+final/core/.depend
+final/core/.deps/
+final/core/.dirstamp
+final/core/.libs/
 final/dialog/.depend
 final/dialog/.deps/
 final/dialog/.dirstamp
@@ -97,6 +101,7 @@ final/eventloop/.depend
 final/eventloop/.deps/
 final/eventloop/.dirstamp
 final/eventloop/.libs/
+final/fconfig.h
 final/font/Makefile.in
 final/input/.depend
 final/input/.deps/

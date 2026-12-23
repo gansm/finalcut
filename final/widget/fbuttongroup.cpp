@@ -21,8 +21,8 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
 #include "final/util/fsize.h"
 #include "final/widget/fbuttongroup.h"
 #include "final/widget/fstatusbar.h"
@@ -136,43 +136,37 @@ auto FButtonGroup::hasCheckedButton() const -> bool
 void FButtonGroup::hide()
 {
   FWidget::hide();
-  const auto& parent_widget = getParentWidget();
 
-  if ( ! buttonlist.empty() )
+  for (auto&& item : buttonlist)
   {
-    for (auto&& item : buttonlist)
-    {
-      // Hide items
-      auto toggle_button = static_cast<FToggleButton*>(item);
+    // Hide items
+    if ( auto* toggle_button = static_cast<FToggleButton*>(item) )
       toggle_button->hide();
-    }
   }
 
-  if ( parent_widget )
+  const auto size = getWidth();
+  const auto height = int(getHeight());
+
+  if ( size == 0 || height <= 0 )
+    return;
+
+  if ( const auto* parent_widget = getParentWidget() )
   {
-    FColor fg = parent_widget->getForegroundColor();
-    FColor bg = parent_widget->getBackgroundColor();
-    setColor (fg, bg);
+    setColor ( parent_widget->getForegroundColor()
+             , parent_widget->getBackgroundColor() );
   }
   else
   {
     const auto& wc_dialog = getColorTheme()->dialog;
-    FColor fg = wc_dialog.fg;
-    FColor bg = wc_dialog.bg;
-    setColor (fg, bg);
+    setColor (wc_dialog.fg, wc_dialog.bg);
   }
 
-  const std::size_t size = getWidth();
-  const auto height = int(getHeight());
-
-  if ( size == 0 )
-    return;
-
   // Hide border
+  const FString spaces{size, L' '};
   unsetViewportPrint();
 
-  for (auto y{0}; y < height; y++)
-    print() << FPoint{1, 1 + y} << FString{size, L' '};
+  for (int y = 0; y < height; ++y)
+    print() << FPoint{1, 1 + y} << spaces;
 
   setViewportPrint();
 }
@@ -323,13 +317,15 @@ void FButtonGroup::onChildFocusOut (FFocusEvent* out_ev)
 //----------------------------------------------------------------------
 void FButtonGroup::draw()
 {
-  if ( FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
     setReverse(true);
 
   useParentWidgetColor();
   clearViewport();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 
   FScrollView::draw();

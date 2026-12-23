@@ -407,7 +407,9 @@ void Calc::drawDispay()
   if ( error )
     display = " Error                          ";
 
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
     setReverse(false);
 
   const auto& wc_dialog = getColorTheme()->dialog;
@@ -415,7 +417,7 @@ void Calc::drawDispay()
           << FPoint{3, 3} << display << ' '
           << FColorPair{wc_dialog.fg, wc_dialog.bg};
 
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   if ( finalcut::FVTerm::getFOutput()->isNewFont() )

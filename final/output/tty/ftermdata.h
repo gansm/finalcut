@@ -43,8 +43,8 @@
 #include <unordered_map>
 #include <vector>
 
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/util/frect.h"
 #include "final/util/fstring.h"
 
@@ -189,7 +189,7 @@ class FTermData final
     auto isUTF8() const noexcept -> bool;
     auto isNewFont() const noexcept -> bool;
     auto isVGAFont() const noexcept -> bool;
-    auto isMonochron() const noexcept -> bool;
+    auto isMonochrome() const noexcept -> bool;
     auto hasTermResized() -> bool;
     auto isTermType (FTermType) const -> bool;
     auto isTermType (FTermTypeT) const -> bool;
@@ -210,7 +210,7 @@ class FTermData final
     void setUTF8 (bool = true) noexcept;
     void setNewFont (bool = true) noexcept;
     void setVGAFont (bool = true) noexcept;
-    void setMonochron (bool = true) noexcept;
+    void setMonochrome (bool = true) noexcept;
     void setTermResized (bool = true);
     void setResizeHandler (ResizeHandler&&);
     void setTermType (const std::string&);
@@ -289,7 +289,7 @@ class FTermData final
       bool  utf8_state{false};
       bool  new_font{false};
       bool  vga_font{false};
-      bool  monochron{false};
+      bool  monochrome{false};
     };
 
     // Data members
@@ -419,8 +419,8 @@ inline auto FTermData::isVGAFont() const noexcept -> bool
 { return flags.vga_font; }
 
 //----------------------------------------------------------------------
-inline auto FTermData::isMonochron() const noexcept -> bool
-{ return flags.monochron; }
+inline auto FTermData::isMonochrome() const noexcept -> bool
+{ return flags.monochrome; }
 
 //----------------------------------------------------------------------
 inline auto FTermData::hasTermResized() -> bool
@@ -498,8 +498,8 @@ inline void FTermData::setVGAFont (bool vga) noexcept
 { flags.vga_font = vga; }
 
 //----------------------------------------------------------------------
-inline void FTermData::setMonochron (bool mono) noexcept
-{ flags.monochron = mono; }
+inline void FTermData::setMonochrome (bool mono) noexcept
+{ flags.monochrome = mono; }
 
 //----------------------------------------------------------------------
 inline void FTermData::setTermResized (bool resize)

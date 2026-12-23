@@ -49,7 +49,7 @@
 
 #include <utility>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 #include "final/util/fdata.h"
 #include "final/widget/flineedit.h"
 #include "final/widget/flistbox.h"
@@ -165,6 +165,7 @@ class FComboBox : public FWidget
 
     // Methods
     void insert (const FListBoxItem&);
+    void insert (FListBoxItem&&);
     template <typename T
             , typename DT = std::nullptr_t>
     void insert (const std::initializer_list<T>& list, DT&& = DT());

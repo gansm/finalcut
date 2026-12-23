@@ -23,8 +23,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/widget/fstatusbar.h"
 
 namespace finalcut
@@ -203,8 +203,9 @@ void FStatusBar::drawMessage()
   auto is_last_active_focus = isLastActiveFocus();
   int space_offset = is_last_active_focus ? 0 : 1;
   const std::size_t term_width = getDesktopWidth();
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   if ( x + space_offset + 3 < int(term_width) && text )
@@ -228,7 +229,7 @@ void FStatusBar::drawMessage()
 
   printPaddingSpaces (int(term_width));
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -462,8 +463,9 @@ void FStatusBar::drawKeys()
   }
 
   print() << FPoint{1, 1};
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   auto iter = key_list.cbegin();
@@ -491,7 +493,7 @@ void FStatusBar::drawKeys()
     ++iter;
   }
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 
   x_msg = x;
@@ -527,11 +529,12 @@ void FStatusBar::drawKey (FKeyList::const_iterator iter)
 void FStatusBar::drawKeySeparator (FKeyList::const_iterator iter)
 {
   const auto& wc_status_bar = getColorTheme()->status_bar;
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
   if ( canPrintLeftActiveKeySeparator(iter) )
   {
     // Next element is active
-    if ( FVTerm::getFOutput()->isMonochron() )
+    if ( is_monochrome )
       setReverse(false);
 
     if ( FVTerm::getFOutput()->hasHalfBlockCharacter() )
@@ -544,7 +547,7 @@ void FStatusBar::drawKeySeparator (FKeyList::const_iterator iter)
 
     x++;
 
-    if ( FVTerm::getFOutput()->isMonochron() )
+    if ( is_monochrome )
       setReverse(true);
   }
   else if ( canPrintKeySeparator(iter) )
@@ -561,7 +564,9 @@ void FStatusBar::drawActiveKey (FKeyList::const_iterator iter)
 {
   // Draw active key
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
     setReverse(false);
 
   const auto& wc_status_bar = getColorTheme()->status_bar;
@@ -594,7 +599,7 @@ void FStatusBar::drawActiveKey (FKeyList::const_iterator iter)
             << "..";
   }
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 }
 

@@ -32,13 +32,12 @@
 #include <iostream>
 #include <new>
 
-#include "final/fapplication.h"
+#include "final/core/fapplication.h"
 #include "final/fconfig.h"
-#include "final/fobject.h"
-#include "final/ftypes.h"
+#include "final/core/fobject.h"
+#include "final/core/ftypes.h"
 #include "final/input/fkeyboard.h"
 #include "final/input/fmouse.h"
-#include "final/output/tty/fterm.h"
 #include "final/output/tty/ftermlinux.h"
 
 namespace finalcut
@@ -363,6 +362,75 @@ void FMouse::setEvent() noexcept
 auto FMouse::isDblclickTimeout (const TimeValue& time) const -> bool
 {
   return FObjectTimer::isTimeout (time, dblclick_interval);
+}
+
+//----------------------------------------------------------------------
+void FMouse::setKeyState (int btn) noexcept
+{
+  const auto has_modifier = [btn] (KeyModifiers mod) noexcept
+  {
+    return (btn & static_cast<int>(mod)) == static_cast<int>(mod);
+  };
+
+  auto& state = getButtonState();
+  state.shift_button   = has_modifier(KeyModifiers::key_shift);
+  state.meta_button    = has_modifier(KeyModifiers::key_meta);
+  state.control_button = has_modifier(KeyModifiers::key_ctrl);
+}
+
+//----------------------------------------------------------------------
+void FMouse::handleMouseButtonRelease (int btn) noexcept
+{
+  constexpr int btn_mask{0x03};
+  const auto mouse_button = MouseButton(btn & btn_mask);
+
+  switch ( mouse_button )
+  {
+    case MouseButton::Left:
+      getButtonState().left_button = State::Released;
+      break;
+
+    case MouseButton::Middle:
+      getButtonState().middle_button = State::Released;
+      break;
+
+    case MouseButton::Right:
+      getButtonState().right_button = State::Released;
+      break;
+
+    default:
+      break;
+  }
+}
+
+//----------------------------------------------------------------------
+void FMouse::handleMouseWheelButton (int btn) noexcept
+{
+  resetMousePressedTime();
+  constexpr int wheel_direction_mask{0x03};
+  auto wheel_direction = MouseWheelDirection(btn & wheel_direction_mask);
+
+  switch ( wheel_direction )
+  {
+    case MouseWheelDirection::Up:
+      getButtonState().wheel_up = true;
+      break;
+
+    case MouseWheelDirection::Down:
+      getButtonState().wheel_down = true;
+      break;
+
+    case MouseWheelDirection::Left:
+      getButtonState().wheel_left = true;
+      break;
+
+    case MouseWheelDirection::Right:
+      getButtonState().wheel_right = true;
+      break;
+
+    default:
+      break;
+  }
 }
 
 
@@ -701,7 +769,7 @@ void FMouseX11::processEvent (const TimeValue& time)
   clearButtonState();
   setKeyState (btn);
   setMoveState (mouse_position, btn);
-  setButtonState (btn & button_mask, time);
+  setButtonState (btn & int(protocol::mouse::button_mask), time);
 
   if ( noChanges(mouse_position, uChar(btn)) )
   {
@@ -713,7 +781,7 @@ void FMouseX11::processEvent (const TimeValue& time)
   setEvent();
   setPos (FPoint{x, y});
   // Get the button state from string
-  x11_button_state = uChar(btn);
+  setProtocolButtonState(uChar(btn));
   // Delete already interpreted data
   x11_mouse[0] = '\0';
 }
@@ -721,108 +789,30 @@ void FMouseX11::processEvent (const TimeValue& time)
 
 // private methods of FMouseX11
 //----------------------------------------------------------------------
-void FMouseX11::setKeyState (int btn) noexcept
-{
-  getButtonState().shift_button   = bool((btn & key_shift) == key_shift);
-  getButtonState().meta_button    = bool((btn & key_meta)  == key_meta);
-  getButtonState().control_button = bool((btn & key_ctrl)  == key_ctrl);
-}
-
-//----------------------------------------------------------------------
-void FMouseX11::setMoveState (const FPoint& mouse_position, int btn) noexcept
-{
-  if ( (btn & button_mask) >= button1_pressed_move
-    && (btn & button_mask) <= button3_pressed_move
-    && ! mouse_position.isOrigin() )
-  {
-    getButtonState().mouse_moved = true;
-  }
-}
-
-//----------------------------------------------------------------------
-inline auto FMouseX11::isMouseClickButton (const int btn) const noexcept -> bool
-{
-  return btn == button1_pressed
-      || btn == button2_pressed
-      || btn == button3_pressed
-      || btn == button1_pressed_move
-      || btn == button2_pressed_move
-      || btn == button3_pressed_move;
-}
-
-//----------------------------------------------------------------------
-inline auto FMouseX11::isMouseWheelButton (const int btn) const noexcept -> bool
-{
-  return btn == button_up
-      || btn == button_down
-      || btn == button_left
-      || btn == button_right;
-}
-
-//----------------------------------------------------------------------
-inline auto FMouseX11::noChanges (const FPoint& mouse_position, uChar btn) const noexcept -> bool
-{
-  return mouse_position == getNewPos()
-    && ! isWheelUp()
-    && ! isWheelDown()
-    && ! isWheelLeft()
-    && ! isWheelRight()
-    && btn == x11_button_state;
-}
-
-//----------------------------------------------------------------------
 void FMouseX11::handleMouseClickButton ( int btn
                                        , const TimeValue& time) noexcept
 {
-  switch ( btn )
+  constexpr int btn_mask{0x03};
+  const auto mouse_button = MouseButton(btn & btn_mask);
+
+  switch ( mouse_button )
   {
-    case button1_pressed:
-    case button1_pressed_move:
+    case MouseButton::Left:
       handleButton1Pressed(time);
       break;
 
-    case button2_pressed:
-    case button2_pressed_move:
+    case MouseButton::Middle:
       resetMousePressedTime();
       getButtonState().middle_button = State::Pressed;
       break;
 
-    case button3_pressed:
-    case button3_pressed_move:
+    case MouseButton::Right:
       resetMousePressedTime();
       getButtonState().right_button = State::Pressed;
       break;
 
-      default:
-        break;
-  }
-}
-
-//----------------------------------------------------------------------
-void FMouseX11::handleMouseWheelButton (int btn) noexcept
-{
-  resetMousePressedTime();
-
-  switch ( btn )
-  {
-    case button_up:
-      getButtonState().wheel_up = true;
+    default:
       break;
-
-    case button_down:
-      getButtonState().wheel_down = true;
-      break;
-
-    case button_left:
-      getButtonState().wheel_left = true;
-      break;
-
-    case button_right:
-      getButtonState().wheel_right = true;
-      break;
-
-      default:
-        break;
   }
 }
 
@@ -835,7 +825,7 @@ void FMouseX11::setButtonState (const int btn, const TimeValue& time) noexcept
   {
     handleMouseClickButton (btn, time);
   }
-  else if ( btn == all_buttons_released )
+  else if ( btn == int(protocol::mouse::all_buttons_released) )
   {
     handleButtonRelease();
   }
@@ -849,7 +839,7 @@ void FMouseX11::setButtonState (const int btn, const TimeValue& time) noexcept
 void FMouseX11::handleButton1Pressed (const TimeValue& time) noexcept
 {
   if ( getPos() == getNewPos()
-    && x11_button_state == all_buttons_released
+    && getProtocolButtonState() == int(protocol::mouse::all_buttons_released)
     && ! isDblclickTimeout(getMousePressedTime()) )
   {
     resetMousePressedTime();
@@ -865,26 +855,7 @@ void FMouseX11::handleButton1Pressed (const TimeValue& time) noexcept
 //----------------------------------------------------------------------
 void FMouseX11::handleButtonRelease() noexcept
 {
-  switch ( x11_button_state & button_mask )
-  {
-    case button1_pressed:
-    case button1_pressed_move:
-      getButtonState().left_button = State::Released;
-      break;
-
-    case button2_pressed:
-    case button2_pressed_move:
-      getButtonState().middle_button = State::Released;
-      break;
-
-    case button3_pressed:
-    case button3_pressed_move:
-      getButtonState().right_button = State::Released;
-      break;
-
-    default:
-      break;
-  }
+  handleMouseButtonRelease ( getProtocolButtonState() & int(protocol::mouse::button_mask) );
 }
 
 
@@ -958,10 +929,10 @@ void FMouseSGR::processEvent (const TimeValue& time)
   setKeyState (token.btn);
   setMoveState (mouse_position, token.btn);
 
-  if ( *token.iter == pressed )
-    setPressedButtonState (token.btn & button_mask, time);
+  if ( *token.iter == int(protocol::mouse::pressed) )
+    setPressedButtonState (token.btn & int(protocol::mouse::button_mask), time);
   else  // *token.p == released
-    setReleasedButtonState (token.btn & button_mask);
+    setReleasedButtonState (token.btn & int(protocol::mouse::button_mask));
 
   if ( noChanges(mouse_position, uChar(((*token.iter & 0x20) << 2) + token.btn)) )
   {
@@ -973,51 +944,12 @@ void FMouseSGR::processEvent (const TimeValue& time)
   setEvent();
   useNewPos();
   // Get the button state from string
-  sgr_button_state = uChar(((*token.iter & 0x20) << 2) + token.btn);
+  setProtocolButtonState(uChar(((*token.iter & 0x20) << 2) + token.btn));
   // Delete already interpreted data
   sgr_mouse[0] = '\0';
 }
 
 // private methods of FMouseSGR
-//----------------------------------------------------------------------
-void FMouseSGR::setKeyState (int btn) noexcept
-{
-  getButtonState().shift_button   = bool((btn & key_shift) == key_shift);
-  getButtonState().meta_button    = bool((btn & key_meta)  == key_meta);
-  getButtonState().control_button = bool((btn & key_ctrl)  == key_ctrl);
-}
-
-//----------------------------------------------------------------------
-void FMouseSGR::setMoveState (const FPoint& mouse_position, int btn) noexcept
-{
-  if ( (btn & button_mask) >= button1_move
-    && (btn & button_mask) <= button3_move
-    && ! mouse_position.isOrigin() )
-  {
-    getButtonState().mouse_moved = true;
-  }
-}
-
-//----------------------------------------------------------------------
-inline auto FMouseSGR::isMouseClickButton (const int btn) const noexcept -> bool
-{
-  return btn == button1
-      || btn == button2
-      || btn == button3
-      || btn == button1_move
-      || btn == button2_move
-      || btn == button3_move;
-}
-
-//----------------------------------------------------------------------
-inline auto FMouseSGR::isMouseWheelButton (const int btn) const noexcept -> bool
-{
-  return btn == button_up
-      || btn == button_down
-      || btn == button_left
-      || btn == button_right;
-}
-
 //----------------------------------------------------------------------
 inline auto FMouseSGR::parseSGRMouseString (FMouseSGR::Tokens& token) const noexcept -> ParseError
 {
@@ -1047,65 +979,26 @@ inline auto FMouseSGR::parseSGRMouseString (FMouseSGR::Tokens& token) const noex
 }
 
 //----------------------------------------------------------------------
-inline auto FMouseSGR::noChanges (const FPoint& mouse_position, uChar btn) const noexcept -> bool
-{
-  return mouse_position == getNewPos()
-    && ! isWheelUp()
-    && ! isWheelDown()
-    && ! isWheelLeft()
-    && ! isWheelRight()
-    && btn == sgr_button_state;
-}
-
-//----------------------------------------------------------------------
 void FMouseSGR::handleMouseClickButton ( int btn
                                        , const TimeValue& time) noexcept
 {
-  switch ( btn )
+  constexpr int btn_mask{0x03};
+  const auto mouse_button = MouseButton(btn & btn_mask);
+
+  switch ( mouse_button )
   {
-    case button1:
-    case button1_move:
+    case MouseButton::Left:
       handleButton1Pressed(time);
       break;
 
-    case button2:
-    case button2_move:
+    case MouseButton::Middle:
       resetMousePressedTime();
       getButtonState().middle_button = State::Pressed;
       break;
 
-    case button3:
-    case button3_move:
+    case MouseButton::Right:
       resetMousePressedTime();
       getButtonState().right_button = State::Pressed;
-      break;
-
-    default:
-      break;
-  }
-}
-
-//----------------------------------------------------------------------
-void FMouseSGR::handleMouseWheelButton (int btn) noexcept
-{
-  resetMousePressedTime();
-
-  switch ( btn )
-  {
-    case button_up:
-      getButtonState().wheel_up = true;
-      break;
-
-    case button_down:
-      getButtonState().wheel_down = true;
-      break;
-
-    case button_left:
-      getButtonState().wheel_left = true;
-      break;
-
-    case button_right:
-      getButtonState().wheel_right = true;
       break;
 
     default:
@@ -1133,7 +1026,7 @@ void FMouseSGR::setPressedButtonState ( const int btn
 void FMouseSGR::handleButton1Pressed (const TimeValue& time) noexcept
 {
   if ( getPos() == getNewPos()
-    && (((sgr_button_state & 0x80) >> 2) + 'M') == released
+    && (((getProtocolButtonState() & 0x80) >> 2) + 'M') == int(protocol::mouse::released)
     && ! isDblclickTimeout(getMousePressedTime()) )
   {
     resetMousePressedTime();
@@ -1151,21 +1044,22 @@ void FMouseSGR::setReleasedButtonState (const int btn) noexcept
 {
   // Gets the extended x11 mouse mode (SGR) status for released buttons
 
-  switch ( btn )
+  constexpr int btn_mask{0x03};
+  const auto mouse_button = MouseButton(btn & btn_mask);
+  auto& state = getButtonState();
+
+  switch ( mouse_button )
   {
-    case button1:
-    case button1_move:
-      getButtonState().left_button = State::Released;
+    case MouseButton::Left:
+      state.left_button = State::Released;
       break;
 
-    case button2:
-    case button2_move:
-      getButtonState().middle_button = State::Released;
+    case MouseButton::Middle:
+      state.middle_button = State::Released;
       break;
 
-    case button3:
-    case button3_move:
-      getButtonState().right_button = State::Released;
+    case MouseButton::Right:
+      state.right_button = State::Released;
       break;
 
     default:
@@ -1245,7 +1139,7 @@ void FMouseUrxvt::processEvent (const TimeValue& time)
   clearButtonState();
   setKeyState (token.btn);
   setMoveState (mouse_position, token.btn);
-  setButtonState (token.btn & button_mask, time);
+  setButtonState (token.btn & int(protocol::mouse::button_mask), time);
 
   if ( noChanges(mouse_position, uChar(token.btn)) )
   {
@@ -1256,52 +1150,13 @@ void FMouseUrxvt::processEvent (const TimeValue& time)
 
   setEvent();
   useNewPos();
-  urxvt_button_state = uChar(token.btn);
+  setProtocolButtonState(uChar(token.btn));
   // Delete already interpreted data
   urxvt_mouse[0] = '\0';
 }
 
 
 // private methods of FMouseUrxvt
-//----------------------------------------------------------------------
-void FMouseUrxvt::setKeyState (int btn) noexcept
-{
-  getButtonState().shift_button   = bool((btn & key_shift) == key_shift);
-  getButtonState().meta_button    = bool((btn & key_meta)  == key_meta);
-  getButtonState().control_button = bool((btn & key_ctrl)  == key_ctrl);
-}
-
-//----------------------------------------------------------------------
-void FMouseUrxvt::setMoveState (const FPoint& mouse_position, int btn) noexcept
-{
-  if ( (btn & button_mask) >= button1_pressed_move
-    && (btn & button_mask) <= button3_pressed_move
-    && ! mouse_position.isOrigin() )
-  {
-    getButtonState().mouse_moved = true;
-  }
-}
-
-//----------------------------------------------------------------------
-inline auto FMouseUrxvt::isMouseClickButton (const int btn) const noexcept -> bool
-{
-  return btn == button1_pressed
-      || btn == button2_pressed
-      || btn == button3_pressed
-      || btn == button1_pressed_move
-      || btn == button2_pressed_move
-      || btn == button3_pressed_move;
-}
-
-//----------------------------------------------------------------------
-inline auto FMouseUrxvt::isMouseWheelButton (const int btn) const noexcept -> bool
-{
-  return btn == button_up
-      || btn == button_down
-      || btn == button_left
-      || btn == button_right;
-}
-
 //----------------------------------------------------------------------
 inline auto FMouseUrxvt::parseUrxvtMouseString (FMouseUrxvt::Tokens& token) const noexcept -> ParseError
 {
@@ -1351,100 +1206,55 @@ inline void FMouseUrxvt::adjustAndSetPosition (FMouseUrxvt::Tokens& token)
 }
 
 //----------------------------------------------------------------------
-inline auto FMouseUrxvt::noChanges (const FPoint& mouse_position, uChar btn) const noexcept -> bool
+auto FMouseUrxvt::isLeftDoubleClick() const noexcept -> bool
 {
-  return mouse_position == getNewPos()
-      && ! isWheelUp()
-      && ! isWheelDown()
-      && ! isWheelLeft()
-      && ! isWheelRight()
-      && urxvt_button_state == uChar(btn);
+  return getProtocolButtonState() == int(protocol::mouse::all_buttons_released)
+      && getPos() == getNewPos()
+      && ! isDblclickTimeout(getMousePressedTime());
 }
 
 //----------------------------------------------------------------------
 void FMouseUrxvt::handleMouseClickButton ( int btn
                                          , const TimeValue& time) noexcept
 {
-  const auto& mouse_position = getPos();
+  constexpr int btn_mask{0x03};
+  const auto mouse_button = MouseButton(btn & btn_mask);
+  auto& state = getButtonState();
 
-  if ( btn == button1_pressed || btn == button1_pressed_move )
+  switch ( mouse_button )
   {
-    if ( mouse_position == getNewPos()
-      && urxvt_button_state == all_buttons_released
-      && ! isDblclickTimeout(getMousePressedTime()) )
-    {
-      resetMousePressedTime();
-      getButtonState().left_button = State::DoubleClick;
-    }
-    else
-    {
-      setMousePressedTime(time); // save click time
-      getButtonState().left_button = State::Pressed;
-    }
+    case MouseButton::Left:
+      if ( isLeftDoubleClick() )
+      {
+        resetMousePressedTime();
+        state.left_button = State::DoubleClick;
+      }
+      else
+      {
+        setMousePressedTime(time); // save click time
+        state.left_button = State::Pressed;
+      }
+      return;  // Early exit: Prevents the calling of MousePressedTime()
+
+    case MouseButton::Middle:
+      state.middle_button = State::Pressed;
+      break;
+
+    case MouseButton::Right:
+      state.right_button = State::Pressed;
+      break;
+
+    default:
+      return;
   }
-  else if ( btn == button2_pressed || btn == button2_pressed_move )
-  {
-    resetMousePressedTime();
-    getButtonState().middle_button = State::Pressed;
-  }
-  else if ( btn == button3_pressed || btn == button3_pressed_move )
-  {
-    resetMousePressedTime();
-    getButtonState().right_button = State::Pressed;
-  }
+
+  resetMousePressedTime();
 }
 
 //----------------------------------------------------------------------
 void FMouseUrxvt::handleButtonRelease() noexcept
 {
-  switch ( urxvt_button_state & button_mask )
-  {
-    case button1_pressed:
-    case button1_pressed_move:
-      getButtonState().left_button = State::Released;
-      break;
-
-    case button2_pressed:
-    case button2_pressed_move:
-      getButtonState().middle_button = State::Released;
-      break;
-
-    case button3_pressed:
-    case button3_pressed_move:
-      getButtonState().right_button = State::Released;
-      break;
-
-    default:
-      break;
-  }
-}
-
-//----------------------------------------------------------------------
-void FMouseUrxvt::handleMouseWheelButton (int btn) noexcept
-{
-  resetMousePressedTime();
-
-  switch ( btn )
-  {
-    case button_up:
-      getButtonState().wheel_up = true;
-      break;
-
-    case button_down:
-      getButtonState().wheel_down = true;
-      break;
-
-    case button_left:
-      getButtonState().wheel_left = true;
-      break;
-
-    case button_right:
-      getButtonState().wheel_right = true;
-      break;
-
-    default:
-      break;
-  }
+  handleMouseButtonRelease ( getProtocolButtonState() & int(protocol::mouse::button_mask) );
 }
 
 //----------------------------------------------------------------------
@@ -1456,7 +1266,7 @@ void FMouseUrxvt::setButtonState (const int btn, const TimeValue& time) noexcept
   {
     handleMouseClickButton (btn, time);
   }
-  else if ( btn == all_buttons_released )
+  else if ( btn == int(protocol::mouse::all_buttons_released) )
   {
     handleButtonRelease();
   }

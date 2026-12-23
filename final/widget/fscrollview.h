@@ -51,7 +51,7 @@
 #include <memory>
 #include <unordered_map>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 #include "final/widget/fscrollbar.h"
 
 namespace finalcut
@@ -202,6 +202,8 @@ class FScrollView : public FWidget
     auto shouldUpdateScrollBar (FScrollBar::ScrollType) const -> bool;
     auto getVerticalScrollDistance (const FScrollBar::ScrollType) const -> int;
     auto getHorizontalScrollDistance (const FScrollBar::ScrollType) const -> int;
+    void executeVerticalScroll (FScrollBar::ScrollType);
+    void executeHorizontalScroll (FScrollBar::ScrollType);
 
     // Callback methods
     void cb_vbarChange (const FWidget*);

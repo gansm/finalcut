@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2018-2023 Markus Gans                                      *
+* Copyright 2018-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -23,7 +23,7 @@
 #include <array>
 #include <memory>
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/input/fkey_map.h"
 
 namespace finalcut
@@ -255,6 +255,10 @@ FKeyMap::KeyCapMapType FKeyMap::fkey_cap_table
 }};
 
 //----------------------------------------------------------------------
+#define FKEY_META_LETTER(UPPER, LOWER)                      \
+  { FKey::Meta_##UPPER              , {"\033" #UPPER}, 2 }, \
+  { FKey::Meta_##LOWER              , {"\033" #LOWER}, 2 }
+
 FKeyMap::KeyMapType FKeyMap::fkey_table =
 {{
   { FKey::Meta_insert               , {"\033[2;3~"}   , 6},  // M-Insert
@@ -429,69 +433,44 @@ FKeyMap::KeyMapType FKeyMap::fkey_table =
   { FKey::Meta_greater_than         , {"\033>"} , 2},  // M->
   { FKey::Meta_question_mark        , {"\033?"} , 2},  // M-?
   { FKey::Meta_at                   , {"\033@"} , 2},  // M-@
-  { FKey::Meta_A                    , {"\033A"} , 2},  // Shift-M-A
-  { FKey::Meta_B                    , {"\033B"} , 2},  // Shift-M-B
-  { FKey::Meta_C                    , {"\033C"} , 2},  // Shift-M-C
-  { FKey::Meta_D                    , {"\033D"} , 2},  // Shift-M-D
-  { FKey::Meta_E                    , {"\033E"} , 2},  // Shift-M-E
-  { FKey::Meta_F                    , {"\033F"} , 2},  // Shift-M-F
-  { FKey::Meta_G                    , {"\033G"} , 2},  // Shift-M-G
-  { FKey::Meta_H                    , {"\033H"} , 2},  // Shift-M-H
-  { FKey::Meta_I                    , {"\033I"} , 2},  // Shift-M-I
-  { FKey::Meta_J                    , {"\033J"} , 2},  // Shift-M-J
-  { FKey::Meta_K                    , {"\033K"} , 2},  // Shift-M-K
-  { FKey::Meta_L                    , {"\033L"} , 2},  // Shift-M-L
-  { FKey::Meta_M                    , {"\033M"} , 2},  // Shift-M-M
-  { FKey::Meta_N                    , {"\033N"} , 2},  // Shift-M-N
-  { FKey::Meta_O                    , {"\033O"} , 2},  // Shift-M-O
-  { FKey::Meta_P                    , {"\033P"} , 2},  // Shift-M-P
-  { FKey::Meta_Q                    , {"\033Q"} , 2},  // Shift-M-Q
-  { FKey::Meta_R                    , {"\033R"} , 2},  // Shift-M-R
-  { FKey::Meta_S                    , {"\033S"} , 2},  // Shift-M-S
-  { FKey::Meta_T                    , {"\033T"} , 2},  // Shift-M-T
-  { FKey::Meta_U                    , {"\033U"} , 2},  // Shift-M-U
-  { FKey::Meta_V                    , {"\033V"} , 2},  // Shift-M-V
-  { FKey::Meta_W                    , {"\033W"} , 2},  // Shift-M-W
-  { FKey::Meta_X                    , {"\033X"} , 2},  // Shift-M-X
-  { FKey::Meta_Y                    , {"\033Y"} , 2},  // Shift-M-Y
-  { FKey::Meta_Z                    , {"\033Z"} , 2},  // Shift-M-Z
+  FKEY_META_LETTER(A, a),  // Shift-M-A / M-a
+  FKEY_META_LETTER(B, b),  // Shift-M-B / M-b
+  FKEY_META_LETTER(C, c),  // Shift-M-C / M-c
+  FKEY_META_LETTER(D, d),  // Shift-M-D / M-d
+  FKEY_META_LETTER(E, e),  // Shift-M-E / M-e
+  FKEY_META_LETTER(F, f),  // Shift-M-F / M-f
+  FKEY_META_LETTER(G, g),  // Shift-M-G / M-g
+  FKEY_META_LETTER(H, h),  // Shift-M-H / M-h
+  FKEY_META_LETTER(I, i),  // Shift-M-I / M-i
+  FKEY_META_LETTER(J, j),  // Shift-M-J / M-j
+  FKEY_META_LETTER(K, k),  // Shift-M-K / M-k
+  FKEY_META_LETTER(L, l),  // Shift-M-L / M-l
+  FKEY_META_LETTER(M, m),  // Shift-M-M / M-m
+  FKEY_META_LETTER(N, n),  // Shift-M-N / M-n
+  FKEY_META_LETTER(O, o),  // Shift-M-O / M-o
+  FKEY_META_LETTER(P, p),  // Shift-M-P / M-p
+  FKEY_META_LETTER(Q, q),  // Shift-M-Q / M-q
+  FKEY_META_LETTER(R, r),  // Shift-M-R / M-r
+  FKEY_META_LETTER(S, s),  // Shift-M-S / M-s
+  FKEY_META_LETTER(T, t),  // Shift-M-T / M-t
+  FKEY_META_LETTER(U, u),  // Shift-M-U / M-u
+  FKEY_META_LETTER(V, v),  // Shift-M-V / M-v
+  FKEY_META_LETTER(W, w),  // Shift-M-W / M-w
+  FKEY_META_LETTER(X, x),  // Shift-M-X / M-x
+  FKEY_META_LETTER(Y, y),  // Shift-M-Y / M-y
+  FKEY_META_LETTER(Z, z),  // Shift-M-Z / M-z
   { FKey::Meta_left_square_bracket  , {"\033["} , 2},  // M-[
   { FKey::Meta_backslash            , {"\033\\"}, 2},  // M-'\'
   { FKey::Meta_right_square_bracket , {"\033]"} , 2},  // M-]
   { FKey::Meta_caret                , {"\033^"} , 2},  // M-^
   { FKey::Meta_underscore           , {"\033_"} , 2},  // M-_
   { FKey::Meta_grave_accent         , {"\033`"} , 2},  // M-`
-  { FKey::Meta_a                    , {"\033a"} , 2},  // M-a
-  { FKey::Meta_b                    , {"\033b"} , 2},  // M-b
-  { FKey::Meta_c                    , {"\033c"} , 2},  // M-c
-  { FKey::Meta_d                    , {"\033d"} , 2},  // M-d
-  { FKey::Meta_e                    , {"\033e"} , 2},  // M-e
-  { FKey::Meta_f                    , {"\033f"} , 2},  // M-f
-  { FKey::Meta_g                    , {"\033g"} , 2},  // M-g
-  { FKey::Meta_h                    , {"\033h"} , 2},  // M-h
-  { FKey::Meta_i                    , {"\033i"} , 2},  // M-i
-  { FKey::Meta_j                    , {"\033j"} , 2},  // M-j
-  { FKey::Meta_k                    , {"\033k"} , 2},  // M-k
-  { FKey::Meta_l                    , {"\033l"} , 2},  // M-l
-  { FKey::Meta_m                    , {"\033m"} , 2},  // M-m
-  { FKey::Meta_n                    , {"\033n"} , 2},  // M-n
-  { FKey::Meta_o                    , {"\033o"} , 2},  // M-o
-  { FKey::Meta_p                    , {"\033p"} , 2},  // M-p
-  { FKey::Meta_q                    , {"\033q"} , 2},  // M-q
-  { FKey::Meta_r                    , {"\033r"} , 2},  // M-r
-  { FKey::Meta_s                    , {"\033s"} , 2},  // M-s
-  { FKey::Meta_t                    , {"\033t"} , 2},  // M-t
-  { FKey::Meta_u                    , {"\033u"} , 2},  // M-u
-  { FKey::Meta_v                    , {"\033v"} , 2},  // M-v
-  { FKey::Meta_w                    , {"\033w"} , 2},  // M-w
-  { FKey::Meta_x                    , {"\033x"} , 2},  // M-x
-  { FKey::Meta_y                    , {"\033y"} , 2},  // M-y
-  { FKey::Meta_z                    , {"\033z"} , 2},  // M-z
   { FKey::Meta_left_curly_bracket   , {"\033{"} , 2},  // M-{
   { FKey::Meta_vertical_bar         , {"\033|"} , 2},  // M-|
   { FKey::Meta_right_curly_bracket  , {"\033}"} , 2},  // M-}
   { FKey::Meta_tilde                , {"\033~"} , 2}   // M-~
 }};
+#undef FKEY_META_LETTER
 
 //----------------------------------------------------------------------
 constexpr FKeyMap::KeyNameType FKeyMap::fkeyname =

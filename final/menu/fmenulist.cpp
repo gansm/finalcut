@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2015-2022 Markus Gans                                      *
+* Copyright 2015-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -22,7 +22,7 @@
 
 #include <vector>
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/menu/fmenuitem.h"
 #include "final/menu/fmenulist.h"
 
@@ -142,6 +142,32 @@ void FMenuList::selectFirstItem()
     if ( (*iter)->isEnabled() && ! (*iter)->isSeparator() )
     {
       // select first enabled item
+      (*iter)->setSelected();
+      setSelectedItem(*iter);
+      break;
+    }
+
+    ++iter;
+  }
+}
+
+//----------------------------------------------------------------------
+void FMenuList::selectLastItem()
+{
+  if ( item_list.empty() )
+    return;
+
+  if ( hasSelectedItem() )
+    unselectItem();
+
+  auto iter = item_list.crbegin();
+  auto end  = item_list.crend();
+
+  while ( iter != end )
+  {
+    if ( (*iter)->isEnabled() && ! (*iter)->isSeparator() )
+    {
+      // select last enabled item
       (*iter)->setSelected();
       setSelectedItem(*iter);
       break;

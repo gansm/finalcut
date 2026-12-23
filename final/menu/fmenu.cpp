@@ -25,9 +25,9 @@
 #include <utility>
 #include <vector>
 
+#include "final/core/fapplication.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/dialog/fdialog.h"
-#include "final/fapplication.h"
-#include "final/fwidgetcolors.h"
 #include "final/menu/fmenubar.h"
 #include "final/menu/fmenu.h"
 #include "final/menu/fmenuitem.h"
@@ -122,6 +122,51 @@ void FMenu::hide()
   }
 
   mouse_down = false;
+}
+
+//----------------------------------------------------------------------
+auto FMenu::closePopupMenu (const FPoint& mouse_pos) -> FPopupMenuCloseResult
+{
+  const auto result = closeOpenMenus(this, mouse_pos);
+  return {result.click_in_menu_structure, result.is_dialog_menu};
+}
+
+//----------------------------------------------------------------------
+void FMenu::attachToSuperMenu (FWidget* smenu)
+{
+  setSuperMenu(smenu);
+  setParent(smenu);
+}
+
+//----------------------------------------------------------------------
+void FMenu::selectItemAndFocus (bool select_last)
+{
+  if ( select_last )
+    selectLastItem();
+  else
+    selectFirstItem();
+
+  if ( auto* item = getSelectedItem() )
+    item->setFocus();
+}
+
+//----------------------------------------------------------------------
+void FMenu::unselectMenuItem()
+{
+  unselectItem();
+}
+
+//----------------------------------------------------------------------
+void FMenu::passMouseMoveEvent (const FMouseEvent& ev)
+{
+  const auto& type = ev.getType();
+  const auto& tpos = ev.getTermPos();
+  const auto& par = termToWidgetPos(tpos);
+  const MouseButton btn = ev.getButton();
+  const auto& new_ev = std::make_shared<FMouseEvent>(type, par, tpos, btn);
+  setClickedWidget(this);
+  mouse_down = true;
+  onMouseMove(new_ev.get());
 }
 
 //----------------------------------------------------------------------
@@ -289,6 +334,12 @@ auto FMenu::isMenu (const FWidget* w) const -> bool
 }
 
 //----------------------------------------------------------------------
+auto FMenu::isMenuButton (const FWidget* w) const -> bool
+{
+  return w->isInstanceOf("FMenuButton");
+}
+
+//----------------------------------------------------------------------
 auto FMenu::isRadioMenuItem (const FWidget* w) const -> bool
 {
   return w->isInstanceOf("FRadioMenuItem");
@@ -300,6 +351,14 @@ auto FMenu::isSubMenu() const -> bool
   const auto& super = getSuperMenu();
 
   return ( super && isMenu(super) );
+}
+
+//----------------------------------------------------------------------
+auto FMenu::isButtonMenu() const -> bool
+{
+  const auto& super = getSuperMenu();
+
+  return ( super && isMenuButton(super) );
 }
 
 //----------------------------------------------------------------------
@@ -340,8 +399,8 @@ auto FMenu::isMouseOverSuperMenu (const FPoint& termpos) -> bool
 auto FMenu::isMouseOverMenuBar (const FPoint& termpos) const -> bool
 {
   return ( getMenuBar()
-        && isMenuBar(getMenuBar())
-        && getMenuBar()->getTermGeometry().contains(termpos) );
+        && isMenuBar(getMenuBar()->asWidget())
+        && getMenuBar()->asWidget()->getTermGeometry().contains(termpos) );
 }
 
 //----------------------------------------------------------------------
@@ -944,8 +1003,8 @@ void FMenu::passEventToMenuBar (const FMouseEvent& ev) const
 {
   // Mouse event handover to the menu bar
 
-  auto menu_bar = getMenuBar();
-  passEventToWidget (menu_bar, ev);
+  auto* menu_bar = static_cast<FMenuBar*>(getMenuBar()->asWidget());
+  passEventToWidget(menu_bar, ev);
 }
 
 //----------------------------------------------------------------------
@@ -1011,7 +1070,7 @@ void FMenu::keypressMenuBar (FKeyEvent* ev) const
   auto mbar = getMenuBar();
 
   if ( mbar )
-    mbar->onKeyPress(ev);
+    static_cast<FMenuBar*>(mbar->asWidget())->onKeyPress(ev);
 }
 
 //----------------------------------------------------------------------
@@ -1080,10 +1139,11 @@ auto FMenu::hotkeyMenu (FKeyEvent* ev) -> bool
 void FMenu::draw()
 {
   // Fill the background
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
   const auto& wc_menu = getColorTheme()->menu;
   setColor (wc_menu.fg, wc_menu.bg);
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   clearRegion();
@@ -1091,7 +1151,7 @@ void FMenu::draw()
   drawItems();
   drawShadow(this);
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -1114,11 +1174,12 @@ void FMenu::drawItems()
 //----------------------------------------------------------------------
 inline void FMenu::drawSeparator (int y)
 {
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
   const auto& wc_menu = getColorTheme()->menu;
   print() << FPoint{1, 2 + y}
           << FColorPair{wc_menu.fg, wc_menu.bg};
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   if ( FVTerm::getFOutput()->isNewFont() )
@@ -1138,7 +1199,7 @@ inline void FMenu::drawSeparator (int y)
     print (UniChar::BoxDrawingsVerticalAndLeft);
   }
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -1185,7 +1246,7 @@ inline void FMenu::drawMenuLine (FMenuItem* m_item, int y)
   if ( is_selected )
     drawTrailingSpaces (column_width);
 
-  if ( FVTerm::getFOutput()->isMonochron() && is_enabled && is_selected )
+  if ( FVTerm::getFOutput()->isMonochrome() && is_enabled && is_selected )
     setReverse(true);
 }
 
@@ -1344,37 +1405,31 @@ inline void FMenu::drawTrailingSpaces (std::size_t startpos)
 //----------------------------------------------------------------------
 inline void FMenu::setLineAttributes (const FMenuItem* m_item, int y)
 {
-  const bool is_enabled  = m_item->isEnabled();
-  const bool is_selected = m_item->isSelected();
+  if ( ! m_item )
+    return;
+
+  const bool is_enabled = m_item->isEnabled();
+  const bool is_enabled_and_selected = is_enabled && m_item->isSelected();
   const auto& wc_menu = getColorTheme()->menu;
 
-  if ( is_enabled )
+  if ( is_enabled_and_selected )
   {
-    if ( is_selected )
-    {
-      setForegroundColor (wc_menu.focus_fg);
-      setBackgroundColor (wc_menu.focus_bg);
-
-      if ( FVTerm::getFOutput()->isMonochron() )
-        setReverse(false);
-    }
-    else
-    {
-      setForegroundColor (wc_menu.fg);
-      setBackgroundColor (wc_menu.bg);
-
-      if ( FVTerm::getFOutput()->isMonochron() )
-        setReverse(true);
-    }
+    setForegroundColor (wc_menu.focus_fg);
+    setBackgroundColor (wc_menu.focus_bg);
+  }
+  else if ( is_enabled )
+  {
+    setForegroundColor (wc_menu.fg);
+    setBackgroundColor (wc_menu.bg);
   }
   else
   {
     setForegroundColor (wc_menu.inactive_fg);
     setBackgroundColor (wc_menu.inactive_bg);
-
-    if ( FVTerm::getFOutput()->isMonochron() )
-      setReverse(true);
   }
+
+  if ( FVTerm::getFOutput()->isMonochrome() )
+    setReverse(! is_enabled_and_selected);
 
   print() << FPoint{2, 2 + y};
   setColor();
@@ -1396,20 +1451,31 @@ inline void FMenu::setCursorToHotkeyPosition (FMenuItem* m_item) const
 //----------------------------------------------------------------------
 inline void FMenu::selectPrevMenu (FKeyEvent* ev)
 {
-  if ( isSubMenu() )
+  if ( isButtonMenu() || isSubMenu() )
   {
-    auto smenu = static_cast<FMenu*>(getSuperMenu());
+    auto* smenu = getSuperMenu();
+
+    if ( ! smenu )
+      return;
+
     hideSubMenus();
     hide();
 
-    if ( smenu->getSelectedItem() )
-      smenu->getSelectedItem()->setFocus();
+    if ( isButtonMenu() )
+    {
+      smenu->setFocus();
+    }
+    else if ( auto* selected_item = static_cast<FMenu*>(smenu)->getSelectedItem() )
+    {
+      selected_item->setFocus();
+    }
 
     smenu->redraw();
     drawStatusBarMessage();
+    return;
   }
-  else
-    keypressMenuBar(ev);  // select previous menu
+
+  keypressMenuBar(ev);  // select previous menu
 }
 
 //----------------------------------------------------------------------
@@ -1453,25 +1519,26 @@ inline void FMenu::closeMenu()
   unselectItem();
   hideSubMenus();
   hide();
+  auto* super = getSuperMenu();
 
   if ( isSubMenu() )
   {
-    auto smenu = static_cast<FMenu*>(getSuperMenu());
+    if ( auto* smenu = static_cast<FMenu*>(super) )
+    {
+      if ( auto* selected_item = smenu->getSelectedItem() )
+        selected_item->setFocus();
 
-    if ( smenu->getSelectedItem() )
-      smenu->getSelectedItem()->setFocus();
-
-    smenu->redraw();
+      smenu->redraw();
+    }
   }
   else
   {
-    const auto& super = getSuperMenu();
     hideSuperMenus();
 
-    if ( getStatusBar() )
-      getStatusBar()->clearMessage();
+    if ( auto* status_bar = getStatusBar() )
+      status_bar->clearMessage();
 
-    if ( ! (super && isDialog(super)) )
+    if ( ! super || ! isDialog(super) )
       switchToPrevWindow(this);
   }
 
@@ -1488,32 +1555,22 @@ void FMenu::processActivate() const
 // non-member functions
 //----------------------------------------------------------------------
 auto closeOpenMenus ( FMenu* menu
-                    , const FPoint& mouse_position ) -> std::tuple<bool, bool>
+                    , const FPoint& mouse_position ) -> FMenuCloseResult
 {
   // Close the open menu
 
-  bool click_in_menu_structure{false};
-  bool is_dialog_menu{false};
-
   if ( ! menu )
-  {
-    auto tuple = std::make_tuple(click_in_menu_structure, is_dialog_menu);
-    return tuple;
-  }
+    return {false, false};
 
   if ( menu->containsMenuStructure(mouse_position) )
-  {
-    click_in_menu_structure = true;
-    auto tuple = std::make_tuple(click_in_menu_structure, is_dialog_menu);
-    return tuple;
-  }
+    return {true, false};
 
-  is_dialog_menu = menu->isDialogMenu();
+  const bool is_dialog_menu = menu->isDialogMenu();
   menu->unselectItem();
   menu->hide();
   menu->hideSubMenus();
   menu->hideSuperMenus();
-  return std::make_tuple (click_in_menu_structure, is_dialog_menu);
+  return {false, is_dialog_menu};
 }
 
 }  // namespace finalcut

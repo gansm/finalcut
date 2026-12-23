@@ -4,7 +4,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2014-2023 Markus Gans                                      *
+* Copyright 2014-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -26,16 +26,16 @@
 
 #define USE_FINAL_H
 
-#include <final/fapplication.h>
-#include <final/fc.h>
-#include <final/fevent.h>
-#include <final/fobject.h>
-#include <final/fstartoptions.h>
-#include <final/ftimer.h>
-#include <final/ftypes.h>
-#include <final/fwidgetcolors.h>
-#include <final/fwidget_flags.h>
-#include <final/fwidget.h>
+#include <final/core/fapplication.h>
+#include <final/core/fc.h>
+#include <final/core/fevent.h>
+#include <final/core/fobject.h>
+#include <final/core/fstartoptions.h>
+#include <final/core/ftimer.h>
+#include <final/core/ftypes.h>
+#include <final/core/fwidgetcolors.h>
+#include <final/core/fwidget_flags.h>
+#include <final/core/fwidget.h>
 #include <final/dialog/fdialog.h>
 #include <final/dialog/ffiledialog.h>
 #include <final/dialog/fmessagebox.h>
@@ -92,6 +92,7 @@
 #include <final/widget/flineedit.h>
 #include <final/widget/flistbox.h>
 #include <final/widget/flistview.h>
+#include <final/widget/fmenubutton.h>
 #include <final/widget/fprogressbar.h>
 #include <final/widget/fradiobutton.h>
 #include <final/widget/fscrollbar.h>

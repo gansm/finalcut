@@ -62,8 +62,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 
 namespace finalcut
 {
@@ -244,227 +244,48 @@ class FString
     auto operator () () const noexcept -> const FString&;
 
     // Comparison operator friends
-    friend inline auto operator < (const FString& lhs, const FString& rhs) -> bool
-    {
-      return lhs.string < rhs.string;
-    }
+    #define FSTRING_DEFINE_CMP_OP(OP)                                                 \
+      /* Compare FString with FString */                                              \
+      friend inline auto operator OP (const FString& lhs, const FString& rhs) -> bool \
+      {                                                                               \
+        return lhs.string OP rhs.string;                                              \
+      }                                                                               \
+                                                                                      \
+      /* Compare FString with char* */                                                \
+      template <typename CharT, enable_if_char_ptr_t<CharT> = nullptr>                \
+      friend inline auto operator OP (const FString& lhs, const CharT& rhs) -> bool   \
+      {                                                                               \
+        return lhs.internal_compare(rhs) OP 0;                                        \
+      }                                                                               \
+                                                                                      \
+      /* Compare FString with char[] */                                               \
+      template <typename CharT, enable_if_char_array_t<CharT> = nullptr>              \
+      friend inline auto operator OP (const FString& lhs, const CharT& rhs) -> bool   \
+      {                                                                               \
+        return lhs.internal_compare(rhs) OP 0;                                        \
+      }                                                                               \
+                                                                                      \
+      /* Compare FString with wchar_t* */                                             \
+      template <typename CharT, enable_if_wchar_ptr_t<CharT> = nullptr>               \
+      friend inline auto operator OP (const FString& lhs, const CharT& rhs) -> bool   \
+      {                                                                               \
+        return lhs.internal_compare(rhs) OP 0;                                        \
+      }                                                                               \
+                                                                                      \
+      /* Compare FString with wchar_t[] */                                            \
+      template <typename CharT, enable_if_wchar_array_t<CharT> = nullptr>             \
+      friend inline auto operator OP (const FString& lhs, const CharT& rhs) -> bool   \
+      {                                                                               \
+        return lhs.internal_compare(rhs) OP 0;                                        \
+      }
 
-    template <typename CharT
-            , enable_if_char_ptr_t<CharT> = nullptr>
-    friend inline auto operator < (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return rhs ? lhs.char_string.compare(rhs) < 0 : lhs.char_string.compare("") < 0;
-    }
-
-    template <typename CharT
-            , enable_if_char_array_t<CharT> = nullptr>
-    friend inline auto operator < (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return lhs.char_string.compare(rhs) < 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_ptr_t<CharT> = nullptr>
-    friend inline auto operator < (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return rhs ? lhs.string.compare(rhs) < 0 : lhs.string.compare(L"") < 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_array_t<CharT> = nullptr>
-    friend inline auto operator < (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return lhs.string.compare(rhs) < 0;
-    }
-
-    friend inline auto operator <= (const FString& lhs, const FString& rhs) -> bool
-    {
-      return lhs.string <= rhs.string;
-    }
-
-    template <typename CharT
-            , enable_if_char_ptr_t<CharT> = nullptr>
-    friend inline auto operator <= (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return rhs ? lhs.char_string.compare(rhs) <= 0 : lhs.char_string.compare("") <= 0;
-    }
-
-    template <typename CharT
-            , enable_if_char_array_t<CharT> = nullptr>
-    friend inline auto operator <= (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return lhs.char_string.compare(rhs) <= 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_ptr_t<CharT> = nullptr>
-    friend inline auto operator <= (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return rhs ? lhs.string.compare(rhs) <= 0 : lhs.string.compare(L"") <= 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_array_t<CharT> = nullptr>
-    friend inline auto operator <= (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return lhs.string.compare(rhs) <= 0;
-    }
-
-    friend inline auto operator == (const FString& lhs, const FString& rhs) -> bool
-    {
-      return lhs.string == rhs.string;
-    }
-
-    template <typename CharT
-            , enable_if_char_ptr_t<CharT> = nullptr>
-    friend inline auto operator == (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return rhs ? lhs.char_string.compare(rhs) == 0 : lhs.char_string.compare("") == 0;
-    }
-
-    template <typename CharT
-            , enable_if_char_array_t<CharT> = nullptr>
-    friend inline auto operator == (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return lhs.char_string.compare(rhs) == 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_ptr_t<CharT> = nullptr>
-    friend inline auto operator == (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return rhs ? lhs.string.compare(rhs) == 0 : lhs.string.compare(L"") == 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_array_t<CharT> = nullptr>
-    friend inline auto operator == (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return lhs.string.compare(rhs) == 0;
-    }
-
-    friend inline auto operator != (const FString& lhs, const FString& rhs) -> bool
-    {
-      return ! ( lhs == rhs );
-    }
-
-    template <typename CharT
-            , enable_if_char_ptr_t<CharT> = nullptr>
-    friend inline auto operator != (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return rhs ? lhs.char_string.compare(rhs) != 0 : lhs.char_string.compare("") != 0;
-    }
-
-    template <typename CharT
-            , enable_if_char_array_t<CharT> = nullptr>
-    friend inline auto operator != (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return lhs.char_string.compare(rhs) != 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_ptr_t<CharT> = nullptr>
-    friend inline auto operator != (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return rhs ? lhs.string.compare(rhs) != 0 : lhs.string.compare(L"") != 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_array_t<CharT> = nullptr>
-    friend inline auto operator != (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return lhs.string.compare(rhs) != 0;
-    }
-
-    friend inline auto operator >= (const FString& lhs, const FString& rhs) -> bool
-    {
-      return lhs.string >= rhs.string;
-    }
-
-    template <typename CharT
-            , enable_if_char_ptr_t<CharT> = nullptr>
-    friend inline auto operator >= (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return rhs ? lhs.char_string.compare(rhs) >= 0 : lhs.char_string.compare("") >= 0;
-    }
-
-    template <typename CharT
-            , enable_if_char_array_t<CharT> = nullptr>
-    friend inline auto operator >= (const FString& lhs, const CharT& rhs)  -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return lhs.char_string.compare(rhs) >= 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_ptr_t<CharT> = nullptr>
-    friend inline auto operator >= (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return rhs ? lhs.string.compare(rhs) >= 0 : lhs.string.compare(L"") >= 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_array_t<CharT> = nullptr>
-    friend inline auto operator >= (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return lhs.string.compare(rhs) >= 0;
-    }
-
-    friend inline auto operator > (const FString& lhs, const FString& rhs) -> bool
-    {
-      return lhs.string > rhs.string;
-    }
-
-    template <typename CharT
-            , enable_if_char_ptr_t<CharT> = nullptr>
-    friend inline auto operator > (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return rhs ? lhs.char_string.compare(rhs) > 0 : lhs.char_string.compare("") > 0;
-    }
-
-    template <typename CharT
-            , enable_if_char_array_t<CharT> = nullptr>
-    friend inline auto operator > (const FString& lhs, const CharT& rhs) -> bool
-    {
-      std::lock_guard<std::mutex> lock(lhs.char_string_mutex);
-      lhs.char_string = lhs.internal_toCharString(lhs.string);
-      return lhs.char_string.compare(rhs) > 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_ptr_t<CharT> = nullptr>
-    friend inline auto operator > (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return rhs ? lhs.string.compare(rhs) > 0 : lhs.string.compare(L"") > 0;
-    }
-
-    template <typename CharT
-            , enable_if_wchar_array_t<CharT> = nullptr>
-    friend inline auto operator > (const FString& lhs, const CharT& rhs) -> bool
-    {
-      return lhs.string.compare(rhs) > 0;
-    }
+    FSTRING_DEFINE_CMP_OP(<)
+    FSTRING_DEFINE_CMP_OP(<=)
+    FSTRING_DEFINE_CMP_OP(==)
+    FSTRING_DEFINE_CMP_OP(!=)
+    FSTRING_DEFINE_CMP_OP(>=)
+    FSTRING_DEFINE_CMP_OP(>)
+    #undef FSTRING_DEFINE_CMP_OP
 
     // Accessors
     virtual auto getClassName() const -> FString;
@@ -604,6 +425,14 @@ class FString
     auto internal_parseDigits (const_iterator&, const_iterator) const -> uLong;
     auto internal_isOverflowed (Sign, long, long) const noexcept -> bool;
     auto internal_isOverflowed (uLong, uLong) const noexcept -> bool;
+    template <typename CharT, enable_if_char_ptr_t<CharT> = nullptr>
+    auto internal_compare (const CharT&) const -> int;
+    template <typename CharT, enable_if_char_array_t<CharT> = nullptr>
+    auto internal_compare (const CharT&) const -> int;
+    template <typename CharT, enable_if_wchar_ptr_t<CharT> = nullptr>
+    auto internal_compare (const CharT&) const -> int;
+    template <typename CharT, enable_if_wchar_array_t<CharT> = nullptr>
+    auto internal_compare (const CharT&) const -> int;
     template <typename NumT>
     auto internal_setFormatedNumber (NumT, FString) -> FString&;
 
@@ -682,9 +511,94 @@ class FString
     friend struct std::hash<finalcut::FString>;
 };
 
-// non-member function forward declarations
+
+// Helper traits for c-strings vs. string classes
 //----------------------------------------------------------------------
-auto FStringCaseCompare (const FString&, const FString&) -> int;
+namespace internal
+{
+
+// String class
+template <typename T>
+auto getPtr (const T& s) noexcept -> decltype(s.data())
+{
+  return s.data();
+}
+
+// C-Strings
+template <typename CharT>
+auto getPtr (const CharT* s) noexcept -> const CharT*
+{
+  return s;
+}
+
+// String class
+template <typename T>
+auto getLen (const T& s) noexcept -> decltype(s.size())
+{
+  return s.size();
+}
+
+// C-Strings
+template <typename CharT>
+auto getLen (const CharT* s) noexcept -> std::size_t
+{
+  return std::char_traits<CharT>::length(s);
+}
+
+}  // namespace internal
+
+
+// non-member function
+//----------------------------------------------------------------------
+template <typename StringT1, typename StringT2>
+auto caseInsensitiveCompare ( const StringT1& s1
+                            , const StringT2& s2 ) -> int
+{
+  using RawChar1 = std::remove_pointer_t<decltype(internal::getPtr(s1))>;
+  using RawChar2 = std::remove_pointer_t<decltype(internal::getPtr(s2))>;
+  using CharT1   = std::remove_const_t<RawChar1>;
+  using CharT2   = std::remove_const_t<RawChar2>;
+
+  // Ensures at compile time that both use the same character type
+  static_assert ( std::is_same<CharT1, CharT2>::value,
+                  "Both strings must have the same character type" );
+
+  using UCharT = std::make_unsigned_t<CharT1>;
+
+  const auto* p1 = internal::getPtr(s1);
+  const auto* p2 = internal::getPtr(s2);
+  const auto len1 = internal::getLen(s1);
+  const auto len2 = internal::getLen(s2);
+
+  if ( p1 == p2 && len1 == len2 )
+    return 0;
+
+  const auto min_len = std::min(len1, len2);
+
+  for ( std::size_t i{0}; i < min_len; ++i )
+  {
+    auto c1 = static_cast<UCharT>(p1[i]);
+    auto c2 = static_cast<UCharT>(p2[i]);
+
+    // Convert to lowercase (ASCII)
+    if ( c1 >= UCharT('A') && c1 <= UCharT('Z') )
+      c1 += 32;
+
+    if ( c2 >= UCharT('A') && c2 <= UCharT('Z') )
+      c2 += 32;
+
+    if ( c1 != c2 )
+      return ( c1 < c2 ) ? -1 : 1;
+  }
+
+  // Length comparison
+  if ( len1 != len2 )
+    return ( len1 < len2 ) ? -1 : 1;
+
+  //  1  =>  s1 is longer
+  // -1  =>  s2 is longer
+  return 0;  // Equal
+}
 
 // FString inline functions
 //----------------------------------------------------------------------
@@ -896,6 +810,38 @@ inline void FString::swap (FString& s) noexcept
 inline void FString::internal_assign (std::wstring s) noexcept
 {
   s.swap(string);
+}
+
+//----------------------------------------------------------------------
+template <typename CharT, enable_if_char_ptr_t<CharT>>
+inline auto FString::internal_compare (const CharT& rhs) const -> int
+{
+  std::lock_guard<std::mutex> lock(char_string_mutex);
+  char_string = internal_toCharString(string);
+  return rhs ? char_string.compare(rhs) : char_string.compare("");
+}
+
+//----------------------------------------------------------------------
+template <typename CharT, enable_if_char_array_t<CharT>>
+inline auto FString::internal_compare (const CharT& rhs) const -> int
+{
+  std::lock_guard<std::mutex> lock(char_string_mutex);
+  char_string = internal_toCharString(string);
+  return char_string.compare(rhs);
+}
+
+//----------------------------------------------------------------------
+template <typename CharT, enable_if_wchar_ptr_t<CharT>>
+inline auto FString::internal_compare (const CharT& rhs) const -> int
+{
+  return rhs ? string.compare(rhs) : string.compare(L"");
+}
+
+//----------------------------------------------------------------------
+template <typename CharT, enable_if_wchar_array_t<CharT>>
+inline auto FString::internal_compare (const CharT& rhs) const -> int
+{
+  return string.compare(rhs);
 }
 
 }  // namespace finalcut

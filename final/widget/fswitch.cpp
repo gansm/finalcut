@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2015-2024 Markus Gans                                      *
+* Copyright 2015-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -20,8 +20,8 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/vterm/fcolorpair.h"
 #include "final/widget/fswitch.h"
 
@@ -113,7 +113,7 @@ inline auto FSwitch::isMonoFocus() const -> bool
 {
   return hasFocus()
       && ! button_pressed
-      && FVTerm::getFOutput()->isMonochron();
+      && FVTerm::getFOutput()->isMonochrome();
 }
 
 //----------------------------------------------------------------------
@@ -154,7 +154,7 @@ inline void FSwitch::SetStyleForOn() const
 {
   const auto& wc_button = getColorTheme()->button;
   const auto& output = FVTerm::getFOutput();
-  bool is_mono = output->isMonochron();
+  bool is_mono = output->isMonochrome();
   bool less_than_16_colors = output->getMaxColor() < 16;
   auto fg = less_than_16_colors ? wc_button.focus_fg : wc_button.hotkey_fg;
 
@@ -182,7 +182,7 @@ inline void FSwitch::SetStyleForOff() const
 {
   const auto& wc_button = getColorTheme()->button;
   const auto& output = FVTerm::getFOutput();
-  bool is_mono = output->isMonochron();
+  bool is_mono = output->isMonochrome();
   bool less_than_16_colors = output->getMaxColor() < 16;
   auto fg = less_than_16_colors ? wc_button.focus_fg : wc_button.hotkey_fg;
 

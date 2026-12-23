@@ -23,8 +23,8 @@
 #include <algorithm>
 #include <array>
 
+#include "final/core/fapplication.h"
 #include "final/dialog/fmessagebox.h"
-#include "final/fapplication.h"
 #include "final/util/flog.h"
 #include "final/widget/fbutton.h"
 
@@ -134,24 +134,26 @@ void FMessageBox::initLayout()
 //----------------------------------------------------------------------
 void FMessageBox::adjustSize()
 {
-  std::size_t max_width{};
-  std::size_t max_height{};
-  const auto& root_widget = getRootWidget();
+  const auto* root_widget = getRootWidget();
 
-  if ( root_widget )
-  {
-    max_width = root_widget->getClientWidth();
-    max_height = root_widget->getClientHeight();
-  }
-  else
-  {
-    // fallback to xterm default size
-    max_width = 80;
-    max_height = 24;
-  }
+  // Fallback to xterm default size (80×24)
+  const auto max_width  = root_widget
+                        ? root_widget->getClientWidth()
+                        : std::size_t{80};
+  const auto max_height = root_widget
+                        ? root_widget->getClientHeight()
+                        : std::size_t{24};
 
-  const int x = 1 + int((max_width - getWidth()) / 2);
-  const int y = 1 + int((max_height - getHeight()) / 3);
+  const auto x_offset = ( max_width > getWidth() )
+                      ? (max_width - getWidth()) / 2
+                      : 0;
+  const auto y_offset = ( max_height > getHeight() )
+                      ? (max_height - getHeight()) / 3
+                      : 0;
+
+  const int x = 1 + int(x_offset);
+  const int y = 1 + int(y_offset);
+
   FWindow::setPos(FPoint{x, y}, false);
   FDialog::adjustSize();
 }
@@ -279,36 +281,35 @@ inline void FMessageBox::initCallbacks()
 void FMessageBox::calculateDimensions()
 {
   text_components = text.split("\n");
-  max_line_width = 0;
   text_num_lines = std::size_t(text_components.size());
 
   if ( text_num_lines == 0 )
     return;
 
-  std::for_each ( text_components.cbegin()
-                , text_components.cend()
-                , [this] (const auto& line)
-                  {
-                    const std::size_t column_width = getColumnWidth(line);
+  max_line_width = 0;
 
-                    if ( column_width > max_line_width )
-                      max_line_width = column_width;
-                  }
-                );
+  for (const auto& line : text_components)
+    max_line_width = std::max(max_line_width, getColumnWidth(line));
+
+  if ( ! headline_text.isEmpty() )
+    max_line_width = std::max(max_line_width, getColumnWidth(headline_text));
 
   const std::size_t headline_height = headline_text.isEmpty() ? 0 : 2;
   const std::size_t button_height = num_buttons == 0 ? 0 : 3;
-  const std::size_t headline_width = getColumnWidth(headline_text);
+  const std::size_t width  = std::max(max_line_width + 4, std::size_t{20});
+  const std::size_t height = text_num_lines + 5 + button_height + headline_height;
+  FWindow::setSize({width, height});
+}
 
-  if ( headline_width > max_line_width )
-    max_line_width = headline_width;
+//----------------------------------------------------------------------
+auto FMessageBox::getCenterOffset (std::size_t line_width) const noexcept -> int
+{
+  // center one line
 
-  FSize size{ max_line_width + 4, text_num_lines + 5 + button_height + headline_height };
+  if ( ! center_text || max_line_width <= line_width )
+    return 0;
 
-  if ( size.getWidth() < 20 )
-    size.setWidth(20);
-
-  FWindow::setSize(size);
+  return static_cast<int>((max_line_width - line_width) / 2);
 }
 
 //----------------------------------------------------------------------
@@ -316,42 +317,37 @@ void FMessageBox::draw()
 {
   FDialog::draw();
 
-  int y{0};
-  int head_offset{0};
-  int center_x{0};
   // center the whole block
-  const auto msg_x = int((getWidth() - max_line_width) / 2);
+  const auto width = getWidth();
+  const auto msg_x = ( width > max_line_width )
+                   ? static_cast<int>((width - max_line_width) / 2)
+                   : 0;
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
+
+  int head_offset{0};
 
   if ( ! headline_text.isEmpty() )
   {
-    setColor(emphasis_color, getBackgroundColor());
-    const std::size_t headline_width = getColumnWidth(headline_text);
-
-    if ( center_text )  // center one line
-      center_x = int((max_line_width - headline_width) / 2);
-
+    setColor (emphasis_color, getBackgroundColor());
+    const auto center_x = getCenterOffset(getColumnWidth(headline_text));
     print() << FPoint{1 + msg_x + center_x, 4} << headline_text;
     head_offset = 2;
   }
 
   setColor();
+  int y = 4 + head_offset;
 
   for (const auto& line : text_components)
   {
-    const auto& line_width = getColumnWidth(line);
-
-    if ( center_text )  // center one line
-      center_x = int((max_line_width - line_width) / 2);
-
-    print() << FPoint{1 + msg_x + center_x, 4 + head_offset + y}
-            << line;
-    y++;
+    const auto center_x = getCenterOffset(getColumnWidth(line));
+    print() << FPoint{1 + msg_x + center_x, y} << line;
+    ++y;
   }
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 

@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2019-2025 Markus Gans                                      *
+* Copyright 2019-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -429,7 +429,7 @@ void ftermopenbsdTest::netbsdConsoleTest()
   data.setUTF8 (false);
   data.setNewFont (false);
   data.setVGAFont (false);
-  data.setMonochron (false);
+  data.setMonochrome (false);
   data.setTermResized (false);
   setenv ("TERM", "wsvt25", 1);
 
@@ -539,7 +539,7 @@ void ftermopenbsdTest::openbsdConsoleTest()
   data.setUTF8 (false);
   data.setNewFont (false);
   data.setVGAFont (false);
-  data.setMonochron (false);
+  data.setMonochrome (false);
   data.setTermResized (false);
   setenv ("TERM", "vt220", 1);
 

@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2015-2024 Markus Gans                                      *
+* Copyright 2015-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -126,7 +126,7 @@ void AttribDlg::onClose (finalcut::FCloseEvent* ev)
 //----------------------------------------------------------------------
 void AttribDlg::cb_next()
 {
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( finalcut::FVTerm::getFOutput()->isMonochrome() )
     return;
 
   if ( bgcolor == FColor(finalcut::FVTerm::getFOutput()->getMaxColor() - 1) )
@@ -142,7 +142,7 @@ void AttribDlg::cb_next()
 //----------------------------------------------------------------------
 void AttribDlg::cb_back()
 {
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( finalcut::FVTerm::getFOutput()->isMonochrome() )
     return;
 
   if ( bgcolor == 0 )
@@ -191,7 +191,7 @@ void AttribDlg::draw()
   if ( bgcolor == FColor::Undefined )
   {
     // Get the color after initializing the color theme in show()
-    if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+    if ( finalcut::FVTerm::getFOutput()->isMonochrome() )
       bgcolor = FColor::Default;
     else
       bgcolor = getColorTheme()->label.bg;
@@ -272,7 +272,7 @@ void AttribDemo::printAltCharset()
   const auto& wc_label = getColorTheme()->label;
   const auto& parent = static_cast<AttribDlg*>(getParent());
 
-  if ( ! finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( ! finalcut::FVTerm::getFOutput()->isMonochrome() )
     setColor (wc_label.fg, wc_label.bg);
 
   print() << FPoint{1, 1} << "Alternate charset: ";
@@ -419,10 +419,11 @@ void AttribDemo::printProtected()
 //----------------------------------------------------------------------
 void AttribDemo::draw()
 {
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
   const auto& wc_label = getColorTheme()->label;
   last_color = FColor(finalcut::FVTerm::getFOutput()->getMaxColor());
 
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     last_color = FColor(1);
   else if ( last_color > 16 )
     last_color = FColor(16);
@@ -451,14 +452,14 @@ void AttribDemo::draw()
   {
     print() << FPoint{1, 2 + int(y)};
 
-    if ( ! finalcut::FVTerm::getFOutput()->isMonochron() )
+    if ( ! is_monochrome )
       setColor (wc_label.fg, wc_label.bg);
 
     if ( y < effect.size() )
       effect[y]();
   }
 
-  if ( ! finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( ! is_monochrome )
     setColor(wc_label.fg, wc_label.bg);
 
   print() << FPoint{1, 15};

@@ -43,7 +43,7 @@
 #include <utility>
 #include <vector>
 
-#include "final/ftypes.h"
+#include "final/core/ftypes.h"
 #include "final/util/fstring.h"
 
 // FTermcap string macro

@@ -23,9 +23,9 @@
 #include <memory>
 #include <utility>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/fwidget_functions.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidget_functions.h"
 #include "final/util/flog.h"
 #include "final/vterm/fcolorpair.h"
 #include "final/widget/flabel.h"
@@ -222,7 +222,9 @@ void FLabel::draw()
   if ( text.isEmpty() )
     return;
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
   {
     setReverse(true);
 
@@ -241,7 +243,7 @@ void FLabel::draw()
   else
     drawSingleLine();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
   {
     setReverse(false);
 

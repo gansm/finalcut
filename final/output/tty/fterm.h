@@ -117,7 +117,7 @@
 #include <utility>
 #include <vector>
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/output/fcolorpalette.h"
 #include "final/output/tty/ftermcap.h"
 #include "final/output/tty/ftermdata.h"
@@ -180,7 +180,7 @@ class FTerm final
     // Predicates
     static auto isRaw() -> bool;
     static auto hasUTF8() -> bool;
-    static auto isMonochron() -> bool;
+    static auto isMonochrome() -> bool;
     static auto isNewFont() -> bool;
     static auto isInitialized() -> bool;
     static auto isCursorHideable() -> bool;
@@ -314,49 +314,6 @@ inline auto FTerm::getClassName() -> FString
 { return "FTerm"; }
 
 //----------------------------------------------------------------------
-inline auto FTerm::getTabstop() -> int
-{ return FTermcap::tabstop; }
-
-//----------------------------------------------------------------------
-inline auto FTerm::getMaxColor() -> int
-{  return FTermcap::max_color; }
-
-//----------------------------------------------------------------------
-inline auto FTerm::hasUTF8() -> bool
-{
-  static const auto& fterm_data = FTermData::getInstance();
-  return fterm_data.hasUTF8Console();
-}
-
-//----------------------------------------------------------------------
-inline auto FTerm::isMonochron() -> bool
-{
-  static const auto& fterm_data = FTermData::getInstance();
-  return fterm_data.isMonochron();
-}
-
-//----------------------------------------------------------------------
-inline auto FTerm::isNewFont() -> bool
-{
-  static const auto& fterm_data = FTermData::getInstance();
-  return fterm_data.isNewFont();
-}
-
-//----------------------------------------------------------------------
-inline void FTerm::setFSystem (std::unique_ptr<FSystem>& fsystem)
-{
-  FSystem::getInstance().swap(fsystem);
-}
-
-//----------------------------------------------------------------------
-inline void FTerm::unsetInsertCursor()
-{ setInsertCursor(false); }
-
-//----------------------------------------------------------------------
-inline void FTerm::unsetUTF8()
-{ setUTF8(false); }
-
-//----------------------------------------------------------------------
 template <typename... Args>
 inline void FTerm::paddingPrintf (Args&&... args)
 {
@@ -374,10 +331,6 @@ inline void FTerm::paddingPrintf (Args&&... args)
   buffer.resize(buffer_size);
   paddingPrint (buffer.c_str(), uInt32(size), 1);
 }
-
-//----------------------------------------------------------------------
-inline void FTerm::initTerminal()
-{ init(); }
 
 }  // namespace finalcut
 

@@ -54,8 +54,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/ftypes.h"
-#include "final/fwidget.h"
+#include "final/core/ftypes.h"
+#include "final/core/fwidget.h"
 #include "final/util/fdata.h"
 #include "final/vterm/fvtermbuffer.h"
 #include "final/widget/fscrollbar.h"
@@ -208,6 +208,24 @@ inline auto FListViewItem::isExpandable() const -> bool
 //----------------------------------------------------------------------
 inline auto FListViewItem::isCheckable() const -> bool
 { return checkable; }
+
+//----------------------------------------------------------------------
+template <typename Compare>
+inline void FListViewItem::sort (Compare cmp)
+{
+  if ( ! isExpandable() )
+    return;
+
+  // Sort the top level
+  auto& children = getChildren();
+
+  if ( ! children.empty() )
+    std::sort(children.begin(), children.end(), cmp);
+
+  // Sort the sublevels
+  for (auto&& item : children)
+    static_cast<FListViewItem*>(item)->sort(cmp);
+}
 
 
 //----------------------------------------------------------------------
@@ -617,6 +635,8 @@ class FListView : public FWidget
     void updateViewAfterHBarChange (const FScrollBar::ScrollType, const int);
     auto getVerticalScrollDistance (const FScrollBar::ScrollType) const -> int;
     auto getHorizontalScrollDistance (const FScrollBar::ScrollType) const -> int;
+    void executeVerticalScroll (FScrollBar::ScrollType);
+    void executeHorizontalScroll (FScrollBar::ScrollType);
 
     // Callback methods
     void cb_vbarChange (const FWidget*);
@@ -731,7 +751,7 @@ inline auto FListView::insert ( const FStringList& cols
 
   try
   {
-    item = new FListViewItem (cols, std::forward<DT>(d), getNullIterator());
+    item = new FListViewItem (cols, std::forward<DT>(d), FObject::iterator{});
   }
   catch (const std::bad_alloc&)
   {

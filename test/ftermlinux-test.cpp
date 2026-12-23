@@ -2202,7 +2202,7 @@ void FTermLinuxTest::linuxConsoleTest()
   data.setUTF8 (false);
   data.setNewFont (false);
   data.setVGAFont (false);
-  data.setMonochron (false);
+  data.setMonochrome (false);
   data.setTermResized (false);
   setenv ("TERM", "linux", 1);
 
@@ -2334,7 +2334,7 @@ void FTermLinuxTest::linuxConsoleLat15Test()
   data.setUTF8 (false);
   data.setNewFont (false);
   data.setVGAFont (false);
-  data.setMonochron (false);
+  data.setMonochrome (false);
   data.setTermResized (false);
 
   auto& term_detection = finalcut::FTermDetection::getInstance();
@@ -2429,7 +2429,7 @@ void FTermLinuxTest::linuxCursorStyleTest()
   data.setUTF8 (false);
   data.setNewFont (false);
   data.setVGAFont (false);
-  data.setMonochron (false);
+  data.setMonochrome (false);
   data.setTermResized (false);
 
   // setupterm is needed for tputs in ncurses >= 6.1
@@ -2624,7 +2624,7 @@ void FTermLinuxTest::linuxColorPaletteTest()
   data.setUTF8 (false);
   data.setNewFont (false);
   data.setVGAFont (false);
-  data.setMonochron (false);
+  data.setMonochrome (false);
   data.setTermResized (false);
 
   // setupterm is needed for tputs in ncurses >= 6.1
@@ -2904,7 +2904,7 @@ void FTermLinuxTest::linuxFontTest()
   data.setUTF8 (false);
   data.setNewFont (false);
   data.setVGAFont (false);
-  data.setMonochron (false);
+  data.setMonochrome (false);
   data.setTermResized (false);
 
   // setupterm is needed for tputs in ncurses >= 6.1

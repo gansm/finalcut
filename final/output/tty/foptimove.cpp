@@ -25,8 +25,8 @@
 #include <cstring>
 #include <memory>
 
-#include "final/fapplication.h"
-#include "final/fc.h"
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
 #include "final/output/tty/foptimove.h"
 #include "final/output/tty/ftermcap.h"
 

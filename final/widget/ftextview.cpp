@@ -22,11 +22,11 @@
 
 #include <memory>
 
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/dialog/fdialog.h"
-#include "final/fapplication.h"
-#include "final/fc.h"
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
 #include "final/util/fstring.h"
 #include "final/vterm/fvtermbuffer.h"
 #include "final/widget/fscrollbar.h"
@@ -278,15 +278,17 @@ void FTextView::clear()
   else
     drawBorder();
 
-  const std::size_t size = getWidth() - 2;
+  const auto size = getWidth() - 2;
+  const auto text_height = int(getTextHeight());
 
-  if ( size == 0 )
+  if ( size == 0 || text_height <= 0 )
     return;
 
-  for (auto y{0}; y < int(getTextHeight()); y++)
+  const FString spaces{size, L' '};
+
+  for (auto y{0}; y < text_height; y++)
   {
-    print() << FPoint{2, 2 - nf_offset + y}
-            << FString{size, L' '};
+    print() << FPoint{2, 2 - nf_offset + y} << spaces;
   }
 
   processChanged();
@@ -682,13 +684,15 @@ void FTextView::drawBorder()
   if ( useFDialogBorder() )
     return;
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
     setReverse(true);
 
   const FRect box{FPoint{1, 1}, getSize()};
   finalcut::drawListBorder (this, box);
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -713,8 +717,9 @@ void FTextView::drawText()
     return;
 
   setColor();
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   auto num = std::min(getTextHeight(), getRows());
@@ -722,7 +727,7 @@ void FTextView::drawText()
   for (std::size_t y{0}; y < num; y++)  // Line loop
     printLine (y);
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -1220,12 +1225,10 @@ inline auto FTextView::getHorizontalScrollDistance (const FScrollBar::ScrollType
 }
 
 //----------------------------------------------------------------------
-void FTextView::cb_vbarChange (const FWidget*)
+void FTextView::executeVerticalScroll (FScrollBar::ScrollType scroll_type)
 {
-  const auto scroll_type = vbar->getScrollType();
-  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
   static constexpr int wheel_distance = 4;
-  int distance = getVerticalScrollDistance(scroll_type);
+  const int distance = getVerticalScrollDistance(scroll_type);
 
   switch ( scroll_type )
   {
@@ -1256,17 +1259,13 @@ void FTextView::cb_vbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
-
-  update_scroll_bar = true;
 }
 
 //----------------------------------------------------------------------
-void FTextView::cb_hbarChange (const FWidget*)
+void FTextView::executeHorizontalScroll (FScrollBar::ScrollType scroll_type)
 {
-  const auto scroll_type = hbar->getScrollType();
-  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
   static constexpr int wheel_distance = 4;
-  int distance = getHorizontalScrollDistance(scroll_type);
+  const int distance = getHorizontalScrollDistance(scroll_type);
 
   switch ( scroll_type )
   {
@@ -1297,7 +1296,23 @@ void FTextView::cb_hbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
+}
 
+//----------------------------------------------------------------------
+void FTextView::cb_vbarChange (const FWidget*)
+{
+  const auto scroll_type = vbar->getScrollType();
+  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
+  executeVerticalScroll(scroll_type);
+  update_scroll_bar = true;
+}
+
+//----------------------------------------------------------------------
+void FTextView::cb_hbarChange (const FWidget*)
+{
+  const auto scroll_type = hbar->getScrollType();
+  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
+  executeHorizontalScroll(scroll_type);
   update_scroll_bar = true;
 }
 

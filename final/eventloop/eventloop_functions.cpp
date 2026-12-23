@@ -28,8 +28,8 @@
 #include <system_error>
 #include <thread>
 
+#include "final/core/ftypes.h"
 #include "final/eventloop/eventloop_functions.h"
-#include "final/ftypes.h"
 
 namespace finalcut
 {

@@ -20,8 +20,8 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fapplication.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fapplication.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/widget/ftooltip.h"
 
 namespace finalcut
@@ -129,7 +129,7 @@ void FToolTip::draw()
   clearRegion();
 
   if ( border )
-    drawBorder();
+    drawWindowBorder();
 
   for (const auto& line : text_components)
   {

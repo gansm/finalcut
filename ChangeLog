@@ -1,3 +1,64 @@
+2026-12-20  Markus Gans  <guru.mail@muenster.de>
+	* Extract common mouse protocol code into FMouseProtocolBase
+	* Code extraction from fdialog.cpp
+	* Code extraction from fwidget.cpp and fwidget.h
+
+2026-12-19  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from lineedit.cpp
+	* Code extraction from flistbox.cpp
+	* Code extraction from flistview.h
+	* New shared intermediate class FDefaultColorTheme
+	* Generalization of comparison operators in FString
+
+2026-12-18  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from flistview.cpp
+	* Code extraction from fwidget.cpp
+	* Code extraction from fvterm.cpp
+
+2026-12-17  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from flistbox.cpp
+
+2026-12-15  Markus Gans  <guru.mail@muenster.de>
+	* The FFileDialog now has the ability to set default options
+	* Code extraction from fwindow.cpp
+
+2026-12-13  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from flineedit.cpp
+	* Split fwidget_draw.cpp into two files: widget_draw_border.h 
+	  and fwidget_draw_shadow.h
+
+2026-12-12  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from fdialog.cpp
+	* Move some code from fwidget_functions.cpp to fwidget_draw.cpp
+
+2026-12-11  Markus Gans  <guru.mail@muenster.de>
+	* Removing FTerm calls from ftermoutput.h
+	* Code extraction from fwidget.cpp
+
+2026-12-09  Markus Gans  <guru.mail@muenster.de>
+	* Code extraction from fvterm.cpp
+
+2026-12-08  Markus Gans  <guru.mail@muenster.de>
+	* Decouple from FMenu and FWindow
+
+2026-12-07  Markus Gans  <guru.mail@muenster.de>
+	* Move the base classes to a separate "core" subfolder
+
+2026-12-04  Markus Gans  <guru.mail@muenster.de>
+	* Fixed truncation and ellipsis drawing of FMenuBar item on terminal resize
+
+2026-11-29  Markus Gans  <guru.mail@muenster.de>
+	* The FFileDialog widget now has the option to change the sort order
+	* New FRadioButton widget that opens an FMenu via a key press
+	* Fixed a typo in isMonochrome()
+
+2026-11-10  Markus Gans  <guru.mail@muenster.de>
+	* Add a directory chooser to the FileDialog widget
+	* An out-of-bounds read of the null-iterator was fixed in FListView::insert
+
+2026-11-08  Markus Gans  <guru.mail@muenster.de>
+	* Improve save dialog functionality in FFileDialog
+
 2026-11-01  Markus Gans  <guru.mail@muenster.de>
 	* Refactor FVTerm: Move private methods to an anonymous namespace and 
 	  extract them into helper classes

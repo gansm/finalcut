@@ -49,8 +49,8 @@
 
 #include <vector>
 
-#include "final/fwidget.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fwidget.h"
+#include "final/core/fwidgetcolors.h"
 
 namespace finalcut
 {

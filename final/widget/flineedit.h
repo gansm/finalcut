@@ -52,7 +52,7 @@
 #include <unordered_map>
 #include <utility>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 
 namespace finalcut
 {
@@ -194,13 +194,13 @@ class FLineEdit : public FWidget
     void init();
     void mapKeyFunctions();
     auto hasHotkey() const -> bool;
-    auto getAlignOffset (const std::size_t) const -> std::size_t;
     void draw() override;
     void drawInputField();
     void initializeDrawing();
     void finalizingDrawing() const;
     void printTrailingSpaces (std::size_t x_pos);
     auto choosePrintMethod() -> std::tuple<std::size_t, std::size_t>;
+    auto getAlignOffset (const std::size_t) const -> std::size_t;
     auto printTextField() -> std::tuple<std::size_t, std::size_t>;
     auto printPassword() -> std::tuple<std::size_t, std::size_t>;
     void drawShadow();

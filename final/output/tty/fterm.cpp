@@ -30,9 +30,9 @@
 #include <unordered_map>
 #include <vector>
 
-#include "final/fapplication.h"
-#include "final/fc.h"
-#include "final/fstartoptions.h"
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
+#include "final/core/fstartoptions.h"
 #include "final/input/fkeyboard.h"
 #include "final/input/fkey_map.h"
 #include "final/input/fmouse.h"
@@ -178,6 +178,45 @@ auto FTerm::getTermFileName() -> std::string
 }
 
 //----------------------------------------------------------------------
+auto FTerm::getTabstop() -> int
+{
+  return FTermcap::tabstop;
+}
+
+//----------------------------------------------------------------------
+auto FTerm::getMaxColor() -> int
+{
+  return FTermcap::max_color;
+}
+
+//----------------------------------------------------------------------
+auto FTerm::isRaw() -> bool
+{
+  return FTermios::isRaw();
+}
+
+//----------------------------------------------------------------------
+auto FTerm::hasUTF8() -> bool
+{
+  static const auto& fterm_data = FTermData::getInstance();
+  return fterm_data.hasUTF8Console();
+}
+
+//----------------------------------------------------------------------
+auto FTerm::isMonochrome() -> bool
+{
+  static const auto& fterm_data = FTermData::getInstance();
+  return fterm_data.isMonochrome();
+}
+
+//----------------------------------------------------------------------
+auto FTerm::isNewFont() -> bool
+{
+  static const auto& fterm_data = FTermData::getInstance();
+  return fterm_data.isNewFont();
+}
+
+//----------------------------------------------------------------------
 auto FTerm::isInitialized() -> bool
 {
   return internal::var::term_initialized;
@@ -243,6 +282,12 @@ auto FTerm::canChangeColorPalette() -> bool
 }
 
 //----------------------------------------------------------------------
+void FTerm::setFSystem (std::unique_ptr<FSystem>& fsystem)
+{
+  FSystem::getInstance().swap(fsystem);
+}
+
+//----------------------------------------------------------------------
 void FTerm::setTermType (const std::string& term_name)
 {
   static auto& fterm_data = FTermData::getInstance();
@@ -256,6 +301,12 @@ void FTerm::setInsertCursor (bool state)
     setInsertCursorStyle();
   else
     setOverwriteCursorStyle();
+}
+
+//----------------------------------------------------------------------
+void FTerm::unsetInsertCursor()
+{
+  setInsertCursor(false);
 }
 
 //----------------------------------------------------------------------
@@ -295,6 +346,12 @@ void FTerm::setUTF8 (bool state)  // UTF-8 (Unicode)
 #if defined(__linux__)
   FTermLinux::getInstance().setUTF8(state);
 #endif
+}
+
+//----------------------------------------------------------------------
+void FTerm::unsetUTF8()
+{
+  setUTF8(false);
 }
 
 //----------------------------------------------------------------------
@@ -893,6 +950,12 @@ void FTerm::stringPrint (const char* str, uInt32 len)
   }
 }
 
+//----------------------------------------------------------------------
+void FTerm::initTerminal()
+{
+  init();
+}
+
 
 // protected methods of FTerm
 //----------------------------------------------------------------------
@@ -1122,37 +1185,52 @@ void FTerm::init_cygwin_charmap()
 }
 
 //----------------------------------------------------------------------
+namespace
+{
+
+constexpr auto isCygwinAsciiFallbackChar (UniChar ch) noexcept -> bool
+{
+  constexpr UniChar fallback_chars[]
+  {
+    UniChar::InverseBullet,          // ◘
+    UniChar::InverseWhiteCircle,     // ◙
+    UniChar::UpDownArrow,            // ↕
+    UniChar::LeftRightArrow,         // ↔
+    UniChar::DoubleExclamationMark,  // ‼
+    UniChar::BlackRectangle,         // ▬
+    UniChar::RightwardsArrow,        // →
+    UniChar::Section,                // §
+    UniChar::SquareRoot              // √
+  };
+
+  for (const auto fallback_char : fallback_chars)
+  {
+    if ( fallback_char == ch )
+      return true;
+  }
+
+  return false;
+}
+
+}  // namespace
+
+//----------------------------------------------------------------------
 void FTerm::updatePCEncodingForCygwin()
 {
   // PC encoding changes
 
   for (auto&& entry : FCharMap::getCharEncodeMap())
   {
-    switch ( UniChar(entry.encoding.unicode) )
-    {
-      case UniChar::BlackUpPointingTriangle:    // ▲
-        entry.encoding.pc = 0x18;
-        break;
+    const auto unicode_char = UniChar(entry.encoding.unicode);
 
-      case UniChar::BlackDownPointingTriangle:  // ▼
-        entry.encoding.pc = 0x19;
-        break;
-
-      case UniChar::InverseBullet:              // ◘
-      case UniChar::InverseWhiteCircle:         // ◙
-      case UniChar::UpDownArrow:                // ↕
-      case UniChar::LeftRightArrow:             // ↔
-      case UniChar::DoubleExclamationMark:      // ‼
-      case UniChar::BlackRectangle:             // ▬
-      case UniChar::RightwardsArrow:            // →
-      case UniChar::Section:                    // §
-      case UniChar::SquareRoot:                 // SquareRoot √
-        entry.encoding.pc = entry.encoding.ascii;
-        break;
-
-      default:
-        return;
-    }
+    if ( unicode_char == UniChar::BlackUpPointingTriangle )        // ▲
+      entry.encoding.pc = 0x18;
+    else if ( unicode_char == UniChar::BlackDownPointingTriangle ) // ▼
+      entry.encoding.pc = 0x19;
+    else if ( isCygwinAsciiFallbackChar(unicode_char) )
+      entry.encoding.pc = entry.encoding.ascii;
+    else
+      return;
   }
 }
 

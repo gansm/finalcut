@@ -23,17 +23,24 @@
 /*  Inheritance diagram
  *  ═══════════════════
  *
- *                     ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
- *                     ▕  FMouseData  ▏
- *                     ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
- *                            ▲
- *                            │
- *                       ▕▔▔▔▔▔▔▔▔▔▔▏
- *                       ▕  FMouse  ▏
- *                       ▕▁▁▁▁▁▁▁▁▁▁▏
- *                            ▲
- *                            │
- *       ┌─────────────┬──────┴───────┬─────────────┐
+ *              ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
+ *              ▕  FMouseData  ▏
+ *              ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
+ *                     ▲
+ *                     │
+ *                ▕▔▔▔▔▔▔▔▔▔▔▏
+ *                ▕  FMouse  ▏
+ *                ▕▁▁▁▁▁▁▁▁▁▁▏
+ *                     ▲
+ *                     │
+ *       ┌─────────────┴──────────────┐
+ *       │                            │
+ *       │                 ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏
+ *       │                 ▕ FMouseProtocolBase ▏
+ *       │                 ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏
+ *       │                            ▲
+ *       │                            │
+ *       │             ┌──────────────┼─────────────┐
  *       │             │              │             │
  * ▕▔▔▔▔▔▔▔▔▔▔▔▏ ▕▔▔▔▔▔▔▔▔▔▔▔▏ ▕▔▔▔▔▔▔▔▔▔▔▔▏ ▕▔▔▔▔▔▔▔▔▔▔▔▔▔▏
  * ▕ FMouseGPM ▏ ▕ FMouseX11 ▏ ▕ FMouseSGR ▏ ▕ FMouseUrxvt ▏
@@ -215,6 +222,33 @@ class FMouse : public FMouseData
     virtual void processEvent (const TimeValue&) = 0;
 
   protected:
+    // Enumeration
+    enum class MouseButton : uInt8
+    {
+      Left    = 0x00,
+      Button1 = 0x00,
+      Middle  = 0x01,
+      Button2 = 0x01,
+      Right   = 0x02,
+      Button3 = 0x02
+    };
+
+    enum class MouseWheelDirection : uInt8
+    {
+      Up    = 0x00,
+      Down  = 0x01,
+      Left  = 0x02,
+      Right = 0x03
+    };
+
+    enum class KeyModifiers : uInt8
+    {
+      key_shift       = 0x04,
+      key_meta        = 0x08,
+      key_ctrl        = 0x10,
+      key_button_mask = 0x1c
+    };
+
     // Accessors
     auto getNewPos() const & noexcept -> const FPoint&;
     auto getMaxWidth() const noexcept -> uInt16;
@@ -233,6 +267,11 @@ class FMouse : public FMouseData
 
     // Predicate
     auto isDblclickTimeout (const TimeValue&) const -> bool;
+
+    // Methods
+    void setKeyState (int) noexcept;
+    void handleMouseButtonRelease (int) noexcept;
+    void handleMouseWheelButton (int) noexcept;
 
   private:
     // Data members
@@ -327,10 +366,150 @@ inline auto FMouseGPM::isGpmMouseEnabled() const noexcept -> bool
 
 
 //----------------------------------------------------------------------
+// struct X11MouseStates
+//----------------------------------------------------------------------
+
+struct X11MouseStates
+{
+  enum class mouse : uInt8
+  {
+    button1              = 0x20,
+    button2              = 0x21,
+    button3              = 0x22,
+    all_buttons_released = 0x23,
+    button1_move         = 0x40,
+    button2_move         = 0x41,
+    button3_move         = 0x42,
+    button_mask          = 0x63,
+    button_up            = 0x60,  // Mouse wheel scrolls up
+    button_down          = 0x61,  // Mouse wheel scrolls down
+    button_left          = 0x62,  // Mouse wheel left tilt
+    button_right         = 0x63,  // Mouse wheel right tilt
+    wheel_mask           = 0x03
+  };
+};
+
+//----------------------------------------------------------------------
+// struct SGRMouseStates
+//----------------------------------------------------------------------
+
+struct SGRMouseStates
+{
+  enum class mouse : uInt8
+  {
+    button1              = 0x00,
+    button2              = 0x01,
+    button3              = 0x02,
+    button1_move         = 0x20,
+    button2_move         = 0x21,
+    button3_move         = 0x22,
+    all_buttons_released = 0x23,
+    button_mask          = 0xe3,
+    button_up            = 0x40,  // Mouse wheel scrolls up
+    button_down          = 0x41,  // Mouse wheel scrolls down
+    button_left          = 0x42,  // Mouse wheel left tilt
+    button_right         = 0x43,  // Mouse wheel right tilt
+    wheel_mask           = 0x03,
+    pressed              = 'M',
+    released             = 'm'
+  };
+};
+
+//----------------------------------------------------------------------
+// struct UrxvtMouseStates
+//----------------------------------------------------------------------
+
+struct UrxvtMouseStates
+{
+  enum class mouse : uInt8
+  {
+    button1              = 0x20,
+    button2              = 0x21,
+    button3              = 0x22,
+    all_buttons_released = 0x23,
+    button1_move         = 0x40,
+    button2_move         = 0x41,
+    button3_move         = 0x42,
+    button_mask          = 0xe3,
+    button_up            = 0x60,  // Mouse wheel scrolls up
+    button_down          = 0x61,  // Mouse wheel scrolls down
+    button_left          = 0x62,  // Mouse wheel left tilt
+    button_right         = 0x63,  // Mouse wheel right tilt
+    wheel_mask           = 0x03
+  };
+};
+
+//----------------------------------------------------------------------
+// class FMouseProtocolBase
+//----------------------------------------------------------------------
+
+template <typename Protocol>
+class FMouseProtocolBase : public FMouse
+{
+  protected:
+    // Using-declaration
+    using protocol = Protocol;
+
+    void setMoveState (const FPoint& mouse_position, int btn) noexcept
+    {
+      const auto mask = btn & int(Protocol::mouse::button_mask);
+
+      if ( mask >= int(Protocol::mouse::button1_move)
+        && mask <= int(Protocol::mouse::button3_move)
+        && ! mouse_position.isOrigin() )
+      {
+        getButtonState().mouse_moved = true;
+      }
+    }
+
+    constexpr auto isMouseClickButton (const int btn) const noexcept -> bool
+    {
+      return btn == int(Protocol::mouse::button1)
+          || btn == int(Protocol::mouse::button2)
+          || btn == int(Protocol::mouse::button3)
+          || btn == int(Protocol::mouse::button1_move)
+          || btn == int(Protocol::mouse::button2_move)
+          || btn == int(Protocol::mouse::button3_move);
+    }
+
+    constexpr auto isMouseWheelButton (const int btn) const noexcept -> bool
+    {
+      return btn == int(Protocol::mouse::button_up)
+          || btn == int(Protocol::mouse::button_down)
+          || btn == int(Protocol::mouse::button_left)
+          || btn == int(Protocol::mouse::button_right);
+    }
+
+    auto noChanges (const FPoint& mouse_position, uChar btn) const noexcept -> bool
+    {
+      return mouse_position == getNewPos()
+          && ! isWheelUp()
+          && ! isWheelDown()
+          && ! isWheelLeft()
+          && ! isWheelRight()
+          && btn == button_state;
+    }
+
+    inline auto getProtocolButtonState() const noexcept -> uChar
+    {
+      return button_state;
+    }
+
+    inline void setProtocolButtonState (uChar state) noexcept
+    {
+      button_state = state;
+    }
+
+  private:
+    // Data member
+    uChar  button_state{uChar(protocol::mouse::all_buttons_released)};
+};
+
+//----------------------------------------------------------------------
 // class FMouseX11
 //----------------------------------------------------------------------
 
-class FMouseX11 final : public FMouse
+class FMouseX11 final : public FMouseProtocolBase<X11MouseStates>
 {
   public:
     // Constructor
@@ -347,45 +526,20 @@ class FMouseX11 final : public FMouse
     void processEvent (const TimeValue&) override;
 
   private:
-    // Enumeration
-    enum btn_states : uInt8
-    {
-      key_shift            = 0x04,
-      key_meta             = 0x08,
-      key_ctrl             = 0x10,
-      key_button_mask      = 0x1c,
-      button1_pressed      = 0x20,
-      button2_pressed      = 0x21,
-      button3_pressed      = 0x22,
-      all_buttons_released = 0x23,
-      button1_pressed_move = 0x40,
-      button2_pressed_move = 0x41,
-      button3_pressed_move = 0x42,
-      button_mask          = 0x63,
-      button_up            = 0x60,  // Mouse wheel scrolls up
-      button_down          = 0x61,  // Mouse wheel scrolls down
-      button_left          = 0x62,  // Mouse wheel left tilt
-      button_right         = 0x63   // Mouse wheel right tilt
-    };
+    // Using-declaration
+    using protocol = FMouseProtocolBase::protocol;
 
     // Constant
     static constexpr std::size_t MOUSE_BUF_SIZE = 4;
 
     // Methods
-    void setKeyState (int) noexcept;
-    void setMoveState (const FPoint&, int) noexcept;
-    auto isMouseClickButton (const int) const noexcept -> bool;
-    auto isMouseWheelButton (const int) const noexcept -> bool;
-    auto noChanges (const FPoint&, uChar) const noexcept -> bool;
     void handleMouseClickButton (int, const TimeValue&) noexcept;
-    void handleMouseWheelButton (int) noexcept;
     void setButtonState (const int, const TimeValue&) noexcept;
     void handleButton1Pressed (const TimeValue& time) noexcept;
     void handleButtonRelease() noexcept;
 
     // Data member
     std::array<char, MOUSE_BUF_SIZE>x11_mouse{};
-    uChar x11_button_state{all_buttons_released};
 };
 
 
@@ -393,7 +547,7 @@ class FMouseX11 final : public FMouse
 // class FMouseSGR
 //----------------------------------------------------------------------
 
-class FMouseSGR final : public FMouse
+class FMouseSGR final : public FMouseProtocolBase<SGRMouseStates>
 {
   public:
     // Constructor
@@ -424,43 +578,15 @@ class FMouseSGR final : public FMouse
     // Enumerations
     enum class ParseError : bool { No, Yes };
 
-    enum x11_ext_btn_states : uInt8
-    {
-      key_shift       = 0x04,
-      key_meta        = 0x08,
-      key_ctrl        = 0x10,
-      key_button_mask = 0x1c,
-      button1         = 0x00,
-      button2         = 0x01,
-      button3         = 0x02,
-      button1_move    = 0x20,
-      button2_move    = 0x21,
-      button3_move    = 0x22,
-      button_mask     = 0xe3,
-      button_up       = 0x40,  // Mouse wheel scrolls up
-      button_down     = 0x41,  // Mouse wheel scrolls down
-      button_left     = 0x42,  // Mouse wheel left tilt
-      button_right    = 0x43,  // Mouse wheel right tilt
-      pressed         = 'M',
-      released        = 'm'
-    };
-
     // Methods
-    void setKeyState (int) noexcept;
-    void setMoveState (const FPoint&, int) noexcept;
-    auto isMouseClickButton (const int) const noexcept -> bool;
-    auto isMouseWheelButton (const int) const noexcept -> bool;
     auto parseSGRMouseString (Tokens&) const noexcept -> ParseError;
-    auto noChanges (const FPoint&, uChar) const noexcept -> bool;
     void handleMouseClickButton (int, const TimeValue&) noexcept;
-    void handleMouseWheelButton (int) noexcept;
     void setPressedButtonState (const int, const TimeValue&) noexcept;
     void handleButton1Pressed (const TimeValue& time) noexcept;
     void setReleasedButtonState (const int) noexcept;
 
     // Data members
     std::array<char, MOUSE_BUF_SIZE> sgr_mouse{};
-    uChar sgr_button_state{0x23};
 };
 
 
@@ -468,7 +594,7 @@ class FMouseSGR final : public FMouse
 // class FMouseUrxvt
 //----------------------------------------------------------------------
 
-class FMouseUrxvt final : public FMouse
+class FMouseUrxvt final : public FMouseProtocolBase<UrxvtMouseStates>
 {
   public:
     // Constructor
@@ -501,42 +627,16 @@ class FMouseUrxvt final : public FMouse
     // Enumerations
     enum class ParseError : bool { No, Yes };
 
-    enum urxvt_btn_states : uInt8
-    {
-      key_shift            = 0x04,
-      key_meta             = 0x08,
-      key_ctrl             = 0x10,
-      key_button_mask      = 0x1c,
-      button1_pressed      = 0x20,
-      button2_pressed      = 0x21,
-      button3_pressed      = 0x22,
-      all_buttons_released = 0x23,
-      button1_pressed_move = 0x40,
-      button2_pressed_move = 0x41,
-      button3_pressed_move = 0x42,
-      button_mask          = 0xe3,
-      button_up            = 0x60,  // Mouse wheel scrolls up
-      button_down          = 0x61,  // Mouse wheel scrolls down
-      button_left          = 0x62,  // Mouse wheel left tilt
-      button_right         = 0x63   // Mouse wheel right tilt
-    };
-
     // Methods
-    void setKeyState (int) noexcept;
-    void setMoveState (const FPoint&, int) noexcept;
-    auto isMouseClickButton (const int) const noexcept -> bool;
-    auto isMouseWheelButton (const int) const noexcept -> bool;
     auto parseUrxvtMouseString (Tokens&) const noexcept -> ParseError;
     void adjustAndSetPosition (Tokens&);
-    auto noChanges (const FPoint&, uChar) const noexcept -> bool;
+    auto isLeftDoubleClick() const noexcept -> bool;
     void handleMouseClickButton (int, const TimeValue&) noexcept;
     void handleButtonRelease() noexcept;
-    void handleMouseWheelButton (int) noexcept;
     void setButtonState (const int, const TimeValue&) noexcept;
 
     // Data members
     std::array<char, MOUSE_BUF_SIZE>  urxvt_mouse{};
-    uChar urxvt_button_state{all_buttons_released};
 };
 
 

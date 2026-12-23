@@ -47,8 +47,8 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#include "final/fwidget.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fwidget.h"
+#include "final/core/fwidgetcolors.h"
 
 namespace finalcut
 {
@@ -99,7 +99,7 @@ class FButton : public FWidget
     void setUp();
     void setClickAnimation (bool = true);
     void unsetClickAnimation();
-    void setText (const FString&);
+    virtual void setText (const FString&);
 
     // Predicates
     auto isFlat() const -> bool;
@@ -120,6 +120,9 @@ class FButton : public FWidget
     void onAccel (FAccelEvent*) override;
     void onFocusIn (FFocusEvent*) override;
     void onFocusOut (FFocusEvent*) override;
+
+  protected:
+    void draw() override;
 
   private:
     // Constants
@@ -145,11 +148,10 @@ class FButton : public FWidget
     void resetStyle() const;
     void printTrailingSpaces();
     void drawButtonTextLine (const FString&);
-    void draw() override;
     void initializeDrawing();
     void finalizingDrawing() const;
     auto getSpaceChar() const -> wchar_t;
-    void handleMonochronBackground() const;
+    void handleMonochromeBackground() const;
     void drawFlatBorder();
     void drawShadow();
     void updateButtonColor();
@@ -184,38 +186,6 @@ inline auto FButton::getClassName() const -> FString
 //----------------------------------------------------------------------
 inline auto FButton::getText() const -> FString
 { return text; }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetNoUnderline()
-{ setNoUnderline(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetEnable()
-{ setEnable(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::setDisable()
-{ setEnable(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetFlat()
-{ setFlat(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetShadow()
-{ setShadow(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::setUp()
-{ setDown(false); }
-
-//----------------------------------------------------------------------
-inline void FButton::setClickAnimation(bool state)
-{ click_animation = state; }
-
-//----------------------------------------------------------------------
-inline void FButton::unsetClickAnimation()
-{ setClickAnimation(false); }
 
 //----------------------------------------------------------------------
 inline auto FButton::isFlat() const -> bool

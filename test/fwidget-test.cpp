@@ -85,7 +85,7 @@ class FWidget_protected : public finalcut::FWidget
 
     // Mutators
     void setStatusBar (finalcut::FStatusBar*) override;
-    void setMenuBar (finalcut::FMenuBar*) override;
+    void setMenuBar (finalcut::FMenuBarInterface*) override;
     static auto  p_setModalDialogCounter() -> uInt&;
     void  p_setParentOffset();
     void  p_setTermOffset();
@@ -179,7 +179,7 @@ inline void FWidget_protected::setStatusBar (finalcut::FStatusBar* sbar)
 }
 
 //----------------------------------------------------------------------
-inline void FWidget_protected::setMenuBar (finalcut::FMenuBar* mbar)
+inline void FWidget_protected::setMenuBar (finalcut::FMenuBarInterface* mbar)
 {
   finalcut::FWidget::setMenuBar (mbar);
 }
@@ -638,7 +638,7 @@ void FWidgetTest::noArgumentTest()
 
   // Set the moving or resizing widget
   CPPUNIT_ASSERT ( wdgt.getMoveResizeWidget() == nullptr );
-  wdgt.setMoveSizeWidget(&wdgt);
+  wdgt.setMoveResizeWidget(&wdgt);
   CPPUNIT_ASSERT ( wdgt.getMoveResizeWidget() == &wdgt );
 
   // Menu bar and status bar

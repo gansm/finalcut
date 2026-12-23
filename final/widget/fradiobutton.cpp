@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2014-2023 Markus Gans                                      *
+* Copyright 2014-2026 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -20,7 +20,7 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
-#include "final/fapplication.h"
+#include "final/core/fapplication.h"
 #include "final/widget/fradiobutton.h"
 
 namespace finalcut
@@ -74,8 +74,9 @@ void FRadioButton::drawRadioButton()
 {
   print() << FPoint{1, 1};
   setColor();
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
   {
     if ( hasFocus() )
       setReverse(false);
@@ -88,7 +89,7 @@ void FRadioButton::drawRadioButton()
   else
     drawUnchecked();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 

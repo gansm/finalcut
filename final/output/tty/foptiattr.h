@@ -40,7 +40,7 @@
 #include <array>
 #include <string>
 
-#include "final/ftypes.h"
+#include "final/core/ftypes.h"
 #include "final/output/tty/ftermcap.h"
 #include "final/output/tty/sgr_optimizer.h"
 #include "final/util/fstring.h"
@@ -176,7 +176,7 @@ class FOptiAttr final
       Capability   orig_colors{};
       int          attr_without_color{0};
       int          max_color{1};
-      bool         monochron{true};
+      bool         monochrome{true};
       bool         ansi_default_color{false};
     };
 

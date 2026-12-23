@@ -79,7 +79,9 @@ auto XpmPicture::getImageColors() const -> std::size_t
 //----------------------------------------------------------------------
 void XpmPicture::draw()
 {
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
     setReverse(true);
 
   const auto& wc = getColorTheme();
@@ -89,7 +91,7 @@ void XpmPicture::draw()
   const auto& term_buffer = xmp_image.getTermBuffer();
   print(term_buffer);
 
-  if ( finalcut::FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 
   FScrollView::draw();

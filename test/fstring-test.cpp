@@ -3019,37 +3019,56 @@ void FStringTest::caseCompareTest()
   auto s2 = finalcut::FString(L"apartment");
   auto s3 = finalcut::FString(L"ball");
 
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(s1, s1) == 0 );  // same object
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"ApP", s1) < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(s1, L"App") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(s1, s2) > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(s1, s3) < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(s2, s1) < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(s3, s1) > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("HOUSE", "house") == 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("hOuSe", "HoUsE") == 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("house", "houseparty") < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("houseparty", "house") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("small", "large") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("large", "small") < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("paragraph", "Paragraph") == 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("paragrapH", "parAgRaph") == 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("paragraph", "paraLyzed") < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("paraLyzed", "paragraph") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("para", "paragraph") < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare("paragraph", "para") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"\311mile", L"\351mile") < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"\351mile", L"\311mile") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"\303\266zg\303\274r", L"\303\226ZG\303\234R") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"\303\226ZG\303\234R", L"\303\266zg\303\274r") < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"turkish", L"TURK\304\260SH") < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"TURK\304\260SH", L"turkish") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"ONE 🃏", L"one 🃏") == 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"ONE 🃏🃏", L"one 🃏") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"ONE 🃏", L"one 🃏🃏") < 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"🔥 Fire", L"🔥 fire") == 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"🔥🔥 Fire", L"🔥 fire") > 0 );
-  CPPUNIT_ASSERT ( finalcut::FStringCaseCompare(L"🔥 Fire", L"🔥🔥 fire") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s1, s1) == 0 );  // Same object
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"ApP", s1) < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s1, L"App") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s1, s2) > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s1, s3) < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s2, s1) < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s3, s1) > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("HOUSE", "house") == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("hOuSe", "HoUsE") == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("house", "houseparty") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("houseparty", "house") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("small", "large") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("large", "small") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("paragraph", "Paragraph") == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("paragrapH", "parAgRaph") == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("paragraph", "paraLyzed") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("paraLyzed", "paragraph") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("para", "paragraph") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("paragraph", "para") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"\311mile", L"\351mile") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"\351mile", L"\311mile") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"\303\266zg\303\274r", L"\303\226ZG\303\234R") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"\303\226ZG\303\234R", L"\303\266zg\303\274r") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"turkish", L"TURK\304\260SH") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"TURK\304\260SH", L"turkish") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"ONE 🃏", L"one 🃏") == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"ONE 🃏🃏", L"one 🃏") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"ONE 🃏", L"one 🃏🃏") < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"🔥 Fire", L"🔥 fire") == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"🔥🔥 Fire", L"🔥 fire") > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(L"🔥 Fire", L"🔥🔥 fire") < 0 );
+
+#if __cplusplus >= 201703L
+  // C++17 string_view / wstring_view tests
+  // (including sub-views without null-termination)
+
+  const auto wsv_same = std::wstring_view(s1.data(), s1.size());
+  // "ApPeL" without '\0' at index 5
+  const auto wsv_sub  = std::wstring_view(L"ApPeLsAfT", 5);
+  // "house" without '\0' at index 5
+  const auto sv_sub   = std::string_view("houseparty", 5);
+
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s1, wsv_same) == 0 );  // Same buffer & length
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s1, wsv_sub) == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(wsv_sub, s1) == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(wsv_sub.substr(0, 3), s1) < 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(s1, wsv_sub.substr(0, 3)) > 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare("HOUSE", sv_sub) == 0 );
+  CPPUNIT_ASSERT ( finalcut::caseInsensitiveCompare(sv_sub, "houseparty") < 0 );
+#endif
 }
 
 //----------------------------------------------------------------------

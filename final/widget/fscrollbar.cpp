@@ -22,8 +22,8 @@
 
 #include <algorithm>
 
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/util/fsize.h"
 #include "final/widget/fscrollbar.h"
 #include "final/widget/fstatusbar.h"
@@ -377,8 +377,9 @@ void FScrollBar::drawVerticalBar()
   }
 
   setColor (wc_scroll_bar.bg, wc_scroll_bar.fg);
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 
   for (auto z{1}; z <= int(slider_length); z++)  // Draw slider
@@ -391,7 +392,7 @@ void FScrollBar::drawVerticalBar()
     print (' ');
   }
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   setColor (wc_scroll_bar.fg, wc_scroll_bar.bg);
@@ -402,22 +403,24 @@ void FScrollBar::drawVerticalBar()
     drawVerticalBackgroundLine();
   }
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
 //----------------------------------------------------------------------
 inline void FScrollBar::drawVerticalBackgroundLine()
 {
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
   if ( FVTerm::getFOutput()->isNewFont() )
   {
-    if ( FVTerm::getFOutput()->isMonochron() || max_color < 16 )
+    if ( is_monochrome || max_color < 16 )
       print (UniChar::MediumShade);  // ▒
     else
       print (UniChar::NF_border_line_left);  // ⎸
   }
 
-  if ( FVTerm::getFOutput()->isMonochron() || max_color < 16 )
+  if ( is_monochrome || max_color < 16 )
     print (UniChar::MediumShade);  // ▒
   else if ( FVTerm::getFOutput()->isNewFont() )
     print (UniChar::NF_rev_border_line_right);  //⎹
@@ -440,14 +443,15 @@ void FScrollBar::drawHorizontalBar()
     drawHorizontalBackgroundColumn();
 
   setColor (wc_scroll_bar.bg, wc_scroll_bar.fg);
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 
   for (auto z{0}; z < int(slider_length); z++)  // Draw slider
     print (' ');
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   setColor (wc_scroll_bar.fg, wc_scroll_bar.bg);
@@ -456,7 +460,7 @@ void FScrollBar::drawHorizontalBar()
   for (; z <= int(bar_length); z++)
     drawHorizontalBackgroundColumn();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -465,7 +469,7 @@ inline void FScrollBar::drawHorizontalBackgroundColumn()
 {
   if ( FVTerm::getFOutput()->isNewFont() && max_color > 8 )
     print (UniChar::NF_border_line_up_and_down);  // ニ
-  else if ( FVTerm::getFOutput()->isMonochron() || max_color < 16 )
+  else if ( FVTerm::getFOutput()->isMonochrome() || max_color < 16 )
     print (UniChar::MediumShade);  // ▒
   else
     print (' ');
@@ -504,7 +508,9 @@ inline void FScrollBar::drawNewFontButtons()
 //----------------------------------------------------------------------
 inline void FScrollBar::drawDefaultButtons()
 {
-  if ( FVTerm::getFOutput()->isMonochron() )
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
+
+  if ( is_monochrome )
     setReverse(true);
 
   if ( bar_orientation == Orientation::Vertical )
@@ -520,7 +526,7 @@ inline void FScrollBar::drawDefaultButtons()
             << UniChar::BlackRightPointingPointer;  // ►
   }
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 

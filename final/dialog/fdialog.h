@@ -264,6 +264,10 @@ class FDialog : public FWindow
     void printSpace (std::size_t);
     void printTitleBarText (std::size_t&, std::size_t);
     void clearStatusBar() const;
+    void redrawStatusBarMessage() const;
+    void clearClickedWidget() const;
+    void setMenuAsClickedWidget() const;
+    void setMenuAsOpen() const;
     void restoreNonCoveredTerminalRegions (const scaleGeometry&) const;
     void setCursorToFocusWidget();
     void leaveMenu();
@@ -323,6 +327,9 @@ class FDialog : public FWindow
     void handleTooltipDisplay();
     void acceptMoveSize();
     void cancelMoveSize();
+    void enterModalLoop() const;
+    void exitModalLoop() const;
+    void notifyLastDialogClosed() const;
     static void addDialog (FWidget*);
     static void delDialog (const FWidget*);
 

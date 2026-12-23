@@ -58,7 +58,7 @@
 #include <utility>
 #include <vector>
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/output/tty/fterm_functions.h"
 #include "final/util/fdata.h"
 #include "final/util/fpoint.h"

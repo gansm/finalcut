@@ -25,7 +25,7 @@
 #include <utility>
 #include <vector>
 
-#include "final/fapplication.h"
+#include "final/core/fapplication.h"
 #include "final/util/flog.h"
 #include "final/util/fstring.h"
 
@@ -1203,48 +1203,6 @@ inline auto FString::internal_setFormatedNumber (NumT value, FString separator) 
 
   string.assign(&buf[pos], NUMBER_BUFFER_SIZE - pos);
   return *this;
-}
-
-
-// FString non-member operators
-//----------------------------------------------------------------------
-auto FStringCaseCompare (const FString& s1, const FString& s2) -> int
-{
-  if ( &s1 == &s2 )
-    return 0;
-
-  auto iter1 = s1.cbegin();
-  auto iter2 = s2.cbegin();
-  const auto end1 = s1.cend();
-  const auto end2 = s2.cend();
-
-  while ( iter1 != end1 && iter2 != end2 )
-  {
-    auto c1 = *iter1;
-    auto c2 = *iter2;
-
-    // Convert to lowercase
-    if ( c1 >= L'A' && c1 <= L'Z' )
-      c1 += 32;
-
-    if ( c2 >= L'A' && c2 <= L'Z' )
-      c2 += 32;
-
-    if ( c1 != c2 )
-      return c1 - c2;
-
-    ++iter1;
-    ++iter2;
-  }
-
-  // Handle remaining characters
-  if ( iter1 != end1 )
-    return 1;  // s1 is longer
-
-  if ( iter2 != end2 )
-    return -1; // s2 is longer
-
-  return 0;    // Equal
 }
 
 

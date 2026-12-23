@@ -51,7 +51,7 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 
 namespace finalcut
 {
@@ -59,6 +59,7 @@ namespace finalcut
 // class forward declaration
 class FDialog;
 class FMenu;
+class FMenuBar;
 class FMenuList;
 
 //----------------------------------------------------------------------
@@ -102,15 +103,15 @@ class FMenuItem : public FWidget
 
     // Mutators
     void setEnable (bool = true) override;
-    void setSelected();
+    void setSelected (bool = true);
     void unsetSelected();
-    void setSeparator();
+    void setSeparator (bool = true);
     void unsetSeparator();
-    void setCheckable() noexcept;
+    void setCheckable (bool = true) noexcept;
     void unsetCheckable() noexcept;
-    void setChecked() noexcept;
+    void setChecked (bool = true) noexcept;
     void unsetChecked() noexcept;
-    void setRadioButton() noexcept;
+    void setRadioButton (bool = true) noexcept;
     void unsetRadioButton() noexcept;
     void setMenu (FMenu*);
     void setText (const FString&);
@@ -245,42 +246,44 @@ inline auto FMenuItem::getText() const -> FString
 { return text; }
 
 //----------------------------------------------------------------------
-inline void FMenuItem::setSeparator()
+inline void FMenuItem::setSeparator (bool state)
 {
-  separator = true;
-  unsetFocusable();
+  if ( separator == state )
+    return;
+
+  separator = state;
+  setFocusable( ! separator );
 }
 
 //----------------------------------------------------------------------
 inline void FMenuItem::unsetSeparator()
 {
-  separator = false;
-  setFocusable();
+  setSeparator(false);
 }
 
 //----------------------------------------------------------------------
-inline void FMenuItem::setCheckable() noexcept
-{ checkable = true; }
+inline void FMenuItem::setCheckable (bool state) noexcept
+{ checkable = state; }
 
 //----------------------------------------------------------------------
 inline void FMenuItem::unsetCheckable() noexcept
-{ checkable = false; }
+{ setCheckable(false); }
 
 //----------------------------------------------------------------------
-inline void FMenuItem::setChecked() noexcept
-{ checked = true; }
+inline void FMenuItem::setChecked (bool state) noexcept
+{ checked = state; }
 
 //----------------------------------------------------------------------
 inline void FMenuItem::unsetChecked() noexcept
-{ checked = false; }
+{ setChecked(false); }
 
 //----------------------------------------------------------------------
-inline void FMenuItem::setRadioButton() noexcept
-{ radio_button = true; }
+inline void FMenuItem::setRadioButton (bool state) noexcept
+{ radio_button = state; }
 
 //----------------------------------------------------------------------
 inline void FMenuItem::unsetRadioButton() noexcept
-{ radio_button = false; }
+{ setRadioButton(false); }
 
 //----------------------------------------------------------------------
 inline void FMenuItem::setMenu (FMenu* m)

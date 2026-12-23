@@ -23,9 +23,9 @@
 #include <memory>
 #include <utility>
 
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
 #include "final/dialog/fdialog.h"
-#include "final/fapplication.h"
-#include "final/fevent.h"
 #include "final/menu/fmenubar.h"
 #include "final/menu/fmenu.h"
 #include "final/menu/fmenuitem.h"
@@ -108,21 +108,28 @@ void FMenuItem::setEnable (bool state)
 }
 
 //----------------------------------------------------------------------
-void FMenuItem::setSelected()
+void FMenuItem::setSelected (bool state)
 {
-  if ( isEnabled() )
+  if ( selected == state || (state && ! isEnabled()) )
+    return;
+
+  selected = state;
+
+  if ( selected )
   {
-    selected = true;
     processActivate();
+  }
+  else
+  {
+    unsetCursorPos();
+    processDeactivate();
   }
 }
 
 //----------------------------------------------------------------------
 void FMenuItem::unsetSelected()
 {
-  selected = false;
-  unsetCursorPos();
-  processDeactivate();
+  setSelected(false);
 }
 
 //----------------------------------------------------------------------
@@ -194,7 +201,7 @@ void FMenuItem::openMenu() const
   if ( dialog_index )
     createDialogList (dd_menu);
 
-  setOpenMenu(dd_menu);
+  setOpenMenuInterface(dd_menu);
   dd_menu->show();
   dd_menu->raiseWindow();
   dd_menu->redraw();

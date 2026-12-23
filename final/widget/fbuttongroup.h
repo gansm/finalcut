@@ -48,7 +48,7 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#include "final/fwidgetcolors.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/widget/fscrollview.h"
 
 namespace finalcut

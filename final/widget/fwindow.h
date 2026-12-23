@@ -55,7 +55,7 @@
   #error "Only <final/final.h> can be included directly."
 #endif
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 
 namespace finalcut
 {
@@ -160,8 +160,18 @@ class FWindow : public FWidget
     // Method
     void         adjustSize() override;
 
+    // Accessors
+    static auto  getMoveResizeWindow() -> FWindow*;
+
     // Mutator
+    static void  setMoveResizeWindow (FWindow*);
     static void  setPreviousWindow (FWindow*);
+
+    // Methods
+    void drawWindowBorder();
+    void drawWindowBorder (const FRect&);
+    void drawWindowNewFontUShapedBorder (const FRect&);
+    void drawWindowShadow();
 
     // Event handlers
     auto         event (FEvent*) -> bool override;

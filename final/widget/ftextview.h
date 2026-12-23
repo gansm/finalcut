@@ -57,8 +57,8 @@
 #include <utility>
 #include <vector>
 
-#include "final/fwidgetcolors.h"
-#include "final/fwidget.h"
+#include "final/core/fwidgetcolors.h"
+#include "final/core/fwidget.h"
 #include "final/util/fstring.h"
 #include "final/util/fstringstream.h"
 #include "final/vterm/fcolorpair.h"
@@ -303,6 +303,8 @@ class FTextView : public FWidget
     auto shouldUpdateScrollBar (FScrollBar::ScrollType) const -> bool;
     auto getVerticalScrollDistance (const FScrollBar::ScrollType) const -> int;
     auto getHorizontalScrollDistance (const FScrollBar::ScrollType) const -> int;
+    void executeVerticalScroll (FScrollBar::ScrollType);
+    void executeHorizontalScroll (FScrollBar::ScrollType);
 
     // Callback methods
     void cb_vbarChange (const FWidget*);

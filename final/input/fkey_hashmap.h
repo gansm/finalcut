@@ -32,7 +32,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/input/fkey_map.h"
 
 namespace finalcut

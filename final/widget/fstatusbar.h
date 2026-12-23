@@ -57,7 +57,7 @@
 #include <memory>
 #include <vector>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 #include "final/widget/fwindow.h"
 
 namespace finalcut

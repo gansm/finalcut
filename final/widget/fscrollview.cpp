@@ -24,8 +24,8 @@
 #include <algorithm>
 #include <memory>
 
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/vterm/fcolorpair.h"
 #include "final/widget/fscrollview.h"
 #include "final/widget/fstatusbar.h"
@@ -392,8 +392,9 @@ void FScrollView::scrollBy (int dx, int dy)
 void FScrollView::draw()
 {
   unsetViewportPrint();
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   if ( const auto& p = getParentWidget() )
@@ -404,7 +405,7 @@ void FScrollView::draw()
   if ( hasBorder() )
     drawBorder();
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 
   setViewportPrint();
@@ -836,7 +837,7 @@ inline auto FScrollView::getDisplayedTextLength ( const FString& label_text
 //----------------------------------------------------------------------
 void FScrollView::setLabelStyle() const
 {
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
     setReverse(true);
 
   const auto& wc_label = getColorTheme()->label;
@@ -887,7 +888,7 @@ void FScrollView::printEllipsis (const FString& label_text)
   if ( ellipsis )  // Print ellipsis
     print() << FColorPair {wc_label.ellipsis_fg, wc_label.bg} << "..";
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( FVTerm::getFOutput()->isMonochrome() )
     setReverse(true);
 }
 
@@ -1137,12 +1138,10 @@ inline auto FScrollView::getHorizontalScrollDistance (const FScrollBar::ScrollTy
 }
 
 //----------------------------------------------------------------------
-void FScrollView::cb_vbarChange (const FWidget*)
+void FScrollView::executeVerticalScroll (FScrollBar::ScrollType scroll_type)
 {
-  auto scroll_type = vbar->getScrollType();
-  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
   static constexpr int wheel_distance = 4;
-  int distance = getVerticalScrollDistance(scroll_type);
+  const int distance = getVerticalScrollDistance(scroll_type);
 
   switch ( scroll_type )
   {
@@ -1173,17 +1172,13 @@ void FScrollView::cb_vbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
-
-  update_scroll_bar = true;
 }
 
 //----------------------------------------------------------------------
-void FScrollView::cb_hbarChange (const FWidget*)
+void FScrollView::executeHorizontalScroll (FScrollBar::ScrollType scroll_type)
 {
-  auto scroll_type = hbar->getScrollType();
-  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
   static constexpr int wheel_distance = 4;
-  int distance = getHorizontalScrollDistance(scroll_type);
+  const int distance = getHorizontalScrollDistance(scroll_type);
 
   switch ( scroll_type )
   {
@@ -1214,7 +1209,23 @@ void FScrollView::cb_hbarChange (const FWidget*)
     default:
       throw std::invalid_argument{"Invalid scroll type"};
   }
+}
 
+//----------------------------------------------------------------------
+void FScrollView::cb_vbarChange (const FWidget*)
+{
+  auto scroll_type = vbar->getScrollType();
+  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
+  executeVerticalScroll(scroll_type);
+  update_scroll_bar = true;
+}
+
+//----------------------------------------------------------------------
+void FScrollView::cb_hbarChange (const FWidget*)
+{
+  auto scroll_type = hbar->getScrollType();
+  update_scroll_bar = shouldUpdateScrollBar(scroll_type);
+  executeHorizontalScroll(scroll_type);
   update_scroll_bar = true;
 }
 

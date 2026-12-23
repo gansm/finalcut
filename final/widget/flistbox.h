@@ -35,9 +35,9 @@
  *       ▕▁▁▁▁▁▁▁▁▁▏
  *            ▲
  *            │
- *       ▕▔▔▔▔▔▔▔▔▔▔▏1     *▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏1     1▕▔▔▔▔▔▔▔▏
- *       ▕ FListBox ▏- - - -▕ FListBoxItem ▏- - - -▕ FData ▏
- *       ▕▁▁▁▁▁▁▁▁▁▁▏       ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏       ▕▁▁▁▁▁▁▁▏
+ *       ▕▔▔▔▔▔▔▔▔▔▔▏
+ *       ▕ FListBox ▏
+ *       ▕▁▁▁▁▁▁▁▁▁▁▏
  *
  */
 
@@ -53,8 +53,10 @@
 #include <utility>
 #include <vector>
 
-#include "final/fwidget.h"
+#include "final/core/ftypes.h"
+#include "final/core/fwidget.h"
 #include "final/util/fdata.h"
+#include "final/widget/flistboxitem.h"
 #include "final/widget/fscrollbar.h"
 
 namespace finalcut
@@ -63,108 +65,6 @@ namespace finalcut
 // class forward declaration
 class FScrollBar;
 class FString;
-
-//----------------------------------------------------------------------
-// class FListBoxItem
-//----------------------------------------------------------------------
-
-class FListBoxItem
-{
-  public:
-    // Constructors
-    template <typename DT = std::nullptr_t>
-    explicit FListBoxItem (const FString& = FString{}, DT&& = DT() );
-
-    // Accessors
-    auto getClassName() const -> FString;
-    auto getText() const -> FString;
-    template <typename DT>
-    auto getData() const -> clean_fdata_t<DT>&;
-
-    // Mutators
-    void setText (const FString&);
-    template <typename DT>
-    void setData (DT&&);
-
-    // Predicate
-    auto isSelected() const -> bool;
-
-    // Methods
-    void clear();
-
-  private:
-    // Using-declaration
-    using FDataAccessPtr = std::shared_ptr<FDataAccess>;
-
-    // Methods
-    static auto stringFilter (const FString&) -> FString;
-
-    // Data members
-    FString         text{};
-    FDataAccessPtr  data_pointer{};
-    BracketType     brackets{BracketType::None};
-    bool            selected{false};
-
-    // Friend classes
-    friend class FListBox;
-};
-
-
-// FListBoxItem inline functions
-//----------------------------------------------------------------------
-template <typename DT>
-inline FListBoxItem::FListBoxItem (const FString& txt, DT&& data)
-  : text{stringFilter(txt)}
-  , data_pointer{makeFData(std::forward<DT>(data))}
-{ }
-
-//----------------------------------------------------------------------
-inline auto FListBoxItem::getClassName() const -> FString
-{ return "FListBoxItem"; }
-
-//----------------------------------------------------------------------
-inline auto FListBoxItem::getText() const -> FString
-{ return text; }
-
-//----------------------------------------------------------------------
-template <typename DT>
-inline auto FListBoxItem::getData() const -> clean_fdata_t<DT>&
-{
-  return static_cast<FData<clean_fdata_t<DT>>&>(*data_pointer).get();
-}
-
-//----------------------------------------------------------------------
-inline void FListBoxItem::setText (const FString& txt)
-{
-  text.setString(stringFilter(txt));
-}
-
-//----------------------------------------------------------------------
-template <typename DT>
-inline void FListBoxItem::setData (DT&& data)
-{
-  auto data_obj = makeFData(std::forward<DT>(data));
-  data_pointer = std::move(data_obj);
-}
-
-//----------------------------------------------------------------------
-inline auto FListBoxItem::isSelected() const -> bool
-{ return selected; }
-
-//----------------------------------------------------------------------
-inline void FListBoxItem::clear()
-{ text.clear(); }
-
-//----------------------------------------------------------------------
-inline auto FListBoxItem::stringFilter (const FString& txt) -> FString
-{
-  return txt.rtrim()
-            .expandTabs(FVTerm::getFOutput()->getTabstop())
-            .removeBackspaces()
-            .removeDel()
-            .replaceControlCodes();
-}
-
 
 //----------------------------------------------------------------------
 // class FListBox
@@ -249,6 +149,7 @@ class FListBox : public FWidget
             , typename LazyConverter>
     void insert (Container*, LazyConverter&&);
     void insert (const FListBoxItem&);
+    void insert (FListBoxItem&&);
     template <typename T
             , typename DT = std::nullptr_t>
     void insert ( const std::initializer_list<T>& list
@@ -256,7 +157,8 @@ class FListBox : public FWidget
                 , bool = false
                 , DT&& = DT() );
     template <typename ItemT
-            , typename DT = std::nullptr_t>
+            , typename DT = std::nullptr_t
+            , internal::enable_if_not_FListBoxItem_t<ItemT> = nullptr >
     void insert ( const ItemT&
                 , BracketType = BracketType::None
                 , bool = false
@@ -442,6 +344,8 @@ class FListBox : public FWidget
     void handleHorizontalScrollBarUpdate (const FScrollBar::ScrollType, const int) const;
     auto getVerticalScrollDistance (const FScrollBar::ScrollType) const -> int;
     auto getHorizontalScrollDistance (const FScrollBar::ScrollType) const -> int;
+    void executeVerticalScroll (FScrollBar::ScrollType);
+    void executeHorizontalScroll (FScrollBar::ScrollType);
 
     // Callback methods
     void cb_vbarChange (const FWidget*);
@@ -669,7 +573,8 @@ void FListBox::insert ( const std::initializer_list<T>& list
 
 //----------------------------------------------------------------------
 template <typename ItemT
-        , typename DT>
+        , typename DT
+        , internal::enable_if_not_FListBoxItem_t<ItemT> >
 void FListBox::insert ( const ItemT& item
                       , BracketType b
                       , bool s
@@ -678,7 +583,7 @@ void FListBox::insert ( const ItemT& item
   FListBoxItem listItem (FString() << item, std::forward<DT>(d));
   listItem.brackets = b;
   listItem.selected = s;
-  insert (listItem);
+  insert (std::move(listItem));
 }
 
 //----------------------------------------------------------------------

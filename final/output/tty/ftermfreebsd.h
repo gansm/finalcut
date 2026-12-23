@@ -63,7 +63,7 @@
   #include <sys/kbio.h>
 #endif
 
-#include "final/fc.h"
+#include "final/core/fc.h"
 #include "final/util/fstring.h"
 
 namespace finalcut

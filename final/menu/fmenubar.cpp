@@ -23,9 +23,9 @@
 #include <memory>
 #include <vector>
 
-#include "final/fapplication.h"
-#include "final/fevent.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fapplication.h"
+#include "final/core/fevent.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/menu/fmenubar.h"
 #include "final/menu/fmenu.h"
 #include "final/menu/fmenuitem.h"
@@ -87,6 +87,12 @@ void FMenuBar::adjustSize()
 {
   setGeometry (FPoint{1, 1}, FSize{getDesktopWidth(), 1}, false);
   adjustItems();
+}
+
+//----------------------------------------------------------------------
+auto FMenuBar::hasActiveItem() const -> bool
+{
+  return hasSelectedItem();
 }
 
 //----------------------------------------------------------------------
@@ -310,21 +316,28 @@ void FMenuBar::drawItems()
   if ( list.empty() )
     return;
 
+  const bool is_monochrome = FVTerm::getFOutput()->isMonochrome();
   print() << FPoint{1, 1};
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(true);
 
   std::size_t x{1};
+  screenWidth = getDesktopWidth();
 
   for (auto&& item : list)
+  {
+    if ( x >= screenWidth )
+      break;
+
     drawItem (item, x);
+  }
 
   // Print spaces to end of line
   for (; x <= getDesktopWidth(); x++)
     print (' ');
 
-  if ( FVTerm::getFOutput()->isMonochron() )
+  if ( is_monochrome )
     setReverse(false);
 }
 
@@ -348,9 +361,6 @@ inline void FMenuBar::drawItem (FMenuItem* menuitem, std::size_t& x)
   setLineAttributes (menuitem);
   drawLeadingSpace (x);
 
-  if ( x - 1 > screenWidth )
-    txt = txt.left(getColumnWidth(txt) - screenWidth - x - 1);
-
   std::size_t hotkeypos = finalcut::getHotkeyPos(txt, txtdata.text);
 
   if ( hotkeypos != NOT_SET )
@@ -369,32 +379,32 @@ inline void FMenuBar::drawItem (FMenuItem* menuitem, std::size_t& x)
   const auto& wc_menu = getColorTheme()->menu;
   setColor (wc_menu.fg, wc_menu.bg);
 
-  if ( FVTerm::getFOutput()->isMonochron() && is_enabled && is_selected )
+  if ( FVTerm::getFOutput()->isMonochrome() && is_enabled && is_selected )
     setReverse(true);
 }
 
 //----------------------------------------------------------------------
 inline void FMenuBar::setLineAttributes (const FMenuItem* menuitem)
 {
-  bool is_enabled  = menuitem->isEnabled();
-  bool is_selected = menuitem->isSelected();
+  if ( ! menuitem )
+    return;
+
+  const bool is_enabled = menuitem->isEnabled();
+  const bool is_enabled_and_selected = is_enabled && menuitem->isSelected();
   const auto& wc_menu = getColorTheme()->menu;
 
-  if ( is_enabled )
+  if ( is_enabled_and_selected )
   {
-    if ( is_selected )
-    {
-      if ( FVTerm::getFOutput()->isMonochron() )
-        setReverse(false);
+    if ( FVTerm::getFOutput()->isMonochrome() )
+      setReverse(false);
 
-      setForegroundColor (wc_menu.focus_fg);
-      setBackgroundColor (wc_menu.focus_bg);
-    }
-    else
-    {
-      setForegroundColor (wc_menu.fg);
-      setBackgroundColor (wc_menu.bg);
-    }
+    setForegroundColor (wc_menu.focus_fg);
+    setBackgroundColor (wc_menu.focus_bg);
+  }
+  else if ( is_enabled )
+  {
+    setForegroundColor (wc_menu.fg);
+    setBackgroundColor (wc_menu.bg);
   }
   else
   {
@@ -465,18 +475,18 @@ inline void FMenuBar::drawMenuText (menuText& data)
 //----------------------------------------------------------------------
 inline void FMenuBar::drawEllipsis (const menuText& txtdata, std::size_t x)
 {
-  if ( x > screenWidth + 1 )
+  if ( x <= screenWidth + 1 )
+    return;
+
+  if ( txtdata.startpos < screenWidth )
   {
-    if ( txtdata.startpos < screenWidth )
-    {
-      // Print ellipsis
-      print() << FPoint{int(screenWidth) - 1, 1} << "..";
-    }
-    else if ( txtdata.startpos - 1 <= screenWidth )
-    {
-      // Hide first character from text
-      print() << FPoint{int(screenWidth), 1} << ' ';
-    }
+    // Print ellipsis
+    print() << FPoint{int(screenWidth) - 1, 1} << "..";
+  }
+  else if ( txtdata.startpos - 1 <= screenWidth )
+  {
+    // Hide first character from text
+    print() << FPoint{int(screenWidth), 1} << ' ';
   }
 }
 

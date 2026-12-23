@@ -45,7 +45,7 @@
 
 #include <vector>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 #include "final/menu/fmenuitem.h"
 
 namespace finalcut
@@ -104,6 +104,7 @@ class FMenuList
     auto findFirstSelectedItem() const -> FMenuItemList::const_iterator;
     auto findLastSelectedItem () const -> FMenuItemList::const_reverse_iterator;
     void selectFirstItem();
+    void selectLastItem();
     void unselectItem();
 
   protected:
