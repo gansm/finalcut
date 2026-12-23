@@ -21,6 +21,20 @@
 namespace finalcut
 {
 
+// Definitions of the static constants (see fdatedialogbase.cpp)
+constexpr int FDateWheelDialog::ROW_OFFSET;
+constexpr int FDateWheelDialog::GRID_X;
+constexpr int FDateWheelDialog::WHEEL_LABEL_ROW;
+constexpr int FDateWheelDialog::WHEEL_TOP_ROW;
+constexpr int FDateWheelDialog::WHEEL_ROWS;
+constexpr int FDateWheelDialog::WHEEL_BOX_TOP;
+constexpr int FDateWheelDialog::WHEEL_VALUE_ROW;
+constexpr int FDateWheelDialog::WHEEL_BOX_BOTTOM;
+constexpr int FDateWheelDialog::WHEEL_WIDTH;
+constexpr int FDateWheelDialog::WHEEL_X;
+constexpr int FDateWheelDialog::WHEEL_SPACING;
+constexpr int FDateWheelDialog::WHEEL_COUNT;
+
 namespace
 {
 

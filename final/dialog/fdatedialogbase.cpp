@@ -25,6 +25,15 @@
 namespace finalcut
 {
 
+// Definitions of the static constants: needed when a constant is used by
+// reference (as in std::min) and the compiler does not optimize it away
+// (for example with -O0). Needed until C++17.
+constexpr int FDateDialogBase::MIN_YEAR;
+constexpr int FDateDialogBase::MAX_YEAR;
+constexpr int FDateDialogBase::DIALOG_WIDTH;
+constexpr int FDateDialogBase::DIALOG_HEIGHT;
+constexpr int FDateDialogBase::BUTTON_ROW;
+
 
 // constructors and destructor
 //----------------------------------------------------------------------

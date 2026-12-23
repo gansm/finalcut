@@ -21,6 +21,17 @@
 namespace finalcut
 {
 
+// Definitions of the static constants (see fdatedialogbase.cpp)
+constexpr int FDateCalendarDialog::GRID_X;
+constexpr int FDateCalendarDialog::CELL_WIDTH;
+constexpr int FDateCalendarDialog::DAYS_PER_WEEK;
+constexpr int FDateCalendarDialog::WEEK_ROWS;
+constexpr int FDateCalendarDialog::ROW_OFFSET;
+constexpr int FDateCalendarDialog::YEAR_ROW;
+constexpr int FDateCalendarDialog::HEADER_ROW;
+constexpr int FDateCalendarDialog::WEEKDAY_ROW;
+constexpr int FDateCalendarDialog::FIRST_WEEK_ROW;
+
 namespace
 {
 
