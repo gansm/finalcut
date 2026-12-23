@@ -161,8 +161,9 @@ class PickChoiceDialog final : public finalcut::FDialog
       const int y = 1 + (max_height - 16) / 3;
       setGeometry ( finalcut::FPoint{x, y}, finalcut::FSize{40, 16} );
       list.setGeometry (finalcut::FPoint{2, 2}, finalcut::FSize{36, 10});
-      btnOk.setGeometry (finalcut::FPoint{8, 13}, finalcut::FSize{10, 1});
-      btnCancel.setGeometry (finalcut::FPoint{22, 13}, finalcut::FSize{10, 1});
+      // below the list (rows 2 to 11), above the frame: the shadow fits inside
+      btnOk.setGeometry (finalcut::FPoint{8, 12}, finalcut::FSize{10, 1});
+      btnCancel.setGeometry (finalcut::FPoint{22, 12}, finalcut::FSize{10, 1});
       list.setFocus();  // the list gets the keyboard and the mouse first
     }
 
@@ -234,7 +235,7 @@ void FPickEdit::adjustLabel()
   if ( label_text.isEmpty() )
     return;
 
-  const auto label_width = std::size_t(label_text.getLength());
+  const auto label_width = getColumnWidth(label_text);
   label->setGeometry ( FPoint{getX() - int(label_width) - 1, getY()}
                      , FSize{label_width, 1} );
 }
@@ -263,19 +264,23 @@ auto FPickEdit::textWidth() const -> int
 //----------------------------------------------------------------------
 void FPickEdit::adjustOffset()
 {
-  // Keep the cursor on a text column: never on the dots
+  // offset and cursor_pos are character indexes; the room in the field is
+  // measured in columns, because a wide character takes two columns
   const auto w = std::size_t(textWidth());
 
   if ( cursor_pos < offset )
     offset = cursor_pos;
-  else if ( cursor_pos - offset >= w )
-    offset = cursor_pos - (w - 1);
+
+  // Keep the cursor on a text column: never on the dots
+  while ( offset < cursor_pos
+       && getColumnWidth(text, cursor_pos) - getColumnWidth(text, offset) >= w )
+    offset++;
 
   // The text and the cursor cell after it: scroll back when they fit
-  const std::size_t shown = text.getLength() + 1;
+  const std::size_t total = getColumnWidth(text) + 1;
 
-  if ( offset > 0 && shown - offset < w )
-    offset = shown > w ? shown - w : 0;
+  while ( offset > 0 && total - getColumnWidth(text, offset) < w )
+    offset--;
 }
 
 //----------------------------------------------------------------------
@@ -312,22 +317,27 @@ void FPickEdit::draw()
   resetColors();
 
   // the colours of the field, as FLineEdit: the blank column and the text
-  const int w = textWidth();
-  const FString visible = text.mid (offset, std::size_t(w));
+  // the text from the first visible character, cut to the width in columns
+  const std::size_t w = std::size_t(textWidth());
+  const std::size_t offset_column = getColumnWidth(text, offset);
+  const FString visible = getColumnSubString(text, offset_column + 1, w);
   print() << FPoint{1, 1};
   setColor();
   print (' ');
   print() << FPoint{2, 1} << visible;
 
   // the rest of the text area is blank
-  for (auto i = int(visible.getLength()); i < w; i++)
+  for (auto i = getColumnWidth(visible); i < w; i++)
     print() << FString{L' '};
 
   drawPickButton();
   drawShadow (this);
 
   if ( hasFocus() )
-    setCursorPos ({int(cursor_pos - offset) + 2, 1});
+  {
+    const std::size_t cursor_column = getColumnWidth(text, cursor_pos);
+    setCursorPos ({int(cursor_column - offset_column) + 2, 1});
+  }
 }
 
 //----------------------------------------------------------------------
@@ -457,7 +467,14 @@ void FPickEdit::onMouseDown (finalcut::FMouseEvent* ev)
   // a click in the text moves the cursor, but not beyond the text
   if ( x >= 2 )
   {
-    cursor_pos = std::min(offset + std::size_t(x - 2), text.getLength());
+    // the character under the click: the first one that ends at or after it
+    const std::size_t target = getColumnWidth(text, offset) + std::size_t(x - 2);
+    std::size_t pos = offset;
+
+    while ( pos < text.getLength() && getColumnWidth(text, pos) < target )
+      pos++;
+
+    cursor_pos = pos;
     adjustOffset();
     redraw();
   }
