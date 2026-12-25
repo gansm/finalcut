@@ -48,7 +48,7 @@ auto main (int argc, char* argv[]) -> int
   dgl.setText ("FPickEdit demo");
   dgl.setGeometry (FPoint{4, 2}, FSize{60, 12});
 
-  FLabel result{"Use the ... button to pick a value", &dgl};
+  FLabel result{"Use the [..] button to pick a value", &dgl};
   result.setGeometry (FPoint{2, 6}, FSize{50, 1});
 
   FPickEdit ticker{&dgl};
@@ -70,7 +70,8 @@ auto main (int argc, char* argv[]) -> int
                       std::ref(action));
 
   FButton quit{"&Quit", &dgl};
-  quit.setGeometry (FPoint{2, 8}, FSize{10, 1});
+  // on the right side of the dialog (the dialog is 60 columns wide)
+  quit.setGeometry (FPoint{46, 8}, FSize{10, 1});
   quit.addCallback ("clicked", &cb_quit, std::ref(app));
 
   FWidget::setMainWidget (&dgl);

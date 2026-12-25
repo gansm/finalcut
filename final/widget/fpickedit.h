@@ -98,8 +98,8 @@ class FPickEdit : public FWidget
     void resetColors() override;
 
   private:
-    // Constants: the " ..." dots take the last BUTTON_WIDTH columns
-    static constexpr int BUTTON_WIDTH = 4;
+    // Constants: the " .." dots take the last BUTTON_WIDTH columns
+    static constexpr int BUTTON_WIDTH = 3;
 
     // Methods
     auto textWidth() const -> int;  // columns left of the dots
@@ -117,6 +117,7 @@ class FPickEdit : public FWidget
     std::vector<Choice> choices{};
     FColor              pick_fg{FColor::Default};  // Default: the FButton colours
     FColor              pick_bg{FColor::Default};
+    bool                pick_focus{false};  // the " .." button has the focus (Tab)
 };
 
 

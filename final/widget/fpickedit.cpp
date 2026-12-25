@@ -290,7 +290,8 @@ void FPickEdit::resetColors()
 
   if ( isEnabled() )
   {
-    if ( hasFocus() )
+    // While the pick button has the focus, the text field keeps its normal colours
+    if ( hasFocus() && ! pick_focus )
     {
       FWidget::setForegroundColor (wc_input_field.focus_fg);
       FWidget::setBackgroundColor (wc_input_field.focus_bg);
@@ -333,7 +334,7 @@ void FPickEdit::draw()
   drawPickButton();
   drawShadow (this);
 
-  if ( hasFocus() )
+  if ( hasFocus() && ! pick_focus )
   {
     const std::size_t cursor_column = getColumnWidth(text, cursor_pos);
     setCursorPos ({int(cursor_column - offset_column) + 2, 1});
@@ -346,10 +347,13 @@ void FPickEdit::drawPickButton()
   // The dots are drawn after the text, in their own colours
   // Default: the colours of an FButton, so the dots look like its "..."
   const auto& wc_button = getColorTheme()->button;
-  const FColor fg = pick_fg == FColor::Default ? wc_button.fg : pick_fg;
-  const FColor bg = pick_bg == FColor::Default ? wc_button.bg : pick_bg;
+  // With the focus (Tab) the button takes the focus colours of the buttons
+  const FColor fg = pick_focus ? wc_button.focus_fg
+                  : (pick_fg == FColor::Default ? wc_button.fg : pick_fg);
+  const FColor bg = pick_focus ? wc_button.focus_bg
+                  : (pick_bg == FColor::Default ? wc_button.bg : pick_bg);
   setColor (fg, bg);
-  print() << FPoint{textWidth() + 2, 1} << FString{L" ..."};
+  print() << FPoint{textWidth() + 2, 1} << FString{L" .."};
   setColor();  // back to the colours of the field
 }
 
@@ -365,6 +369,7 @@ void FPickEdit::onFocusIn (finalcut::FFocusEvent* ev)
 //----------------------------------------------------------------------
 void FPickEdit::onFocusOut (finalcut::FFocusEvent* ev)
 {
+  pick_focus = false;
   resetColors();
   redraw();
   FWidget::onFocusOut (ev);
@@ -375,6 +380,35 @@ void FPickEdit::onKeyPress (finalcut::FKeyEvent* ev)
 {
   const auto key = ev->key();
   const bool enter = key == finalcut::FKey::Enter || key == finalcut::FKey::Return;
+
+  // Tab goes from the text to the " .." button, and from the button on to the
+  // next widget; Back_tab goes back from the button to the text
+  if ( key == finalcut::FKey::Tab && ! pick_focus )
+  {
+    pick_focus = true;
+    redraw();
+    ev->accept();
+    return;
+  }
+
+  if ( key == finalcut::FKey::Back_tab && pick_focus )
+  {
+    pick_focus = false;
+    redraw();
+    ev->accept();
+    return;
+  }
+
+  if ( key == finalcut::FKey::Tab )  // leaves the button: not accepted
+  {
+    pick_focus = false;
+    redraw();
+    return;
+  }
+
+  // any other key moves the focus back to the text
+  if ( pick_focus && ! enter )
+    pick_focus = false;
 
   if ( enter )
   {
