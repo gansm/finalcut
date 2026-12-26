@@ -519,10 +519,11 @@ void FPickEdit::onMouseDown (finalcut::FMouseEvent* ev)
   setFocus();
   const int x = ev->getX();  // column in the widget, from 1
 
-  // the dots: a click there opens the choices
+  // the dots: the press gives the button the focus colours, the release opens the choices
   if ( x >= textWidth() + 2 )
   {
-    cb_pick();
+    pick_focus = true;
+    redraw();
     return;
   }
 
@@ -540,6 +541,23 @@ void FPickEdit::onMouseDown (finalcut::FMouseEvent* ev)
     adjustOffset();
     redraw();
   }
+}
+
+//----------------------------------------------------------------------
+void FPickEdit::onMouseUp (finalcut::FMouseEvent* ev)
+{
+  if ( ev->getButton() != finalcut::MouseButton::Left || ! pick_focus )
+    return;
+
+  // released on the dots: the choices open; elsewhere the button gives up the focus colours
+  if ( ev->getX() >= textWidth() + 2 )
+  {
+    cb_pick();
+    return;
+  }
+
+  pick_focus = false;
+  redraw();
 }
 
 //----------------------------------------------------------------------

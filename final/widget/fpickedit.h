@@ -93,6 +93,7 @@ class FPickEdit : public FWidget
     void draw() override;
     void onKeyPress (FKeyEvent*) override;
     void onMouseDown (FMouseEvent*) override;
+    void onMouseUp (FMouseEvent*) override;
     void onFocusIn (FFocusEvent*) override;
     void onFocusOut (FFocusEvent*) override;
     void resetColors() override;
