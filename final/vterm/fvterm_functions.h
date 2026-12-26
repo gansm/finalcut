@@ -571,12 +571,12 @@ inline auto printPlain ( FTermRegion* region
 
   if ( n > 0 )
   {
-    FVTerm::setDirty (region);
     auto& line = region->changes_in_line[ay];
     line.trans_count += trans_added;
 
     if ( cmin != ~0U )  // At least one character changed
     {
+      FVTerm::setDirty (region);
       line.xmin = std::min(line.xmin, cmin);
       line.xmax = std::max(line.xmax, cmax);
       region->changes_in_row.ymin = std::min(region->changes_in_row.ymin, ay);
@@ -676,13 +676,12 @@ inline auto printRegionRange ( FTermRegion* region
     return 0;
 
   region->cursor.x = x + n;
-  FVTerm::setDirty (region);
-
   auto& line = region->changes_in_line[ay];
   line.trans_count += trans_added;
 
   if ( cmin != ~0U )  // At least one cell actually changed
   {
+    FVTerm::setDirty (region);
     line.xmin = std::min(line.xmin, cmin);
     line.xmax = std::max(line.xmax, cmax);
     region->changes_in_row.ymin = std::min(region->changes_in_row.ymin, ay);

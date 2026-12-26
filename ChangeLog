@@ -1,3 +1,6 @@
+2026-12-26  Markus Gans  <guru.mail@muenster.de>
+	* Fix cursor updates without text changes and avoid false dirty flags
+
 2026-12-20  Markus Gans  <guru.mail@muenster.de>
 	* Extract common mouse protocol code into FMouseProtocolBase
 	* Code extraction from fdialog.cpp

@@ -78,6 +78,9 @@ inline auto FVTermPainter::printComplexChar ( FTermRegion* region
   if ( ! region->isPrintPositionInsideRegion() || printWrap(region, rc) )
     return -1;  // Cursor position out of range or end of region reached
 
+  // Check if the character actually differs before overwriting *rc
+  const bool has_changed = ( *rc != term_char );
+
   // Printing term_char on region at the current cursor position
   auto char_width = printCharacterOnCoordinate (region, rc, term_char);
 
@@ -87,7 +90,9 @@ inline auto FVTermPainter::printComplexChar ( FTermRegion* region
 
   region->cursor.x++;
   ++rc;
-  FVTerm::setDirty (region);
+
+  if ( has_changed )
+    FVTerm::setDirty (region);
 
   // Line break at right margin
   if ( region->cursor.x > getFullRegionWidth(region) )
