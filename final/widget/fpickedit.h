@@ -64,11 +64,11 @@ class FLabel;
 class FPickEdit : public FWidget
 {
   public:
-    // A choice: the value goes in the field, the label is shown in the list
+    // A choice: the value goes in the field, the display_name is shown in the list
     struct Choice
     {
       std::string value;
-      std::string label;
+      std::string display_name;
     };
 
     // Constructor
@@ -98,8 +98,8 @@ class FPickEdit : public FWidget
     void resetColors() override;
 
   private:
-    // Constants: the " .." dots take the last BUTTON_WIDTH columns
-    static constexpr int BUTTON_WIDTH = 3;
+    // Constants: the " .. " dots take the last BUTTON_WIDTH columns
+    static constexpr int BUTTON_WIDTH = 4;
 
     // Methods
     auto textWidth() const -> int;  // columns left of the dots

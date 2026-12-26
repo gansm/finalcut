@@ -121,7 +121,7 @@ class PickChoiceDialog final : public finalcut::FDialog
       setModal();
 
       for (const auto& choice : choices_)
-        list.insert (finalcut::FString{choice.label.c_str()});
+        list.insert (finalcut::FString{choice.display_name.c_str()});
 
       // The rows of a FListBox are numbered from 1
       for (std::size_t i = 0; i < choices_.size(); ++i)
@@ -353,13 +353,15 @@ void FPickEdit::drawPickButton()
   const FColor bg = pick_focus ? wc_button.focus_bg
                   : (pick_bg == FColor::Default ? wc_button.bg : pick_bg);
   setColor (fg, bg);
-  print() << FPoint{textWidth() + 2, 1} << FString{L" .."};
+  print() << FPoint{textWidth() + 2, 1} << FString{L" .. "};
   setColor();  // back to the colours of the field
 }
 
 //----------------------------------------------------------------------
 void FPickEdit::onFocusIn (finalcut::FFocusEvent* ev)
 {
+  // Shift+Tab from the next widget comes in on the " .. " button first
+  pick_focus = ev->getFocusType() == finalcut::FocusTypes::PreviousWidget;
   resetColors();
   FVTerm::getFOutput()->setCursor (CursorMode::Insert);  // show the cursor, as FLineEdit
   redraw();

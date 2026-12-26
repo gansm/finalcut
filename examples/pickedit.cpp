@@ -55,10 +55,9 @@ auto main (int argc, char* argv[]) -> int
   ticker.setLabelText ("Ticker:");
   ticker.setGeometry (FPoint{12, 2}, FSize{40, 1});
   // wide characters (full-width and CJK) count two columns in the field
-  ticker.setChoices ({ {"AED", "AED"}, {"ASC", "ASC"},
-                       {"BERLIN", "BERLIN"}, {"XIOR", "XIOR"},
-                       {"ＦＩＮＡＬ  ＣＵＴ 한국어", "ＦＩＮＡＬ  ＣＵＴ 한국어"},
-                       {"我超愛 FINAL CUT 這個小工具套件 한국어", "我超愛 FINAL CUT 這個小工具套件 한국어"} });
+  ticker.setChoices ({ {"London", "London"}, {"Paris", "Paris"},
+                       {"New York", "New York"}, {"Tokyo", "Tokyo"},
+                       {"北京", "北京"}, {"서울", "서울"} });
   ticker.addCallback ("changed", &cb_changed, std::ref(result),
                       std::ref(ticker));
 
