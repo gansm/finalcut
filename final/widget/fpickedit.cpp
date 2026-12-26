@@ -317,6 +317,13 @@ void FPickEdit::draw()
   adjustOffset();
   resetColors();
 
+  // Monochrome terminals have no focus colours: the focused field is bold
+  const bool field_bold = FVTerm::getFOutput()->isMonochrome()
+                       && hasFocus() && ! pick_focus;
+
+  if ( field_bold )
+    setBold();
+
   // the colours of the field, as FLineEdit: the blank column and the text
   // the text from the first visible character, cut to the width in columns
   const std::size_t w = std::size_t(textWidth());
@@ -332,12 +339,25 @@ void FPickEdit::draw()
     print() << FString{L' '};
 
   drawPickButton();
+
+  if ( field_bold )
+    unsetBold();
+
   drawShadow (this);
 
+  // The input cursor is shown only while the text has the focus, not on the dots
   if ( hasFocus() && ! pick_focus )
   {
+    setVisibleCursor();
     const std::size_t cursor_column = getColumnWidth(text, cursor_pos);
     setCursorPos ({int(cursor_column - offset_column) + 2, 1});
+  }
+  else
+  {
+    // Hidden where terminfo can hide the cursor; otherwise it is parked on the
+    // blank last column, after the dots, so it does not cover the underline
+    unsetVisibleCursor();
+    setCursorPos ({int(getWidth()), 1});
   }
 }
 
@@ -353,7 +373,13 @@ void FPickEdit::drawPickButton()
   const FColor bg = pick_focus ? wc_button.focus_bg
                   : (pick_bg == FColor::Default ? wc_button.bg : pick_bg);
   setColor (fg, bg);
-  print() << FPoint{textWidth() + 2, 1} << FString{L" .. "};
+
+  // Monochrome terminals: the triangles around the dots show the focus
+  // (U+1FB68 and U+1FB6A are one column wide, as the blanks they replace)
+  const bool triangle_focus = pick_focus && FVTerm::getFOutput()->isMonochrome();
+  print() << FPoint{textWidth() + 2, 1}
+          << FString{ triangle_focus ? L"\U0001FB68..\U0001FB6A" : L" .. " };
+
   setColor();  // back to the colours of the field
 }
 
