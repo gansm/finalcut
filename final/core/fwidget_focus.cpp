@@ -35,7 +35,7 @@ namespace finalcut
 
 // public methods of FWidget
 //----------------------------------------------------------------------
-auto FWidget::setFocus (bool state, FocusTypes ft) -> bool
+auto FWidget::setFocus (bool state, FocusType ft) -> bool
 {
   // Check if the widget is inactive
   if ( ! isEnabled() )
@@ -59,7 +59,7 @@ auto FWidget::setFocus (bool state, FocusTypes ft) -> bool
 //----------------------------------------------------------------------
 auto FWidget::unsetFocus() -> bool
 {
-  return setFocus(false, FocusTypes::DefiniteWidget);
+  return setFocus(false, FocusType::DefiniteWidget);
 }
 
 //----------------------------------------------------------------------
@@ -90,7 +90,7 @@ auto FWidget::focusNextChild() -> bool
     return false;
 
   FWidget* next = nullptr;
-  static constexpr auto ft = FocusTypes::NextWidget;
+  static constexpr auto ft = FocusType::NextWidget;
   auto iter = searchForwardForWidget(parent, this);
   auto iter_of_this_widget = iter;
 
@@ -131,7 +131,7 @@ auto FWidget::focusPrevChild() -> bool
     return false;
 
   FWidget* prev{nullptr};
-  static constexpr auto ft = FocusTypes::PreviousWidget;
+  static constexpr auto ft = FocusType::PreviousWidget;
   auto iter = searchBackwardsForWidget(parent, this);
   auto iter_of_this_widget = iter;
 
@@ -178,7 +178,7 @@ auto FWidget::focusFirstChild() & -> bool
         return true;
 
       // Change focus to the first widget and return true if successful
-      return first->setFocus (true, FocusTypes::NextWidget);
+      return first->setFocus (true, FocusType::NextWidget);
     }
   }
 
@@ -210,7 +210,7 @@ auto FWidget::focusLastChild() & -> bool
         return true;
 
       // Change focus to the last widget and return true if successful
-      return last->setFocus (true, FocusTypes::PreviousWidget);
+      return last->setFocus (true, FocusType::PreviousWidget);
     }
   }
 
@@ -313,7 +313,7 @@ inline auto FWidget::canReceiveFocus (const FWidget* widget) const -> bool
 }
 
 //----------------------------------------------------------------------
-inline void FWidget::setFocusOnThisWidget (FocusTypes ft)
+inline void FWidget::setFocusOnThisWidget (FocusType ft)
 {
   auto last_focus = FWidget::getFocusWidget();
 
@@ -340,7 +340,7 @@ inline void FWidget::setFocusOnThisWidget (FocusTypes ft)
 
 //----------------------------------------------------------------------
 inline auto FWidget::sendFailAtChildFocusEvent ( FWidget* widget
-                                               , FocusTypes ft ) const -> bool
+                                               , FocusType ft ) const -> bool
 {
   if ( ! widget )
     return false;
@@ -354,7 +354,7 @@ inline auto FWidget::sendFailAtChildFocusEvent ( FWidget* widget
 
 //----------------------------------------------------------------------
 inline auto FWidget::sendFocusOutEvent ( FWidget* widget
-                                       , FocusTypes ft ) const -> bool
+                                       , FocusType ft ) const -> bool
 {
   if ( ! widget )
     return false;
@@ -383,7 +383,7 @@ inline auto FWidget::sendFocusOutEvent ( FWidget* widget
 
 //----------------------------------------------------------------------
 inline auto FWidget::sendFocusInEvent ( FWidget* widget
-                                      , FocusTypes ft ) const -> bool
+                                      , FocusType ft ) const -> bool
 {
   if ( ! widget )
     return false;

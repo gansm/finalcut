@@ -202,11 +202,11 @@ auto FFocusEvent::lostFocus() const noexcept -> bool
 }
 
 //----------------------------------------------------------------------
-auto FFocusEvent::getFocusType() const noexcept -> FocusTypes
+auto FFocusEvent::getFocusType() const noexcept -> FocusType
 { return focus_type; }
 
 //----------------------------------------------------------------------
-void FFocusEvent::setFocusType (FocusTypes ft) noexcept
+void FFocusEvent::setFocusType (FocusType ft) noexcept
 { focus_type = ft; }
 
 //----------------------------------------------------------------------

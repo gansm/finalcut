@@ -348,7 +348,7 @@ void FEventTest::ffocuseventTest()
   CPPUNIT_ASSERT ( event.getType() == finalcut::Event::FocusIn );
   CPPUNIT_ASSERT ( event.gotFocus() );
   CPPUNIT_ASSERT ( ! event.lostFocus() );
-  CPPUNIT_ASSERT ( event.getFocusType() == finalcut::FocusTypes::DefiniteWidget );
+  CPPUNIT_ASSERT ( event.getFocusType() == finalcut::FocusType::DefiniteWidget );
   CPPUNIT_ASSERT ( event.isAccepted() );  // accept by default
   event.ignore();
   CPPUNIT_ASSERT ( ! event.isAccepted() );
@@ -359,24 +359,24 @@ void FEventTest::ffocuseventTest()
   CPPUNIT_ASSERT ( event1.getType() == finalcut::Event::FocusOut );
   CPPUNIT_ASSERT ( ! event1.gotFocus() );
   CPPUNIT_ASSERT ( event1.lostFocus() );
-  CPPUNIT_ASSERT ( event1.getFocusType() == finalcut::FocusTypes::DefiniteWidget );
-  event1.setFocusType(finalcut::FocusTypes::NextWidget);
-  CPPUNIT_ASSERT ( event1.getFocusType() != finalcut::FocusTypes::DefiniteWidget );
-  CPPUNIT_ASSERT ( event1.getFocusType() == finalcut::FocusTypes::NextWidget );
-  event1.setFocusType(finalcut::FocusTypes::PreviousWidget);
-  CPPUNIT_ASSERT ( event1.getFocusType() == finalcut::FocusTypes::PreviousWidget );
+  CPPUNIT_ASSERT ( event1.getFocusType() == finalcut::FocusType::DefiniteWidget );
+  event1.setFocusType(finalcut::FocusType::NextWidget);
+  CPPUNIT_ASSERT ( event1.getFocusType() != finalcut::FocusType::DefiniteWidget );
+  CPPUNIT_ASSERT ( event1.getFocusType() == finalcut::FocusType::NextWidget );
+  event1.setFocusType(finalcut::FocusType::PreviousWidget);
+  CPPUNIT_ASSERT ( event1.getFocusType() == finalcut::FocusType::PreviousWidget );
 
   finalcut::FFocusEvent event2 (finalcut::Event::ChildFocusIn);
   CPPUNIT_ASSERT ( event2.getType() == finalcut::Event::ChildFocusIn );
   CPPUNIT_ASSERT ( ! event2.gotFocus() );
   CPPUNIT_ASSERT ( ! event2.lostFocus() );
-  CPPUNIT_ASSERT ( event2.getFocusType() == finalcut::FocusTypes::DefiniteWidget );
+  CPPUNIT_ASSERT ( event2.getFocusType() == finalcut::FocusType::DefiniteWidget );
 
   finalcut::FFocusEvent event3 (finalcut::Event::ChildFocusOut);
   CPPUNIT_ASSERT ( event3.getType() == finalcut::Event::ChildFocusOut );
   CPPUNIT_ASSERT ( ! event3.gotFocus() );
   CPPUNIT_ASSERT ( ! event3.lostFocus() );
-  CPPUNIT_ASSERT ( event3.getFocusType() == finalcut::FocusTypes::DefiniteWidget );
+  CPPUNIT_ASSERT ( event3.getFocusType() == finalcut::FocusType::DefiniteWidget );
 }
 
 //----------------------------------------------------------------------

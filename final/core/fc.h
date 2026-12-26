@@ -1391,7 +1391,7 @@ constexpr auto operator | (const FTermType& t1, FTermTypeT t2) noexcept -> FTerm
 }
 
 // Type of focus
-enum class FocusTypes : uInt8
+enum class FocusType : uInt8
 {
   NextWidget     = 0x00,
   PreviousWidget = 0x01,

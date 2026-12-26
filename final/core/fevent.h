@@ -211,15 +211,15 @@ class FFocusEvent : public FEvent  // focus event
 
     auto gotFocus() const noexcept -> bool;
     auto lostFocus() const noexcept -> bool;
-    auto getFocusType() const noexcept -> FocusTypes;
-    void setFocusType (FocusTypes) noexcept;
+    auto getFocusType() const noexcept -> FocusType;
+    void setFocusType (FocusType) noexcept;
     auto isAccepted() const noexcept -> bool;
     void accept() noexcept;
     void ignore() noexcept;
 
   private:
     bool       accpt{true};  // accept by default
-    FocusTypes focus_type{FocusTypes::DefiniteWidget};
+    FocusType  focus_type{FocusType::DefiniteWidget};
 };
 
 

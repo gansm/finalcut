@@ -294,13 +294,13 @@ void FButtonGroup::onChildFocusOut (FFocusEvent* out_ev)
   if ( focused_button && focused_button->hasRadiobuttonFocus()
     && isRadioButton(focused_button) )
   {
-    if ( out_ev->getFocusType() == FocusTypes::NextWidget )
+    if ( out_ev->getFocusType() == FocusType::NextWidget )
     {
       out_ev->accept();
       focusNextChild();
     }
 
-    if ( out_ev->getFocusType() == FocusTypes::PreviousWidget )
+    if ( out_ev->getFocusType() == FocusType::PreviousWidget )
     {
       out_ev->accept();
       focusPrevChild();

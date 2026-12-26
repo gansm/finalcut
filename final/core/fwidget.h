@@ -227,7 +227,7 @@ class FWidget : public FVTerm
     virtual void setVisibleCursor (bool = true);  // input cursor visibility
     virtual void unsetVisibleCursor();            // for the widget
     virtual auto setFocus ( bool = true
-                          , FocusTypes = FocusTypes::DefiniteWidget) -> bool;
+                          , FocusType = FocusType::DefiniteWidget) -> bool;
     virtual auto unsetFocus() -> bool;
     void  setFocusable (bool = true);
     void  unsetFocusable();
@@ -404,10 +404,10 @@ class FWidget : public FVTerm
                                    , const FWidget* ) const -> FObjectList::const_reverse_iterator;
     auto  isViewable() const -> bool;
     auto  canReceiveFocus (const FWidget*) const -> bool;
-    void  setFocusOnThisWidget (FocusTypes);
-    auto  sendFailAtChildFocusEvent (FWidget*, FocusTypes) const -> bool;
-    auto  sendFocusOutEvent (FWidget*, FocusTypes) const -> bool;
-    auto  sendFocusInEvent (FWidget*, FocusTypes) const -> bool;
+    void  setFocusOnThisWidget (FocusType);
+    auto  sendFailAtChildFocusEvent (FWidget*, FocusType) const -> bool;
+    auto  sendFocusOutEvent (FWidget*, FocusType) const -> bool;
+    auto  sendFocusInEvent (FWidget*, FocusType) const -> bool;
     void  processDestroy() const;
     virtual void draw();
     void  recursiveDraw();
