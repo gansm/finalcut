@@ -934,9 +934,31 @@ void FVTermTest::FVTermBasesTest()
   CPPUNIT_ASSERT ( vwin->input_cursor.y == 4 );
   p_fvterm.p_setRegionCursor ({3, 5}, true, vwin);
   CPPUNIT_ASSERT ( vwin->input_cursor_visible );
+  CPPUNIT_ASSERT ( vwin->has_changes );
+  finalcut::FVTerm::setDirty (vwin, false);
+  CPPUNIT_ASSERT ( ! vwin->has_changes );
+
+  // Identical cursor position and visibility must not mark region dirty
+  p_fvterm.p_setRegionCursor ({3, 5}, true, vwin);
+  CPPUNIT_ASSERT ( ! vwin->has_changes );
+
+  // Changing visibility only must mark region dirty
+  p_fvterm.p_setRegionCursor ({3, 5}, false, vwin);
+  CPPUNIT_ASSERT ( vwin->layer == -1 );
+  CPPUNIT_ASSERT ( ! vwin->input_cursor_visible );
+  CPPUNIT_ASSERT ( vwin->has_changes );
+  finalcut::FVTerm::setDirty (vwin, false);
+  CPPUNIT_ASSERT ( ! vwin->has_changes );
+
   p_fvterm.p_setRegionCursor ({12, 4}, false, vwin);
   CPPUNIT_ASSERT ( vwin->layer == -1 );
   CPPUNIT_ASSERT ( ! vwin->input_cursor_visible );
+  CPPUNIT_ASSERT ( vwin->has_changes );
+  finalcut::FVTerm::setDirty (vwin, false);
+  CPPUNIT_ASSERT ( ! vwin->has_changes );
+
+  // Calling again with identical position and visibility must not set has_changes
+  p_fvterm.p_setRegionCursor ({12, 4}, false, vwin);
   CPPUNIT_ASSERT ( ! vwin->has_changes );
   CPPUNIT_ASSERT ( ! vwin->visible );
   CPPUNIT_ASSERT ( ! vwin->minimized );
@@ -1248,6 +1270,26 @@ void FVTermTest::FVTermBasesTest()
   CPPUNIT_ASSERT ( vterm->input_cursor.y == 7 );
   CPPUNIT_ASSERT ( vterm->input_cursor_visible );
   CPPUNIT_ASSERT ( ! vwin->has_changes );
+
+  // Move cursor without changing any text
+  finalcut::FVTerm::setDirty (vterm, false);
+  p_fvterm.p_setRegionCursor ({7, 4}, true, vwin);
+  CPPUNIT_ASSERT ( vwin->has_changes );
+  p_fvterm.p_processTerminalUpdate();
+  CPPUNIT_ASSERT ( vterm->input_cursor.x == 11 );
+  CPPUNIT_ASSERT ( vterm->input_cursor.y == 8 );
+  CPPUNIT_ASSERT ( vterm->input_cursor_visible );
+  CPPUNIT_ASSERT ( ! vwin->has_changes );
+  CPPUNIT_ASSERT ( vterm->has_changes );
+
+  // Hiding cursor must mark vterm dirty
+  finalcut::FVTerm::setDirty (vterm, false);
+  p_fvterm.p_setRegionCursor ({7, 4}, false, vwin);
+  p_fvterm.p_processTerminalUpdate();
+  CPPUNIT_ASSERT ( ! vterm->input_cursor_visible );
+  CPPUNIT_ASSERT ( ! vwin->has_changes );
+  CPPUNIT_ASSERT ( vterm->has_changes );
+
   CPPUNIT_ASSERT ( ! test::isRegionEqual(test_vterm_region, vterm) );
   test::printOnRegion (test_vterm_region, {5, { {80, default_char} } });
   test::printOnRegion (test_vterm_region, {19, { {5, default_char}, {20, bg_char}, {55, default_char} } });
@@ -1738,6 +1780,7 @@ void FVTermTest::FVTermPrintTest()
     term_string[0].ch[0] = L'🏠';
     term_string[0].attr.bit()->char_width = 2 & 0x03;
     p_fvterm.print(vwin, term_string);
+
     CPPUNIT_ASSERT ( p_fvterm.print(nullptr, L'⌚') == -1 );
     p_fvterm.print(fchar);
     CPPUNIT_ASSERT ( vwin->changes_in_line[4].xmin == 0 );
@@ -1977,6 +2020,18 @@ void FVTermTest::FVTermPrintTest()
     test_vwin_region->data[71].ch[0] = L'+';
     test_vwin_region->data[72] = test_vwin_region->data[71];
     CPPUNIT_ASSERT ( test::isRegionEqual(test_vwin_region, vwin) );
+
+    // Re-printing identical content must not mark the region as dirty
+    p_fvterm.print() << finalcut::FStyle {finalcut::Style::None}
+                     << finalcut::FColorPair {finalcut::FColor::Default, finalcut::FColor::Default};
+    finalcut::FVTerm::setDirty (vwin, false);
+    CPPUNIT_ASSERT ( ! vwin->has_changes );
+    p_fvterm.print (finalcut::FPoint{1, 1});
+    p_fvterm.print ('1');  // printComplexChar with identical char
+    CPPUNIT_ASSERT ( ! vwin->has_changes );
+    p_fvterm.print ("/3 = 0.33...");  // printPlain with identical string
+    CPPUNIT_ASSERT ( ! vwin->has_changes );
+
     test::printRegion (vwin);
   }  // Encoding loop
 }
@@ -2145,6 +2200,12 @@ void FVTermTest::FVTermChildRegionPrintTest()
                                           {13, { {80, space_char_1} } } } );
   CPPUNIT_ASSERT ( test::isRegionEqual(test_vterm_region, vterm) );
   test::printRegion (vterm);
+
+  // Dirty region without character changes must still clear has_changes in addLayer
+  finalcut::FVTerm::setDirty (vwin, true);
+  CPPUNIT_ASSERT ( vwin->has_changes );
+  p_fvterm.p_addLayer (vwin);
+  CPPUNIT_ASSERT ( ! vwin->has_changes );
 
   p_fvterm.delPreprocessingHandler(&p_fvterm);
   p_fvterm.p_setChildPrintRegion (nullptr);
