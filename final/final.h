@@ -36,6 +36,8 @@
 #include <final/core/fwidgetcolors.h>
 #include <final/core/fwidget_flags.h>
 #include <final/core/fwidget.h>
+#include <final/dialog/fdatedialogbase.h>
+#include <final/dialog/fdatewheeldialog.h>
 #include <final/dialog/fdialog.h>
 #include <final/dialog/ffiledialog.h>
 #include <final/dialog/fmessagebox.h>

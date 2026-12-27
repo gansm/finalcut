@@ -233,6 +233,7 @@ FKeyMap::KeyCapMapType FKeyMap::fkey_cap_table
   { FKey::Home            , CSI "H",   3, {"khX"}},  // Home key
   { FKey::End             , CSI "F",   3, {"@7X"}},  // End key
   { FKey::End             , CSI "K",   3, {"@7y"}},  // End key (Microsoft HyperTerminal)
+  { FKey::Back_tab        , CSI "Z",   3, {"kBX"}},  // Back-tab key
   // Keypad keys
   { FKey::Enter           , ESC "OM",  3, {"@8x"}},  // Enter key
   { FKey::Slash           , ESC "Oo",  3, {"KP1"}},  // Keypad Slash
