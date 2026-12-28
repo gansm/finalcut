@@ -355,9 +355,9 @@ void FPickEdit::draw()
   else
   {
     // Hidden where terminfo can hide the cursor; otherwise it is parked on the
-    // blank last column, after the dots, so it does not cover the underline
+    // blank first column of the field, so it does not invert one of the pointers
     unsetVisibleCursor();
-    setCursorPos ({int(getWidth()), 1});
+    setCursorPos ({1, 1});
   }
 }
 
@@ -374,11 +374,14 @@ void FPickEdit::drawPickButton()
                   : (pick_bg == FColor::Default ? wc_button.bg : pick_bg);
   setColor (fg, bg);
 
-  // Monochrome terminals: the triangles around the dots show the focus
-  // (U+1FB68 and U+1FB6A are one column wide, as the blanks they replace)
-  const bool triangle_focus = pick_focus && FVTerm::getFOutput()->isMonochrome();
-  print() << FPoint{textWidth() + 2, 1}
-          << FString{ triangle_focus ? L"\U0001FB68..\U0001FB6A" : L" .. " };
+  // Monochrome terminals: the pointers around the dots show the focus
+  const bool pointer_focus = pick_focus && FVTerm::getFOutput()->isMonochrome();
+  const FString dots = pointer_focus
+      ? FString{wchar_t(finalcut::UniChar::BlackRightPointingPointer)}
+        + FString{L".."}
+        + FString{wchar_t(finalcut::UniChar::BlackLeftPointingPointer)}
+      : FString{L" .. "};
+  print() << FPoint{textWidth() + 2, 1} << dots;
 
   setColor();  // back to the colours of the field
 }

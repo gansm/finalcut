@@ -52,12 +52,13 @@ auto main (int argc, char* argv[]) -> int
   result.setGeometry (FPoint{2, 6}, FSize{50, 1});
 
   FPickEdit ticker{&dgl};
-  ticker.setLabelText ("Ticker:");
+  ticker.setLabelText ("Airport:");
   ticker.setGeometry (FPoint{12, 2}, FSize{40, 1});
-  // wide characters (full-width and CJK) count two columns in the field
-  ticker.setChoices ({ {"London", "London"}, {"Paris", "Paris"},
-                       {"New York", "New York"}, {"Tokyo", "Tokyo"},
-                       {"北京", "北京"}, {"서울", "서울"} });
+  // the value (IATA code) goes in the field, the display name is shown in the list
+  // wide characters (full-width and CJK) count two columns in the list
+  ticker.setChoices ({ {"LHR", "London Heathrow"}, {"CDG", "Paris Charles de Gaulle"},
+                       {"JFK", "New York JFK"}, {"HND", "Tokyo Haneda"},
+                       {"PEK", "北京首都国际机场"}, {"ICN", "인천국제공항"} });
   ticker.addCallback ("changed", &cb_changed, std::ref(result),
                       std::ref(ticker));
 
