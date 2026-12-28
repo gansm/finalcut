@@ -1706,9 +1706,9 @@ auto FApplication::isEventProcessable ( FObject* receiver
 
       if ( std::any_of( blocked_events.cbegin()
                       , blocked_events.cend()
-                      , [&event](const auto& ev)
+                      , [&event](const auto& ev_type)
                         {
-                          return ev == event->getType();
+                          return ev_type == event->getType();
                         } ) )
       {
         return false;

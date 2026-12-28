@@ -220,7 +220,7 @@ FCharMap::CharEncodeType FCharMap::character =
 
 /*
  * (1) Not defined in Windows Glyph List 4 (WGL4)
- * (2) Only supported in use with newfont
+ * (2) Supported only with newfont
  */
 
 //----------------------------------------------------------------------

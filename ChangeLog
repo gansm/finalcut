@@ -1,3 +1,7 @@
+2026-12-28  Markus Gans  <guru.mail@muenster.de>
+	* On-timeout frames will be dropped. This now happens before 
+	  the escape sequences for the next screen are generated
+
 2026-12-26  Markus Gans  <guru.mail@muenster.de>
 	* Fix cursor updates without text changes and avoid false dirty flags
 
