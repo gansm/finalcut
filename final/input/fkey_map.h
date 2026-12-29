@@ -63,7 +63,7 @@ class FKeyMap final
     };
 
     // Using-declaration
-    using KeyCapMapType = std::array<KeyCapMap, 190>;
+    using KeyCapMapType = std::array<KeyCapMap, 191>;
     using KeyMapType = std::array<KeyMap, 234>;
     using KeyNameType = std::array<KeyName, 390>;
 

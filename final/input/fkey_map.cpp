@@ -217,6 +217,7 @@ FKeyMap::KeyCapMapType FKeyMap::fkey_cap_table
   { FKey::Right           , CSI "C",   3, {"krx"}},  // Right-arrow key (standard mode)
   { FKey::Right           , ESC "OC",  3, {"krX"}},  // Right-arrow key (application mode)
   { FKey::Up              , CSI "A",   3, {"kux"}},  // Up-arrow key (standard mode)
+  { FKey::Back_tab        , CSI "Z",   3, {"kbX"}},  // Shift+Tab (standard mode)
   { FKey::Up              , ESC "OA",  3, {"kuX"}},  // Up-arrow key (application mode)
   { FKey::Down            , CSI "B",   3, {"kdx"}},  // Down-arrow key (standard mode)
   { FKey::Down            , ESC "OB",  3, {"kdX"}},  // Down-arrow key (application mode)
