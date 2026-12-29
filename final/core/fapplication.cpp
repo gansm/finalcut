@@ -469,8 +469,8 @@ void FApplication::closeConfirmationDialog (FWidget* w, FCloseEvent* ev)
       FMessageBox::info ( w, "Quit"
                         , "Do you really want\n"
                           "to quit the program ?"
-                        , FMessageBox::ButtonType::Yes
-                        , FMessageBox::ButtonType::No );
+                        , FMessageBox::ButtonType::No
+                        , FMessageBox::ButtonType::Yes );
 
   if ( ret == FMessageBox::ButtonType::Yes )
     ev->accept();

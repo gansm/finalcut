@@ -1448,9 +1448,9 @@ auto FFileDialog::confirmOverwrite (const std::string& name) -> FMessageBox::But
 {
   FMessageBox mbox ( "Replace File"
                    , "Do you want to replace it?"
-                   , FMessageBox::ButtonType::Yes
+                   , FMessageBox::ButtonType::Abort
                    , FMessageBox::ButtonType::No
-                   , FMessageBox::ButtonType::Cancel
+                   , FMessageBox::ButtonType::Yes
                    , this );
   mbox.setHeadline("\"" + FString{name} + "\" " + "already exists.");
   mbox.setCenterText();
@@ -1484,7 +1484,7 @@ void FFileDialog::processSaveSelection()
 
   if ( reply == FMessageBox::ButtonType::Yes )
     done (ResultCode::Accept);
-  else if ( reply == FMessageBox::ButtonType::Cancel )
+  else if ( reply == FMessageBox::ButtonType::Abort )
     done (ResultCode::Reject);
 }
 

@@ -215,7 +215,9 @@ inline void FMessageBox::allocation()
       button[0]->setPos(FPoint{3, int(getHeight()) - 4}, false);
       button[0]->setWidth(1, false);
       button[0]->setHeight(1, false);
-      button[0]->setFocus();
+
+      if ( num_buttons == 1 )
+        button[0]->setFocus();
     }
 
     if ( button_digit[1] > ButtonType::Reject )
@@ -225,6 +227,9 @@ inline void FMessageBox::allocation()
       button[1]->setPos(FPoint{17, int(getHeight()) - 4}, false);
       button[1]->setWidth(0, false);
       button[1]->setHeight(1, false);
+
+      if ( num_buttons == 2 )
+        button[1]->setFocus();
     }
 
     if ( button_digit[2] > ButtonType::Reject )
@@ -234,6 +239,9 @@ inline void FMessageBox::allocation()
       button[2]->setPos(FPoint{32, int(getHeight()) - 4}, false);
       button[2]->setWidth(0, false);
       button[2]->setHeight(1, false);
+
+      if ( num_buttons == 3 )
+        button[2]->setFocus();
     }
   }
   catch (const std::bad_alloc&)
