@@ -524,55 +524,53 @@ inline auto printPlain ( FTermRegion* region
   fchar.setCharWidth(1);
 
   const bool trans_new = fchar.isBitSet(internal::var::print_transparent_mask);
+  const int trans_new_i = int(trans_new);
   const auto ax = unsigned(x - 1);
   const auto ay = unsigned(y - 1);
   auto rc = region->getFCharIterator(x - 1, y - 1);
-  const auto src = string.cbegin();
+  const auto* src = string.wc_str();
 
   uInt cmin{~0U};
   uInt cmax{0};
-  uInt trans_added{0};
+  int  trans_added{0};
   int  n{0};
   bool ok{true};
 
-  while ( ok && n < len )
+  for (; n < len; ++n, ++rc)
   {
     const auto c = src[n];
 
     if ( c < 0x20 || c > 0x7e )  // Control, DEL or non-ASCII
     {
       ok = false;
-      continue;
+      break;
     }
 
-    fchar.ch.unicode_data[0] = c;
-
-    if ( *rc == fchar )
+    if ( rc->ch.unicode_data[0] == c
+      && rc->ch.unicode_data[1] == L'\0'
+      && rc->color.data == fchar.color.data
+      && rc->attr.data == fchar.attr.data )
     {
-      if ( rc->getCharWidth() != 1 )
-      {
-        ok = false;
-        continue;
-      }
-
-      ++n;
-      ++rc;
       continue;
     }
 
     const bool trans_old = rc->isBitSet(internal::var::print_transparent_mask);
-    trans_added += uInt(int(trans_new) - int(trans_old));
+    trans_added += trans_new_i - int(trans_old);
+
+    // Copy invariant template first (kept in XMM registers), then set char
     *rc = fchar;
-    cmin = std::min(cmin, ax + uInt(n));
+    rc->ch.unicode_data[0] = c;
+
+    if ( cmin == ~0U )
+      cmin = ax + uInt(n);
+
     cmax = ax + uInt(n);  // Columns increase, so the last write is the max
-    ++n;
-    ++rc;
   }
 
   if ( n > 0 )
   {
     auto& line = region->changes_in_line[ay];
-    line.trans_count += trans_added;
+    line.trans_count += uInt(trans_added);
 
     if ( cmin != ~0U )  // At least one character changed
     {

@@ -501,8 +501,8 @@ void FApplication::closeConfirmationDialog (FWidget* w, FCloseEvent* ev)
       FMessageBox::info ( w, "Quit"
                         , "Do you really want\n"
                           "to quit the program ?"
-                        , FMessageBox::ButtonType::Yes
-                        , FMessageBox::ButtonType::No );
+                        , FMessageBox::ButtonType::No
+                        , FMessageBox::ButtonType::Yes );
 
   if ( ret == FMessageBox::ButtonType::Yes )
     ev->accept();
@@ -1760,9 +1760,9 @@ auto FApplication::isEventProcessable ( FObject* receiver
 
       if ( std::any_of( blocked_events.cbegin()
                       , blocked_events.cend()
-                      , [&event](const auto& ev)
+                      , [&event](const auto& ev_type)
                         {
-                          return ev == event->getType();
+                          return ev_type == event->getType();
                         } ) )
       {
         return false;

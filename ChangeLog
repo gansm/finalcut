@@ -1,5 +1,6 @@
 2026-12-29  Markus Gans  <guru.mail@muenster.de>
 	* Stricter order of the FMessageBox buttons
+	* Optimize ASCII fast path in FVTerm printPlain()
 
 2026-12-28  Markus Gans  <guru.mail@muenster.de>
 	* On-timeout frames will be dropped. This now happens before 
