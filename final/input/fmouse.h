@@ -223,7 +223,7 @@ class FMouse : public FMouseData
 
   protected:
     // Enumeration
-    enum class MouseButton : uInt8
+    enum class Button : uInt8
     {
       Left    = 0x00,
       Button1 = 0x00,
@@ -233,7 +233,7 @@ class FMouse : public FMouseData
       Button3 = 0x02
     };
 
-    enum class MouseWheelDirection : uInt8
+    enum class WheelDirection : uInt8
     {
       Up    = 0x00,
       Down  = 0x01,

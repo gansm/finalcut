@@ -753,15 +753,17 @@ void FVTermCompositor::addLayer (FTermRegion* region) const noexcept
   owner.line_changes_batch.clear();  // Clear buffer
   buildLineChangeBatch(region, geometry, owner.line_changes_batch);
 
-  if ( owner.line_changes_batch.empty() )
-    return;
+  if ( ! owner.line_changes_batch.empty() )
+  {
+    // Apply the batches to vterm data
+    applyLineBatch(region, geometry, owner.line_changes_batch);
 
-  // Apply the batches to vterm data
-  applyLineBatch(region, geometry, owner.line_changes_batch);
+    // Update the range of changed rows and the cursor on vterm
+    updateVTermChangesFromBatch(geometry, owner.line_changes_batch);
+  }
 
-  // Update the range of changed rows and the cursor on vterm
-  updateVTermChangesFromBatch(geometry, owner.line_changes_batch);
   owner.updateVTermCursor (region);
+  FVTerm::setDirty (region, false);
 }
 
 //----------------------------------------------------------------------

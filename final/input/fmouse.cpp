@@ -382,19 +382,19 @@ void FMouse::setKeyState (int btn) noexcept
 void FMouse::handleMouseButtonRelease (int btn) noexcept
 {
   constexpr int btn_mask{0x03};
-  const auto mouse_button = MouseButton(btn & btn_mask);
+  const auto mouse_button = Button(btn & btn_mask);
 
   switch ( mouse_button )
   {
-    case MouseButton::Left:
+    case Button::Left:
       getButtonState().left_button = State::Released;
       break;
 
-    case MouseButton::Middle:
+    case Button::Middle:
       getButtonState().middle_button = State::Released;
       break;
 
-    case MouseButton::Right:
+    case Button::Right:
       getButtonState().right_button = State::Released;
       break;
 
@@ -408,23 +408,23 @@ void FMouse::handleMouseWheelButton (int btn) noexcept
 {
   resetMousePressedTime();
   constexpr int wheel_direction_mask{0x03};
-  auto wheel_direction = MouseWheelDirection(btn & wheel_direction_mask);
+  auto wheel_direction = WheelDirection(btn & wheel_direction_mask);
 
   switch ( wheel_direction )
   {
-    case MouseWheelDirection::Up:
+    case WheelDirection::Up:
       getButtonState().wheel_up = true;
       break;
 
-    case MouseWheelDirection::Down:
+    case WheelDirection::Down:
       getButtonState().wheel_down = true;
       break;
 
-    case MouseWheelDirection::Left:
+    case WheelDirection::Left:
       getButtonState().wheel_left = true;
       break;
 
-    case MouseWheelDirection::Right:
+    case WheelDirection::Right:
       getButtonState().wheel_right = true;
       break;
 
@@ -793,20 +793,20 @@ void FMouseX11::handleMouseClickButton ( int btn
                                        , const TimeValue& time) noexcept
 {
   constexpr int btn_mask{0x03};
-  const auto mouse_button = MouseButton(btn & btn_mask);
+  const auto mouse_button = Button(btn & btn_mask);
 
   switch ( mouse_button )
   {
-    case MouseButton::Left:
+    case Button::Left:
       handleButton1Pressed(time);
       break;
 
-    case MouseButton::Middle:
+    case Button::Middle:
       resetMousePressedTime();
       getButtonState().middle_button = State::Pressed;
       break;
 
-    case MouseButton::Right:
+    case Button::Right:
       resetMousePressedTime();
       getButtonState().right_button = State::Pressed;
       break;
@@ -983,20 +983,20 @@ void FMouseSGR::handleMouseClickButton ( int btn
                                        , const TimeValue& time) noexcept
 {
   constexpr int btn_mask{0x03};
-  const auto mouse_button = MouseButton(btn & btn_mask);
+  const auto mouse_button = Button(btn & btn_mask);
 
   switch ( mouse_button )
   {
-    case MouseButton::Left:
+    case Button::Left:
       handleButton1Pressed(time);
       break;
 
-    case MouseButton::Middle:
+    case Button::Middle:
       resetMousePressedTime();
       getButtonState().middle_button = State::Pressed;
       break;
 
-    case MouseButton::Right:
+    case Button::Right:
       resetMousePressedTime();
       getButtonState().right_button = State::Pressed;
       break;
@@ -1045,20 +1045,20 @@ void FMouseSGR::setReleasedButtonState (const int btn) noexcept
   // Gets the extended x11 mouse mode (SGR) status for released buttons
 
   constexpr int btn_mask{0x03};
-  const auto mouse_button = MouseButton(btn & btn_mask);
+  const auto mouse_button = Button(btn & btn_mask);
   auto& state = getButtonState();
 
   switch ( mouse_button )
   {
-    case MouseButton::Left:
+    case Button::Left:
       state.left_button = State::Released;
       break;
 
-    case MouseButton::Middle:
+    case Button::Middle:
       state.middle_button = State::Released;
       break;
 
-    case MouseButton::Right:
+    case Button::Right:
       state.right_button = State::Released;
       break;
 
@@ -1218,12 +1218,12 @@ void FMouseUrxvt::handleMouseClickButton ( int btn
                                          , const TimeValue& time) noexcept
 {
   constexpr int btn_mask{0x03};
-  const auto mouse_button = MouseButton(btn & btn_mask);
+  const auto mouse_button = Button(btn & btn_mask);
   auto& state = getButtonState();
 
   switch ( mouse_button )
   {
-    case MouseButton::Left:
+    case Button::Left:
       if ( isLeftDoubleClick() )
       {
         resetMousePressedTime();
@@ -1236,11 +1236,11 @@ void FMouseUrxvt::handleMouseClickButton ( int btn
       }
       return;  // Early exit: Prevents the calling of MousePressedTime()
 
-    case MouseButton::Middle:
+    case Button::Middle:
       state.middle_button = State::Pressed;
       break;
 
-    case MouseButton::Right:
+    case Button::Right:
       state.right_button = State::Pressed;
       break;
 

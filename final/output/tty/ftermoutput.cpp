@@ -21,6 +21,7 @@
 ***********************************************************************/
 
 #include <algorithm>
+#include <chrono>
 #include <unistd.h>
 #include <unordered_map>
 
@@ -341,6 +342,11 @@ auto FTermOutput::updateTerminalBuffer() -> bool
 {
   // Appends pending changes to the output buffer
 
+  if ( ! (isFlushTimeout() || getFVTerm().isTerminalUpdateForced()) )
+  {
+    return false;  // Drop a frame
+  }
+
   int changedlines{0};
   const auto first_row = vterm->changes_in_row.ymin;
   const auto last_row  = vterm->changes_in_row.ymax;
@@ -476,8 +482,7 @@ void FTermOutput::flush()
 
   flushTimeAdjustment();
 
-  if ( ! output_buffer || output_buffer->isEmpty()
-    || ! (isFlushTimeout() || getFVTerm().isTerminalUpdateForced()) )
+  if ( ! output_buffer || output_buffer->isEmpty() )
     return;
 
   const auto* data_ptr = output_buffer->data.data();

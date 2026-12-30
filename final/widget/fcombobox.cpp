@@ -430,12 +430,12 @@ void FComboBox::onFailAtChildFocus (FFocusEvent* fail_ev)
 {
   // Change the focus away from FComboBox to another widget
 
-  if ( fail_ev->getFocusType() == FocusTypes::NextWidget )
+  if ( fail_ev->getFocusType() == FocusType::NextWidget )
   {
     fail_ev->accept();
     focusNextChild();
   }
-  else if ( fail_ev->getFocusType() == FocusTypes::PreviousWidget )
+  else if ( fail_ev->getFocusType() == FocusType::PreviousWidget )
   {
     fail_ev->accept();
     focusPrevChild();

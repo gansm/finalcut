@@ -531,11 +531,11 @@ void FScrollView::onFocusIn (FFocusEvent* in_ev)
   if ( ! hasChildren() )
     FWidget::onFocusIn(in_ev);
 
-  if ( in_ev->getFocusType() == FocusTypes::NextWidget )
+  if ( in_ev->getFocusType() == FocusType::NextWidget )
   {
     focusFirstChild() ? in_ev->accept() : in_ev->ignore();
   }
-  else if ( in_ev->getFocusType() == FocusTypes::PreviousWidget )
+  else if ( in_ev->getFocusType() == FocusType::PreviousWidget )
   {
     focusLastChild() ? in_ev->accept() : in_ev->ignore();
   }
@@ -576,7 +576,7 @@ void FScrollView::onChildFocusOut (FFocusEvent* out_ev)
 
   const auto* focus = FWidget::getFocusWidget();
 
-  if ( out_ev->getFocusType() == FocusTypes::NextWidget )
+  if ( out_ev->getFocusType() == FocusType::NextWidget )
   {
     const auto* last_widget = getLastFocusableWidget(getChildren());
 
@@ -586,7 +586,7 @@ void FScrollView::onChildFocusOut (FFocusEvent* out_ev)
     out_ev->accept();
     focusNextChild();
   }
-  else if ( out_ev->getFocusType() == FocusTypes::PreviousWidget )
+  else if ( out_ev->getFocusType() == FocusType::PreviousWidget )
   {
     const auto* first_widget = getFirstFocusableWidget(getChildren());
 
@@ -603,12 +603,12 @@ void FScrollView::onFailAtChildFocus (FFocusEvent* fail_ev)
 {
   // Change the focus away from FScrollView to another widget
 
-  if ( fail_ev->getFocusType() == FocusTypes::NextWidget )
+  if ( fail_ev->getFocusType() == FocusType::NextWidget )
   {
     fail_ev->accept();
     focusNextChild();
   }
-  else if ( fail_ev->getFocusType() == FocusTypes::PreviousWidget )
+  else if ( fail_ev->getFocusType() == FocusType::PreviousWidget )
   {
     fail_ev->accept();
     focusPrevChild();

@@ -216,8 +216,8 @@ void Listview::cb_showHideColumns()
   (
     "Show colums"
     , "\n\n\n\n"
-    , finalcut::FMessageBox::ButtonType::Ok
     , finalcut::FMessageBox::ButtonType::Cancel
+    , finalcut::FMessageBox::ButtonType::Ok
     , finalcut::FMessageBox::ButtonType::Reject
     , this
   );

@@ -258,7 +258,7 @@ enum class UniChar : wchar_t
 };
 /*
  * (1) Not defined in Windows Glyph List 4 (WGL4)
- * (2) Only supported in use with newfont
+ * (2) Supported only with newfont
  */
 
 constexpr auto operator < (const UniChar& c1, const wchar_t c2) noexcept -> bool
@@ -1391,7 +1391,7 @@ constexpr auto operator | (const FTermType& t1, FTermTypeT t2) noexcept -> FTerm
 }
 
 // Type of focus
-enum class FocusTypes : uInt8
+enum class FocusType : uInt8
 {
   NextWidget     = 0x00,
   PreviousWidget = 0x01,
