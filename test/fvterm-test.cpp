@@ -2033,6 +2033,50 @@ void FVTermTest::FVTermPrintTest()
     CPPUNIT_ASSERT ( ! vwin->has_changes );
 
     test::printRegion (vwin);
+
+   // Overwriting a full-width character with a plain ASCII string
+    if ( enc == finalcut::Encoding::UTF8 )
+    {
+      p_fvterm.print (finalcut::FPoint{1, 10});
+      p_fvterm.print (L"🏠");  // Occupies columns 1 and 2 (char_width = 2)
+      CPPUNIT_ASSERT ( vwin->data[144].attr.bit()->char_width == 2 );
+      CPPUNIT_ASSERT ( vwin->data[145].attr.bit()->fullwidth_padding );
+
+      // Overwrite starting on the left cell of the full-width char
+      p_fvterm.print (finalcut::FPoint{1, 10});
+      CPPUNIT_ASSERT ( p_fvterm.print ("AB") == 2 );
+      CPPUNIT_ASSERT ( vwin->data[144].ch[0] == L'A' );
+      CPPUNIT_ASSERT ( vwin->data[144].attr.bit()->char_width == 1 );
+      CPPUNIT_ASSERT ( ! vwin->data[144].attr.bit()->fullwidth_padding );
+      CPPUNIT_ASSERT ( vwin->data[145].ch[0] == L'B' );
+      CPPUNIT_ASSERT ( vwin->data[145].attr.bit()->char_width == 1 );
+      CPPUNIT_ASSERT ( ! vwin->data[145].attr.bit()->fullwidth_padding );
+
+      // Overwrite starting on the right (padding) cell of a full-width char
+      p_fvterm.print (finalcut::FPoint{1, 10});
+      p_fvterm.print (L"🏠");
+      p_fvterm.print (finalcut::FPoint{2, 10});
+      CPPUNIT_ASSERT ( p_fvterm.print ("CD") == 2 );
+      CPPUNIT_ASSERT ( vwin->data[145].ch[0] == L'C' );
+      CPPUNIT_ASSERT ( vwin->data[145].attr.bit()->char_width == 1 );
+      CPPUNIT_ASSERT ( ! vwin->data[145].attr.bit()->fullwidth_padding );
+      CPPUNIT_ASSERT ( vwin->data[146].ch[0] == L'D' );
+
+      // Overwriting a combined character with the same base ASCII character
+      p_fvterm.print (finalcut::FPoint{3, 5});
+      CPPUNIT_ASSERT ( vwin->data[66].ch[0] == L'y' );
+      CPPUNIT_ASSERT ( vwin->data[66].ch[1] == L'\U00000304' );
+      CPPUNIT_ASSERT ( p_fvterm.print ("y") == 1 );
+      CPPUNIT_ASSERT ( vwin->data[66].ch[0] == L'y' );
+      CPPUNIT_ASSERT ( vwin->data[66].ch[1] == L'\0' );
+    }
+
+    // Partial ASCII prefix followed by non-ASCII / control char (bail-out path)
+    p_fvterm.print (finalcut::FPoint{1, 2});
+    CPPUNIT_ASSERT ( p_fvterm.print (L"XY\nZ") == 4 );
+    CPPUNIT_ASSERT ( vwin->data[16].ch[0] == L'X' );
+    CPPUNIT_ASSERT ( vwin->data[17].ch[0] == L'Y' );
+    CPPUNIT_ASSERT ( vwin->data[32].ch[0] == L'Z' );
   }  // Encoding loop
 }
 
