@@ -33,14 +33,16 @@
 #include "final/core/fstartoptions.h"
 #include "final/core/fwidgetcolors.h"
 #include "final/dialog/fmessagebox.h"
+#include "final/eventloop/eventloop.h"
+#include "final/eventloop/timer_monitor.h"
 #include "final/input/fmouse.h"
-#include "final/menu/fmenubar.h"
 #include "final/menu/fmenu.h"
+#include "final/menu/fmenubar.h"
 #include "final/output/tty/ftermdata.h"
 #include "final/output/tty/ftermios.h"
 #include "final/output/tty/ftermxterminal.h"
-#include "final/util/flogger.h"
 #include "final/util/flog.h"
+#include "final/util/flogger.h"
 #include "final/widget/fstatusbar.h"
 #include "final/widget/fwindow.h"
 
@@ -135,6 +137,12 @@ FApplication::~FApplication()  // destructor
 
 // public methods of FApplication
 //----------------------------------------------------------------------
+auto FApplication::getMainLoop() -> EventLoop&
+{
+  return *main_loop;
+}
+
+//----------------------------------------------------------------------
 auto FApplication::getApplicationObject() -> FApplication*
 {
   return internal::var::app_object;
@@ -216,6 +224,29 @@ auto FApplication::exec() -> int  // run
 //----------------------------------------------------------------------
 auto FApplication::enterLoop() -> int  // event loop
 {
+  // Keep your existing early-return guard here
+  if ( quit_now || internal::var::exit_loop )
+    return EXIT_SUCCESS;
+
+  loop_level++;
+  quit_now = false;
+
+  if ( loop_level == 1 )
+  {
+    runMainLoop();            // outermost level: driven by EventLoop
+  }
+  else
+  {
+    // Nested level (modal dialog, FMessageBox, ...): unchanged for now
+    while ( ! (quit_now || internal::var::exit_loop) )
+      processNextEvent();
+  }
+
+  loop_level--;
+  internal::var::exit_loop = false;   // as before, whatever your current code does here
+  return quit_code;
+
+/*
   loop_level++;
   quit_now = false;
 
@@ -228,6 +259,7 @@ auto FApplication::enterLoop() -> int  // event loop
   internal::var::exit_loop = old_app_exit_loop;
   loop_level--;
   return 0;
+*/
 }
 
 //----------------------------------------------------------------------
@@ -469,8 +501,8 @@ void FApplication::closeConfirmationDialog (FWidget* w, FCloseEvent* ev)
       FMessageBox::info ( w, "Quit"
                         , "Do you really want\n"
                           "to quit the program ?"
-                        , FMessageBox::ButtonType::No
-                        , FMessageBox::ButtonType::Yes );
+                        , FMessageBox::ButtonType::Yes
+                        , FMessageBox::ButtonType::No );
 
   if ( ret == FMessageBox::ButtonType::Yes )
     ev->accept();
@@ -646,6 +678,10 @@ void FApplication::init()
 
   // Set the resize handler
   FTermData::getInstance().setResizeHandler( [this] () { queueResize(); } );
+
+  // Initialize the main event loop and the main timer
+  main_loop = std::make_unique<EventLoop>();
+  main_timer = std::make_unique<TimerMonitor>(main_loop.get());
 }
 
 //----------------------------------------------------------------------
@@ -1625,6 +1661,24 @@ void FApplication::queueResize()
 }
 
 //----------------------------------------------------------------------
+void FApplication::runMainLoop()
+{
+  using namespace std::chrono_literals;
+  main_timer->init ( [this] (const Monitor*, short)
+                     {
+                       processNextEvent();
+
+                       if ( quit_now || internal::var::exit_loop )
+                         main_loop->leave();
+                     }
+                   , nullptr );
+
+  main_timer->setInterval (5ms, 5ms);  // First expiry, period
+  main_timer->resume();
+  static_cast<void>(main_loop->run());
+}
+
+//----------------------------------------------------------------------
 void FApplication::processLogger() const
 {
   // Synchronizing the stream buffer with the logging output
@@ -1706,9 +1760,9 @@ auto FApplication::isEventProcessable ( FObject* receiver
 
       if ( std::any_of( blocked_events.cbegin()
                       , blocked_events.cend()
-                      , [&event](const auto& ev_type)
+                      , [&event](const auto& ev)
                         {
-                          return ev_type == event->getType();
+                          return ev == event->getType();
                         } ) )
       {
         return false;
