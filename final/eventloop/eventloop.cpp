@@ -40,7 +40,7 @@ namespace finalcut
 auto EventLoop::run() -> int
 {
   reserveInitialCapacity();
-  running.store(true);
+  const bool was_running = running.exchange(true);  // Remember outer state
 
   try
   {
@@ -54,10 +54,11 @@ auto EventLoop::run() -> int
   {
     std::clog << "Exception on starting event loop: " << ex.what();
 
-    running.store(false);
+    running.store(false);  // Ends this run()
     return -1;
   }
 
+  running.store(was_running);  // Hand control back
   return 0;
 }
 
@@ -116,6 +117,7 @@ inline auto EventLoop::processNextEvents() -> bool
     return false;
 
   int num_of_events{0};
+  ++poll_generation;
   const auto poll_result = processPoll(num_of_events);
 
   if ( poll_result == PollResult::Success )
@@ -165,6 +167,7 @@ auto EventLoop::processPoll (int& num_of_events) -> PollResult
 inline void EventLoop::dispatcher (int event_num, nfds_t fd_count)
 {
   // Dispatching events that are waiting in cached_fds
+  const auto generation = poll_generation;
   nfds_t processed_fds{0};
   const auto max_fds = std::min(fd_count, nfds_t(cached_fds.size()));
 
@@ -185,8 +188,10 @@ inline void EventLoop::dispatcher (int event_num, nfds_t fd_count)
     }
 
     // Early exit conditions
-    if ( isChanged() || ! isRunning() || int(processed_fds) >= event_num )
-      break;
+    if ( isChanged() || ! isRunning()
+      || generation != poll_generation  // A nested run() overwrote revents
+      || int(processed_fds) >= event_num )
+      break;  // Pending fds are level-triggered and reported again
   }
 }
 

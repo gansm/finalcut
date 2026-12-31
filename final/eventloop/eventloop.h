@@ -107,6 +107,7 @@ class EventLoop
     std::atomic<bool> running{false};
     std::atomic<bool> monitors_changed{false};
     std::vector<Monitor*> monitors{};
+    std::size_t poll_generation{0};
 
     // Cached poll structures - rebuilt when monitors change
     std::vector<struct pollfd> cached_fds{};

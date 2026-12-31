@@ -224,42 +224,17 @@ auto FApplication::exec() -> int  // run
 //----------------------------------------------------------------------
 auto FApplication::enterLoop() -> int  // event loop
 {
-  // Keep your existing early-return guard here
-  if ( quit_now || internal::var::exit_loop )
-    return EXIT_SUCCESS;
-
-  loop_level++;
-  quit_now = false;
-
-  if ( loop_level == 1 )
-  {
-    runMainLoop();            // outermost level: driven by EventLoop
-  }
-  else
-  {
-    // Nested level (modal dialog, FMessageBox, ...): unchanged for now
-    while ( ! (quit_now || internal::var::exit_loop) )
-      processNextEvent();
-  }
-
-  loop_level--;
-  internal::var::exit_loop = false;   // as before, whatever your current code does here
-  return quit_code;
-
-/*
   loop_level++;
   quit_now = false;
 
   const bool old_app_exit_loop = internal::var::exit_loop;
   internal::var::exit_loop = false;
 
-  while ( ! (quit_now || internal::var::exit_loop) )
-    processNextEvent();
+  runEventLoop();  // Enter the loop
 
   internal::var::exit_loop = old_app_exit_loop;
   loop_level--;
   return 0;
-*/
 }
 
 //----------------------------------------------------------------------
@@ -1661,21 +1636,38 @@ void FApplication::queueResize()
 }
 
 //----------------------------------------------------------------------
-void FApplication::runMainLoop()
+void FApplication::runEventLoop()
 {
   using namespace std::chrono_literals;
-  main_timer->init ( [this] (const Monitor*, short)
-                     {
-                       processNextEvent();
 
-                       if ( quit_now || internal::var::exit_loop )
-                         main_loop->leave();
-                     }
-                   , nullptr );
+  if ( ! main_timer_initialized )  // Initialize only once
+  {
+    main_timer->init ( [this] (const Monitor*, short)
+                       {
+                         onMainTimer();
+                       }
+                     , nullptr );
 
-  main_timer->setInterval (5ms, 5ms);  // First expiry, period
-  main_timer->resume();
-  static_cast<void>(main_loop->run());
+    main_timer->setInterval (5ms, 5ms);  // First expiry, period
+    main_timer_initialized = true;
+  }
+
+  main_timer->resume();  // No action if already active
+
+  if ( main_loop->run() != 0 )
+    FApplication::exit(EXIT_FAILURE);  // run() failed
+
+  if ( loop_level == 1 )
+    main_timer->suspend();
+}
+
+//----------------------------------------------------------------------
+void FApplication::onMainTimer()
+{
+  processNextEvent();
+
+  if ( quit_now || internal::var::exit_loop )
+    main_loop->leave();  // It only ends the innermost run().
 }
 
 //----------------------------------------------------------------------
