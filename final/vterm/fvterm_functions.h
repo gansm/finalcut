@@ -523,8 +523,7 @@ inline auto printPlain ( FTermRegion* region
   fchar.attr.data  = next_attribute.attr.data & internal::fvtermbuf_var::attr_mask;
   fchar.setCharWidth(1);
 
-  const bool trans_new = fchar.isBitSet(internal::var::print_transparent_mask);
-  const int trans_new_i = int(trans_new);
+  const bool trans_new = int(fchar.isBitSet(internal::var::print_transparent_mask));
   const auto ax = unsigned(x - 1);
   const auto ay = unsigned(y - 1);
   auto rc = region->getFCharIterator(x - 1, y - 1);
@@ -554,8 +553,8 @@ inline auto printPlain ( FTermRegion* region
       continue;
     }
 
-    const bool trans_old = rc->isBitSet(internal::var::print_transparent_mask);
-    trans_added += trans_new_i - int(trans_old);
+    const auto trans_old = int(rc->isBitSet(internal::var::print_transparent_mask));
+    trans_added += trans_new - trans_old;
 
     // Copy invariant template first (kept in XMM registers), then set char
     *rc = fchar;
