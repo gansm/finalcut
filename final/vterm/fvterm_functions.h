@@ -507,6 +507,7 @@ inline auto printPlain ( FTermRegion* region
   if ( ! region )
     return -1;
 
+  constexpr auto mask = getCompareBitMask();
   const auto len = int(string.getLength());
   const int region_width  = getFullRegionWidth(region);
   const int region_height = getFullRegionHeight(region);
@@ -548,7 +549,7 @@ inline auto printPlain ( FTermRegion* region
     if ( rc->ch.unicode_data[0] == c
       && rc->ch.unicode_data[1] == L'\0'
       && rc->color.data == fchar.color.data
-      && rc->attr.data == fchar.attr.data )
+      && (rc->attr.data & mask) == (fchar.attr.data & mask) )
     {
       continue;
     }
