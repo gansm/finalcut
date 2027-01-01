@@ -122,7 +122,7 @@ void FBusyIndicator::onTimer (finalcut::FTimerEvent*)
 
   // Redraw the rotated pattern
   createIndicatorText();
-  redraw();
+  redraw(RedrawMode::Synchronous);
 }
 
 }  // namespace finalcut
