@@ -234,6 +234,7 @@ auto FApplication::enterLoop() -> int  // event loop
 
   internal::var::exit_loop = old_app_exit_loop;
   loop_level--;
+  scheduleDrawEvent();  // Redraw requests whose draw event was dropped
   return 0;
 }
 
@@ -287,10 +288,19 @@ void FApplication::sendQueuedEvents()
 {
   while ( eventInQueue() )
   {
-    const auto& event_pair = event_queue.front();
-    setQueued(*event_pair.second, false);
-    sendEvent(event_pair.first, event_pair.second.get());
+    // Take the event out of the queue BEFORE dispatching it
+    auto event_pair = std::move(event_queue.front());
     event_queue.pop_front();
+
+    auto& receiver = event_pair.first;
+    auto& event = event_pair.second;
+    const auto event_type = event->getType();
+    setQueued(*event, false);
+    sendEvent(receiver, event.get());
+
+    // A dropped draw event must not leave the flag set
+    if ( event_type == Event::Draw )
+      need_widget_redraw = false;
   }
 }
 
@@ -331,15 +341,7 @@ void FApplication::queueDraw (FWidget* widget)
 {
   // Queue the widget for redrawing
   draw_list.push_back(widget);
-
-  // We only need one draw event to redraw all the widgets in the queue
-  if ( need_widget_redraw )
-    return;
-
-  need_widget_redraw = true;
-
-  auto ev = std::make_unique<FEvent>(Event::Draw);
-  FApplication::queueEvent(this, std::move(ev));
+  scheduleDrawEvent();
 }
 
 //----------------------------------------------------------------------
@@ -1588,6 +1590,19 @@ void FApplication::processRedraw()
   }
 
   FVTerm::finishDrawing();
+}
+
+//----------------------------------------------------------------------
+void FApplication::scheduleDrawEvent()
+{
+  // We only need one draw event to redraw all the widgets in the queue
+  if ( need_widget_redraw || draw_list.empty() )
+    return;
+
+  need_widget_redraw = true;
+
+  auto ev = std::make_unique<FEvent>(Event::Draw);
+  FApplication::queueEvent(this, std::move(ev));
 }
 
 //----------------------------------------------------------------------
