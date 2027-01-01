@@ -247,6 +247,7 @@ class FApplication : public FWidget
     void         processDialogResizeMove() const;
     void         processTerminalScreenUpdate() const;
     void         processRedraw();
+    void         scheduleDrawEvent();
     void         queueLog();
     void         queueResize();
     void         processLogger() const;
