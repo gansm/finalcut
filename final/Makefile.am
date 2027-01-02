@@ -116,6 +116,7 @@ libfinal_la_SOURCES = \
 	widget/flistview_draw.cpp \
 	widget/flistview_item.cpp \
 	widget/flistview_scroll.cpp \
+	widget/fpickedit.cpp \
 	widget/fmenubutton.cpp \
 	widget/fprogressbar.cpp \
 	widget/fradiobutton.cpp \
@@ -249,6 +250,7 @@ finalcutwidgetinclude_HEADERS = \
 	widget/flistbox.h \
 	widget/flistboxitem.h \
 	widget/flistview.h \
+	widget/fpickedit.h \
 	widget/fmenubutton.h \
 	widget/fprogressbar.h \
 	widget/fradiobutton.h \
