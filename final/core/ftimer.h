@@ -123,8 +123,9 @@ class FTimer
     auto processTimerEvent (CallbackT) -> uInt;
 
   private:
-    // Method
+    // Methods
     static auto globalTimerList() noexcept -> const FTimerListUniquePtr&;
+    auto isTimerActive (int, const ObjectT*) const -> bool;
 
     // Friend classes
     friend class FObjectTimer;
@@ -255,45 +256,87 @@ template <typename ObjectT>
 template <typename CallbackT>
 auto FTimer<ObjectT>::processTimerEvent (CallbackT callback) -> uInt
 {
-  uInt activated{0};
-  std::shared_lock<std::shared_timed_mutex> lock ( internal::timer_var::mutex
-                                                 , std::defer_lock );
+  // A callback may add or delete timers (delOwnTimers(), addTimer()), or
+  // it may start a nested event loop (modal dialog) that does so and
+  // destroys objects. The timer list must therefore not be iterated while
+  // the callbacks are running. First collect the expired timers, then
+  // check before each callback whether its timer still exists.
 
-  if ( ! lock.try_lock() )
-    return 0;
-
-  const auto& timer_list = globalTimerList();
-
-  if ( ! timer_list || timer_list->empty() )
-    return 0;
-
-  const auto currentTime = getCurrentTime();
-
-  for (auto& timer : *timer_list)
+  struct ExpiredTimer
   {
-    if ( ! timer.id
-      || ! timer.object
-      || currentTime < timer.timeout )  // Timer not expired
-      continue;
+    int      id;
+    ObjectT* object;
+  };
 
-    timer.timeout += timer.interval;
+  std::vector<ExpiredTimer> expired{};
+  uInt activated{0};
 
-    if ( timer.timeout < currentTime )
-      timer.timeout = currentTime + timer.interval;
+  {
+    std::shared_lock<std::shared_timed_mutex> lock ( internal::timer_var::mutex
+                                                   , std::defer_lock );
 
-    if ( timer.interval > microseconds(0) )
-      ++activated;
+    if ( ! lock.try_lock() )
+      return 0;
 
-    lock.unlock();
+    const auto& timer_list = globalTimerList();
+
+    if ( ! timer_list || timer_list->empty() )
+      return 0;
+
+    const auto currentTime = getCurrentTime();
+
+    for (auto& timer : *timer_list)
+    {
+      if ( ! timer.id
+        || ! timer.object
+        || currentTime < timer.timeout )  // Timer not expired
+        continue;
+
+      timer.timeout += timer.interval;
+
+      if ( timer.timeout < currentTime )
+        timer.timeout = currentTime + timer.interval;
+
+      if ( timer.interval > microseconds(0) )
+        ++activated;
+      expired.push_back ({timer.id, timer.object});
+    }
+  }  // The lock is released here
+
+  for (const auto& timer : expired)
+  {
+    if ( ! isTimerActive(timer.id, timer.object) )
+      continue;  // Deleted by a previous callback
+
     FTimerEvent t_ev(Event::Timer, timer.id);
     callback (timer.object, &t_ev);
-    lock.lock();
   }
 
   return activated;
 }
 
 // private methods of FTimer
+//----------------------------------------------------------------------
+template <typename ObjectT>
+auto FTimer<ObjectT>::isTimerActive (int id, const ObjectT* object) const -> bool
+{
+  // Checks if the timer still exists. The identifier numbers are unique,
+  // so a timer of a deleted object cannot be confused with a new one.
+
+  const std::shared_lock<std::shared_timed_mutex> lock(internal::timer_var::mutex);
+  const auto& timer_list = globalTimerList();
+
+  if ( ! timer_list )
+    return false;
+
+  return std::any_of ( timer_list->cbegin()
+                     , timer_list->cend()
+                     , [id, object] (const auto& timer) noexcept
+                       {
+                         return timer.id == id && timer.object == object;
+                       } );
+}
+
 //----------------------------------------------------------------------
 template <typename ObjectT>
 auto FTimer<ObjectT>::globalTimerList() noexcept -> const FTimerListUniquePtr&

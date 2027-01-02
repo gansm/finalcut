@@ -1,5 +1,7 @@
 2027-01-02  Markus Gans  <guru.mail@muenster.de>
 	* Avoid dropping draw events after leaving a loop
+	* Fix iterator invalidation and use-after-free crash 
+	  when timers are modified inside a timer callback
 
 2026-12-29  Markus Gans  <guru.mail@muenster.de>
 	* Stricter order of the FMessageBox buttons
