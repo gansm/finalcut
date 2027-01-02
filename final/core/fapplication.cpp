@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2013-2026 Markus Gans                                      *
+* Copyright 2013-2027 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -656,9 +656,10 @@ void FApplication::init()
   // Set the resize handler
   FTermData::getInstance().setResizeHandler( [this] () { queueResize(); } );
 
-  // Initialize the main event loop and the main timer
+  // Initialize the main event loop
   main_loop = std::make_unique<EventLoop>();
-  main_timer = std::make_unique<TimerMonitor>(main_loop.get());
+  main_loop->setIdleHandler ( [this] () { onLoopIdle(); }
+                            , std::chrono::milliseconds{5} );
 }
 
 //----------------------------------------------------------------------
@@ -1653,36 +1654,17 @@ void FApplication::queueResize()
 //----------------------------------------------------------------------
 void FApplication::runEventLoop()
 {
-  using namespace std::chrono_literals;
-
-  if ( ! main_timer_initialized )  // Initialize only once
-  {
-    main_timer->init ( [this] (const Monitor*, short)
-                       {
-                         onMainTimer();
-                       }
-                     , nullptr );
-
-    main_timer->setInterval (5ms, 5ms);  // First expiry, period
-    main_timer_initialized = true;
-  }
-
-  main_timer->resume();  // No action if already active
-
-  if ( main_loop->run() != 0 )
-    FApplication::exit(EXIT_FAILURE);  // run() failed
-
-  if ( loop_level == 1 )
-    main_timer->suspend();
+  if ( main_loop->run() != 0 )         // The event loop failed
+    FApplication::exit(EXIT_FAILURE);  // Unwinds all levels
 }
 
 //----------------------------------------------------------------------
-void FApplication::onMainTimer()
+void FApplication::onLoopIdle()
 {
   processNextEvent();
 
   if ( quit_now || internal::var::exit_loop )
-    main_loop->leave();  // It only ends the innermost run().
+    main_loop->leave();  // It only ends the innermost run()
 }
 
 //----------------------------------------------------------------------

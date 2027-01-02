@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2013-2026 Markus Gans                                      *
+* Copyright 2013-2027 Markus Gans                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -89,7 +89,6 @@ class FPoint;
 class FStartOptions;
 class FTimerEvent;
 class FWheelEvent;
-class TimerMonitor; 
 
 //----------------------------------------------------------------------
 // class FApplication
@@ -183,7 +182,6 @@ class FApplication : public FWidget
     using FEventQueue = std::deque<EventPair>;
     using FMouseHandlerList = std::vector<FMouseHandler>;
     using EventLoopPtr = std::unique_ptr<EventLoop>;
-    using TimerMonitorPtr = std::unique_ptr<TimerMonitor>;
     using CmdMap = std::unordered_map<int, std::function<void(char*)>>;
     using rdbuf = std::streambuf*;
 
@@ -257,7 +255,7 @@ class FApplication : public FWidget
     void         queueLog();
     void         queueResize();
     void         runEventLoop();
-    void         onMainTimer();
+    void         onLoopIdle();
     void         processLogger() const;
     auto         processNextEvent() -> bool;
     void         performTimerAction (FObject*, FEvent*) override;
@@ -269,14 +267,12 @@ class FApplication : public FWidget
     uInt64            key_timeout{100'000};        // 100 ms
     uInt64            dblclick_interval{500'000};  // 500 ms
     EventLoopPtr      main_loop{};
-    TimerMonitorPtr   main_timer{};
     FEventQueue       event_queue{};
     FWidgetList       draw_list{};
     FWidgetList       close_widget_list;
     FMouseHandlerList mouse_handler_list{};
     bool              has_terminal_resized{false};
     bool              has_log_data{false};
-    bool              main_timer_initialized{false};
     bool              need_widget_redraw{false};
     bool              need_widget_close{false};
     static uInt64     next_event_wait;

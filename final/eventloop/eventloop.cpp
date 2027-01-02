@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2023-2026 Andreas Noe                                      *
+* Copyright 2023-2027 Andreas Noe                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -37,6 +37,16 @@ namespace finalcut
 
 // public methods of EventLoop
 //----------------------------------------------------------------------
+void EventLoop::setIdleHandler ( idle_handler_t handler
+                               , std::chrono::milliseconds interval )
+{
+  idle_handler = std::move(handler);
+  poll_timeout = idle_handler
+               ? int(std::max<std::chrono::milliseconds::rep>(interval.count(), 1))
+               : WAIT_INDEFINITELY;
+}
+
+//----------------------------------------------------------------------
 auto EventLoop::run() -> int
 {
   reserveInitialCapacity();
@@ -48,6 +58,9 @@ auto EventLoop::run() -> int
     {
       if ( ! processNextEvents() )
         nonPollWaiting();
+
+      if ( idle_handler && isRunning() )
+        idle_handler();
     }
   }
   catch (const monitor_error& ex)
@@ -69,7 +82,9 @@ inline void EventLoop::nonPollWaiting() const noexcept
 {
   // Saves cpu time when polling fails
   static constexpr auto POLL_WAIT_TIME{std::chrono::milliseconds(POLL_WAIT_MS)};
-  std::this_thread::sleep_for(POLL_WAIT_TIME);
+  std::this_thread::sleep_for ( poll_timeout > 0
+                              ? std::chrono::milliseconds(poll_timeout)
+                              : POLL_WAIT_TIME );
 }
 
 //----------------------------------------------------------------------
@@ -127,7 +142,7 @@ inline auto EventLoop::processNextEvents() -> bool
     return true;
   }
 
-  return false;
+  return poll_result == PollResult::Timeout;
 }
 
 //----------------------------------------------------------------------
@@ -137,7 +152,7 @@ auto EventLoop::processPoll (int& num_of_events) -> PollResult
   {
     int poll_result = poll( cached_fds.data()
                           , cached_fds.size()
-                          , WAIT_INDEFINITELY );
+                          , poll_timeout );
 
     if ( poll_result > 0 )
     {

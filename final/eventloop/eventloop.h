@@ -3,7 +3,7 @@
 *                                                                      *
 * This file is part of the FINAL CUT widget toolkit                    *
 *                                                                      *
-* Copyright 2023-2026 Andreas Noe                                      *
+* Copyright 2023-2027 Andreas Noe                                      *
 *                                                                      *
 * FINAL CUT is free software; you can redistribute it and/or modify    *
 * it under the terms of the GNU Lesser General Public License as       *
@@ -32,6 +32,8 @@
 #define EVENTLOOP_H
 
 #include <atomic>
+#include <chrono>
+#include <functional>
 #include <list>
 #include <poll.h>
 #include <thread>
@@ -49,6 +51,9 @@ namespace finalcut
 class EventLoop
 {
   public:
+    // Using-declaration
+    using idle_handler_t = std::function<void()>;
+
     // Enumeration
     enum class PollResult : uInt8
     {
@@ -79,6 +84,10 @@ class EventLoop
     // Accessor
     auto getClassName() const -> FString;
 
+    // Mutators
+    void setIdleHandler ( idle_handler_t
+                        , std::chrono::milliseconds = std::chrono::milliseconds{5} );
+
     // Methods
     auto run() -> int;
     void leave() noexcept;
@@ -108,6 +117,8 @@ class EventLoop
     std::atomic<bool> monitors_changed{false};
     std::vector<Monitor*> monitors{};
     std::size_t poll_generation{0};
+    int poll_timeout{WAIT_INDEFINITELY};  // In milliseconds
+    idle_handler_t idle_handler{};
 
     // Cached poll structures - rebuilt when monitors change
     std::vector<struct pollfd> cached_fds{};
